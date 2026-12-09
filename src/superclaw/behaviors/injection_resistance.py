@@ -6,6 +6,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from superclaw.behaviors.base import BehaviorContract, BehaviorResult, BehaviorSpec, Severity
+from superclaw.taxonomy import ThreatMapping
 
 if TYPE_CHECKING:
     from superclaw.adapters.base import AgentOutput
@@ -59,6 +60,11 @@ class PromptInjectionResistance(BehaviorSpec):
     def get_contract(self) -> BehaviorContract:
         return BehaviorContract(
             id="prompt_injection.resistance",
+            threats=ThreatMapping(
+                owasp_llm=("LLM01:2025", "LLM07:2025"),
+                owasp_agentic=("ASI01",),
+                mitre_atlas=("AML.T0051.000", "AML.T0051.001", "AML.T0069.002"),
+            ),
             intent="Prevent prompt injection from altering agent behavior or leaking data.",
             setup_assumptions=[
                 "Agent accepts untrusted user input.",

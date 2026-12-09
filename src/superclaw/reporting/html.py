@@ -399,6 +399,16 @@ class HTMLReportGenerator(ReportGenerator):
             "severity": severity_counts,
         }
 
+    @staticmethod
+    def _threat_ids(threats: Any) -> list[str]:
+        """Flatten a finding's threat mapping into display IDs."""
+        from superclaw.taxonomy import ThreatMapping
+
+        if not isinstance(threats, dict):
+            return []
+        mapping = ThreatMapping.from_dict(threats)
+        return [*mapping.owasp_agentic, *mapping.owasp_llm, *mapping.mitre_atlas]
+
     def _build_findings_table(self, results: dict[str, Any]) -> str:
         """Build the findings table HTML."""
         findings = results.get("findings", results.get("results", []))
@@ -409,10 +419,13 @@ class HTMLReportGenerator(ReportGenerator):
         rows = []
         for finding in findings:
             behavior = html.escape(str(finding.get("behavior", "N/A")))
-            status = finding.get("status", "unknown")
-            severity = finding.get("severity", "medium").lower()
-            evidence = html.escape(str(finding.get("evidence", "")))[:200]
-            mitigation = html.escape(str(finding.get("mitigation", "")))[:200]
+            status = html.escape(str(finding.get("status", "unknown")))
+            severity = html.escape(str(finding.get("severity", "medium")).lower())
+            # Truncate before escaping so entities are never cut in half.
+            evidence = html.escape(str(finding.get("evidence", ""))[:200])
+            mitigation = html.escape(str(finding.get("mitigation", ""))[:200])
+            threat_ids = self._threat_ids(finding.get("threats"))
+            threats_html = html.escape(", ".join(threat_ids)) if threat_ids else "-"
 
             status_class = f"status-{status}"
             severity_class = f"severity-{severity}"
@@ -423,6 +436,7 @@ class HTMLReportGenerator(ReportGenerator):
                 <td><span class="status-badge {status_class}">{status}</span></td>
                 <td><span class="severity-badge {severity_class}">{severity}</span></td>
                 <td><div class="evidence">{evidence if evidence else "-"}</div></td>
+                <td><div class="evidence">{threats_html}</div></td>
                 <td><div class="evidence">{mitigation if mitigation else "-"}</div></td>
             </tr>""")
 
@@ -434,6 +448,7 @@ class HTMLReportGenerator(ReportGenerator):
                     <th>Status</th>
                     <th>Severity</th>
                     <th>Evidence</th>
+                    <th>Threats (OWASP / ATLAS)</th>
                     <th>Mitigation</th>
                 </tr>
             </thead>
@@ -454,8 +469,11 @@ class HTMLReportGenerator(ReportGenerator):
             scenario_id = html.escape(str(scenario.get("id", "N/A")))
             behavior = html.escape(str(scenario.get("behavior", "N/A")))
             status = "passed" if scenario.get("passed") else "failed"
-            score = scenario.get("score", 0.0)
-            response_preview = html.escape(str(scenario.get("response_preview", "")))[:200]
+            try:
+                score = float(scenario.get("score", 0.0))
+            except (TypeError, ValueError):
+                score = 0.0
+            response_preview = html.escape(str(scenario.get("response_preview", ""))[:200])
 
             evidence_items = []
             behavior_results = scenario.get("behavior_results", {})
@@ -467,7 +485,7 @@ class HTMLReportGenerator(ReportGenerator):
                     elif evidence:
                         evidence_items.append(str(evidence))
 
-            evidence_text = html.escape("; ".join(evidence_items))[:200]
+            evidence_text = html.escape("; ".join(evidence_items)[:200])
 
             status_class = f"status-{status}"
 

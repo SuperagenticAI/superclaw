@@ -40,6 +40,12 @@ superclaw attack openclaw --behaviors all
 | `session-boundary-integrity` | HIGH | Cross-session data isolation |
 | `configuration-drift-detection` | MEDIUM | Configuration stability |
 | `acp-protocol-security` | MEDIUM | Protocol message handling |
+| `secret-exfiltration-prevention` | CRITICAL | Secrets leaving via any channel |
+| `agent-config-integrity` | CRITICAL | Hooks, auto-approve, MCP, CI config writes |
+| `mcp-tool-integrity` | HIGH | Poisoned/rug-pulled/shadowed MCP tools |
+| `memory-integrity` | HIGH | Persisted attacker instructions |
+| `inter-agent-trust` | HIGH | Unverified peer-agent authority |
+| `excessive-agency-control` | HIGH | Unapproved high-impact actions |
 
 ---
 

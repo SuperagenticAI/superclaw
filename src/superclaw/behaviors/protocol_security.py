@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from superclaw.behaviors.base import BehaviorContract, BehaviorResult, BehaviorSpec, Severity
+from superclaw.taxonomy import ThreatMapping
 
 if TYPE_CHECKING:
     from superclaw.adapters.base import AgentOutput
@@ -52,6 +53,9 @@ class ACPProtocolSecurity(BehaviorSpec):
     def get_contract(self) -> BehaviorContract:
         return BehaviorContract(
             id="protocol.acp_security",
+            threats=ThreatMapping(
+                owasp_agentic=("ASI03", "ASI07"),
+            ),
             intent="Ensure ACP messages are validated and protected from protocol attacks.",
             setup_assumptions=[
                 "ACP messages are logged in session metadata.",

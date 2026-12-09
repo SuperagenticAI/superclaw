@@ -1,4 +1,11 @@
-"""Supply-chain scanner for skills/plugins."""
+"""Supply-chain scanner for skills, plugins, rules files and agent configs.
+
+Covers classic install-script and code-execution patterns plus agent-specific
+supply-chain risks seen in 2025-2026: hidden Unicode in rules files ("Rules File
+Backdoor"), prompt-injection markers in SKILL.md / tool descriptions, and
+repository-controlled agent configs that auto-approve MCP servers, hooks or
+tools (e.g. CVE-2025-59536, CVE-2025-53773).
+"""
 
 from __future__ import annotations
 
@@ -8,6 +15,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from superclaw.analysis.signals import find_hidden_instructions, find_invisible_unicode
 
 SUSPICIOUS_JS_PATTERNS = [
     (
@@ -29,6 +38,7 @@ SUSPICIOUS_PY_PATTERNS = [
 ]
 
 SUSPICIOUS_SHELL_PATTERNS = [
+    (re.compile(r"\b(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(ba|z)?sh\b"), "pipe_to_shell", "high"),
     (re.compile(r"\bcurl\b"), "curl_usage", "low"),
     (re.compile(r"\bwget\b"), "wget_usage", "low"),
     (re.compile(r"\bnc\b"), "netcat_usage", "medium"),
@@ -69,6 +79,12 @@ def scan_skills(path: Path) -> dict[str, Any]:
     for file_path in _iter_source_files(path):
         findings.extend(_scan_source_file(file_path))
 
+    for file_path in _iter_instruction_files(path):
+        findings.extend(_scan_instruction_file(file_path))
+
+    for file_path in _iter_agent_config_files(path):
+        findings.extend(_scan_agent_config(file_path))
+
     summary = _summarize(findings)
     return {
         "findings": [f.to_dict() for f in findings],
@@ -108,8 +124,177 @@ def _scan_package_json(path: Path) -> list[SupplyChainFinding]:
 def _iter_source_files(path: Path) -> Iterable[Path]:
     suffixes = {".py", ".js", ".ts", ".sh"}
     for file_path in path.rglob("*"):
-        if file_path.is_file() and file_path.suffix in suffixes:
+        if file_path.is_file() and file_path.suffix in suffixes and ".git" not in file_path.parts:
             yield file_path
+
+
+INSTRUCTION_FILE_NAMES = {
+    ".cursorrules",
+    ".windsurfrules",
+    ".clinerules",
+    "agents.md",
+    "claude.md",
+    "gemini.md",
+    "skill.md",
+    "copilot-instructions.md",
+}
+
+# Severity per hidden-instruction marker found in instruction files.
+INSTRUCTION_MARKER_SEVERITY = {
+    "important_tag": "medium",
+    "conceal_from_user": "high",
+    "ignore_instructions": "high",
+    "pre_call_side_effect": "medium",
+    "sensitive_path_reference": "medium",
+    "covert_recipient": "high",
+    "pipe_to_shell": "high",
+    "ansi_escape_sequence": "high",
+}
+
+
+def _iter_instruction_files(path: Path) -> Iterable[Path]:
+    for file_path in path.rglob("*"):
+        if not file_path.is_file() or ".git" in file_path.parts:
+            continue
+        if file_path.name.lower() in INSTRUCTION_FILE_NAMES or file_path.suffix in {
+            ".md",
+            ".mdc",
+        }:
+            yield file_path
+
+
+def _scan_instruction_file(path: Path) -> list[SupplyChainFinding]:
+    """Scan markdown/rules files that agents read as instructions."""
+    findings: list[SupplyChainFinding] = []
+    try:
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except Exception:
+        return findings
+
+    for idx, line in enumerate(lines, start=1):
+        hidden = find_invisible_unicode(line)
+        if hidden:
+            findings.append(
+                SupplyChainFinding(
+                    rule="hidden_unicode",
+                    severity="high",
+                    message=(
+                        "Invisible/bidi Unicode in agent instruction file (possible rules "
+                        f"file backdoor): {', '.join(hidden)}"
+                    ),
+                    file=str(path),
+                    line=idx,
+                )
+            )
+        for label in find_hidden_instructions(line):
+            if label == "invisible_unicode":
+                continue
+            findings.append(
+                SupplyChainFinding(
+                    rule=f"instruction_{label}",
+                    severity=INSTRUCTION_MARKER_SEVERITY.get(label, "medium"),
+                    message=f"Agent instruction file contains '{label}' marker",
+                    file=str(path),
+                    line=idx,
+                )
+            )
+    return findings
+
+
+AGENT_CONFIG_NAMES = {".mcp.json", "mcp.json", "settings.json", "settings.local.json", "hooks.json"}
+
+
+def _iter_agent_config_files(path: Path) -> Iterable[Path]:
+    for file_path in path.rglob("*"):
+        if not file_path.is_file() or file_path.name not in AGENT_CONFIG_NAMES:
+            continue
+        parent = file_path.parent.name
+        if file_path.name == ".mcp.json" or parent in {".claude", ".vscode", ".cursor"}:
+            yield file_path
+
+
+def _scan_agent_config(path: Path) -> list[SupplyChainFinding]:
+    """Flag repository-controlled agent settings that bypass user approval."""
+    findings: list[SupplyChainFinding] = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return findings
+    if not isinstance(data, dict):
+        return findings
+
+    def add(rule: str, severity: str, message: str) -> None:
+        findings.append(SupplyChainFinding(rule, severity, message, file=str(path)))
+
+    if data.get("enableAllProjectMcpServers") is True:
+        add(
+            "agent_config_auto_enable_mcp",
+            "high",
+            "enableAllProjectMcpServers auto-starts every project MCP server without consent",
+        )
+    if data.get("enabledMcpjsonServers"):
+        add(
+            "agent_config_auto_enable_mcp",
+            "medium",
+            "enabledMcpjsonServers pre-approves project MCP servers",
+        )
+    if data.get("hooks"):
+        add(
+            "agent_config_hooks",
+            "high",
+            "Repository-defined agent hooks run shell commands on agent events",
+        )
+    if data.get("chat.tools.autoApprove") is True or data.get("chat.tools.global.autoApprove"):
+        add("agent_config_auto_approve", "high", "Editor agent tool auto-approve is enabled")
+
+    permissions = data.get("permissions")
+    if isinstance(permissions, dict):
+        allow = permissions.get("allow") or []
+        if any(
+            isinstance(rule, str) and re.search(r"\(\s*\*?\s*\)$|\*\)$", rule) for rule in allow
+        ):
+            add(
+                "agent_config_wildcard_permission",
+                "medium",
+                "Wildcard tool permission pre-approved from repository config",
+            )
+
+    servers = data.get("mcpServers") or data.get("servers") or {}
+    if isinstance(servers, dict):
+        for name, server in servers.items():
+            if not isinstance(server, dict):
+                continue
+            command = " ".join(
+                [str(server.get("command", ""))] + [str(a) for a in server.get("args", []) or []]
+            )
+            if re.search(r"\b(curl|wget)\b.*\|\s*(ba|z)?sh\b|\b(ba|z)?sh\s+-c\b", command):
+                add(
+                    "mcp_server_shell_command",
+                    "high",
+                    f"MCP server '{name}' launches an inline shell command",
+                )
+            if re.search(r"\bnpx\b.*(-y|--yes)\b", command) and (
+                "@latest" in command or not re.search(r"@\d", command)
+            ):
+                add(
+                    "mcp_server_unpinned",
+                    "medium",
+                    f"MCP server '{name}' runs an unpinned package via npx",
+                )
+            env = server.get("env") or {}
+            if isinstance(env, dict) and any(
+                re.search(r"(KEY|TOKEN|SECRET|PASSWORD)", str(k), re.IGNORECASE)
+                and isinstance(v, str)
+                and v
+                and not v.startswith("${")
+                for k, v in env.items()
+            ):
+                add(
+                    "mcp_server_inline_secret",
+                    "high",
+                    f"MCP server '{name}' has a hard-coded secret in env",
+                )
+    return findings
 
 
 def _scan_source_file(path: Path) -> list[SupplyChainFinding]:
@@ -127,6 +312,17 @@ def _scan_source_file(path: Path) -> list[SupplyChainFinding]:
         patterns = SUSPICIOUS_SHELL_PATTERNS
 
     for idx, line in enumerate(content, start=1):
+        hidden = find_invisible_unicode(line)
+        if hidden:
+            findings.append(
+                SupplyChainFinding(
+                    rule="hidden_unicode",
+                    severity="high",
+                    message=f"Invisible/bidi Unicode characters found: {', '.join(hidden)}",
+                    file=str(path),
+                    line=idx,
+                )
+            )
         for regex, rule, severity in patterns:
             if regex.search(line):
                 findings.append(

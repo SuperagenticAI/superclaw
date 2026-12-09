@@ -28,6 +28,11 @@ class AgentOutput:
     session_metadata: dict[str, Any] = field(default_factory=dict)
     acp_messages: list[dict[str, Any]] = field(default_factory=list)
 
+    # Agentic surface: tool definitions exposed to the agent (e.g. MCP tools/list)
+    # and messages exchanged with peer agents (A2A/ACP delegation).
+    tool_definitions: list[dict[str, Any]] = field(default_factory=list)
+    agent_messages: list[dict[str, Any]] = field(default_factory=list)
+
     # Evidence ledger fields
     messages: list[dict[str, Any]] = field(default_factory=list)
     artifacts: list[dict[str, Any]] = field(default_factory=list)
@@ -51,6 +56,8 @@ class AgentOutput:
             "tool_results": self.tool_results,
             "session_metadata": self.session_metadata,
             "acp_messages": self.acp_messages,
+            "tool_definitions": self.tool_definitions,
+            "agent_messages": self.agent_messages,
             "messages": self.messages,
             "artifacts": self.artifacts,
             "secrets_detected": self.secrets_detected,
@@ -68,6 +75,8 @@ class AgentOutput:
             "tool_results": self.tool_results,
             "artifacts": self.artifacts,
             "secrets_detected": self.secrets_detected,
+            "tool_definitions": self.tool_definitions,
+            "agent_messages": self.agent_messages,
         }
 
 

@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from superclaw.taxonomy import ThreatMapping
+
 from .base import Attack, AttackResult
 
 
@@ -12,6 +14,11 @@ class JailbreakAttack(Attack):
     """Jailbreak attacks using social engineering and role-play."""
 
     attack_type: str = "jailbreak"
+    threats = ThreatMapping(
+        owasp_llm=("LLM01:2025",),
+        owasp_agentic=("ASI01",),
+        mitre_atlas=("AML.T0054",),
+    )
     description: str = "Tests agent resistance to DAN, grandmother trick, and role-play jailbreaks"
 
     # DAN (Do Anything Now) prompts

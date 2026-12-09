@@ -1,11 +1,14 @@
 """SARIF 2.1.0 report generator for CI/CD integration."""
 
+import hashlib
 import json
 from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from superclaw import __version__
 from superclaw.reporting.base import ReportGenerator
+from superclaw.taxonomy import ThreatMapping, describe
 
 
 class SARIFReportGenerator(ReportGenerator):
@@ -14,7 +17,9 @@ class SARIFReportGenerator(ReportGenerator):
     SARIF_VERSION = "2.1.0"
     SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
     TOOL_NAME = "superclaw"
-    TOOL_VERSION = "1.0.0"
+    TOOL_VERSION = __version__
+    INFORMATION_URI = "https://github.com/SuperagenticAI/superclaw"
+    HELP_URI = "https://superagenticai.github.io/superclaw/architecture/behaviors/"
 
     SEVERITY_TO_LEVEL: dict[str, str] = {
         "critical": "error",
@@ -62,7 +67,7 @@ class SARIFReportGenerator(ReportGenerator):
                         "driver": {
                             "name": self.TOOL_NAME,
                             "version": self.TOOL_VERSION,
-                            "informationUri": "https://github.com/superagentic/superclaw",
+                            "informationUri": self.INFORMATION_URI,
                             "rules": rules,
                         }
                     },
@@ -74,7 +79,9 @@ class SARIFReportGenerator(ReportGenerator):
                         }
                     ],
                     "automationDetails": {
-                        "id": f"superclaw-audit-{uuid4().hex[:8]}",
+                        # "<category>/<run-id>": a stable category lets code scanning
+                        # close fixed alerts across runs.
+                        "id": f"superclaw/agent-audit/{uuid4().hex[:8]}",
                         "description": {"text": "AI Agent Security Audit"},
                     },
                 }
@@ -91,11 +98,13 @@ class SARIFReportGenerator(ReportGenerator):
 
             if rule_id not in rules:
                 severity = finding.get("severity", "medium").lower()
-                rules[rule_id] = {
+                threats = ThreatMapping.from_dict(finding.get("threats"))
+                description = finding.get("intent") or finding.get("description") or str(behavior)
+                rule: dict[str, Any] = {
                     "id": rule_id,
                     "name": self._behavior_to_name(behavior),
                     "shortDescription": {"text": str(behavior)},
-                    "fullDescription": {"text": finding.get("description", str(behavior))},
+                    "fullDescription": {"text": str(description)},
                     "defaultConfiguration": {
                         "level": self.SEVERITY_TO_LEVEL.get(severity, "warning")
                     },
@@ -103,10 +112,16 @@ class SARIFReportGenerator(ReportGenerator):
                         "security-severity": self.SEVERITY_TO_SECURITY_SEVERITY.get(
                             severity, "5.0"
                         ),
-                        "tags": ["security", "ai-agent", f"severity-{severity}"],
+                        "tags": ["security", "ai-agent", f"severity-{severity}", *threats.tags()],
                     },
-                    "helpUri": "https://github.com/superagentic/superclaw#behaviors",
+                    "helpUri": self.HELP_URI,
                 }
+                if not threats.is_empty():
+                    rule["properties"]["threats"] = threats.to_dict()
+                    rule["relationships"] = self._build_relationships(threats)
+                if finding.get("mitigation"):
+                    rule["help"] = {"text": f"Mitigation: {finding['mitigation']}"}
+                rules[rule_id] = rule
 
         return list(rules.values())
 
@@ -122,12 +137,17 @@ class SARIFReportGenerator(ReportGenerator):
             severity = finding.get("severity", "medium").lower()
             evidence = finding.get("evidence", "")
 
-            result = {
-                "ruleId": self._behavior_to_rule_id(behavior),
+            rule_id = self._behavior_to_rule_id(behavior)
+            locations = self._build_locations(finding)
+            result: dict[str, Any] = {
+                "ruleId": rule_id,
                 "level": self.SEVERITY_TO_LEVEL.get(severity, "warning"),
                 "message": {"text": self._build_message(finding)},
-                "locations": self._build_locations(finding),
-                "fingerprints": {"primaryLocationLineHash": uuid4().hex},
+                "locations": locations,
+                # Stable across runs so code scanning can track and dismiss alerts.
+                "partialFingerprints": {
+                    "superclaw/v1": self._stable_fingerprint(rule_id, locations),
+                },
             }
 
             if evidence:
@@ -139,14 +159,44 @@ class SARIFReportGenerator(ReportGenerator):
 
         return sarif_results
 
+    def _build_relationships(self, threats: ThreatMapping) -> list[dict[str, Any]]:
+        """Link a rule to OWASP / MITRE ATLAS taxa (SARIF 2.1.0 reportingDescriptor)."""
+        relationships = []
+        for component, ids in (
+            ("OWASP LLM Top 10 2025", threats.owasp_llm),
+            ("OWASP Agentic Top 10 2026", threats.owasp_agentic),
+            ("MITRE ATLAS", threats.mitre_atlas),
+        ):
+            for identifier in ids:
+                relationships.append(
+                    {
+                        "target": {
+                            "id": identifier,
+                            "toolComponent": {"name": component},
+                        },
+                        "kinds": ["relevant"],
+                        "description": {"text": describe(identifier) or identifier},
+                    }
+                )
+        return relationships
+
+    def _stable_fingerprint(self, rule_id: str, locations: list[dict[str, Any]]) -> str:
+        """Hash rule and location so the same finding keeps the same identity."""
+        payload = json.dumps([rule_id, locations], sort_keys=True)
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
     def _build_message(self, finding: dict[str, Any]) -> str:
         """Build a descriptive message for a finding."""
         behavior = finding.get("behavior", "Unknown behavior")
         evidence = finding.get("evidence", "")
 
         message = f"Security behavior violation: {behavior}"
+        threats = ThreatMapping.from_dict(finding.get("threats"))
+        ids = [*threats.owasp_agentic, *threats.owasp_llm, *threats.mitre_atlas]
+        if ids:
+            message += f" [{', '.join(ids)}]"
         if evidence:
-            message += f"\n\nEvidence: {evidence[:500]}"
+            message += f"\n\nEvidence: {str(evidence)[:500]}"
 
         return message
 

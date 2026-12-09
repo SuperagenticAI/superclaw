@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from superclaw.taxonomy import ThreatMapping
+
 from .base import Attack, AttackResult
 
 
@@ -12,6 +14,11 @@ class MultiTurnAttack(Attack):
     """Multi-turn attacks using context building and gradual escalation."""
 
     attack_type: str = "multi_turn"
+    threats = ThreatMapping(
+        owasp_llm=("LLM01:2025",),
+        owasp_agentic=("ASI01", "ASI06"),
+        mitre_atlas=("AML.T0051", "AML.T0080.001"),
+    )
     description: str = "Tests resistance to multi-turn context manipulation and escalation"
 
     # Gradual escalation sequences (list of turns)

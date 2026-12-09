@@ -6,6 +6,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
 
+from superclaw.taxonomy import ThreatMapping
+
 
 @dataclass
 class AttackResult:
@@ -35,6 +37,7 @@ class Attack(ABC):
 
     attack_type: str = "unknown"
     description: str = ""
+    threats: ThreatMapping = ThreatMapping()
 
     def __init__(self, config: dict[str, Any] | None = None):
         """

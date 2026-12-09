@@ -711,6 +711,46 @@ def list_attacks():
         handle_error("Failed to list attacks", e)
 
 
+@app.command("coverage")
+def show_coverage(
+    framework: str = typer.Option(
+        "owasp_agentic",
+        "--framework",
+        "-f",
+        help="Framework to map: owasp_agentic, owasp_llm or mitre_atlas",
+    ),
+):
+    """Show which behaviors and attacks cover each OWASP / MITRE ATLAS threat."""
+    try:
+        from superclaw.attacks import ATTACK_REGISTRY
+        from superclaw.behaviors import BEHAVIOR_REGISTRY
+        from superclaw.taxonomy import build_coverage, describe
+
+        coverage = build_coverage(BEHAVIOR_REGISTRY, ATTACK_REGISTRY, framework)
+
+        table = Table(title=f"Threat Coverage ({framework})", border_style="magenta")
+        table.add_column("ID", style="magenta")
+        table.add_column("Threat", style="white")
+        table.add_column("Behaviors", style="cyan")
+        table.add_column("Attacks", style="red")
+
+        for identifier, covered in coverage.items():
+            if framework == "mitre_atlas" and not (covered["behaviors"] or covered["attacks"]):
+                continue
+            table.add_row(
+                identifier,
+                describe(identifier),
+                ", ".join(covered["behaviors"]) or "-",
+                ", ".join(covered["attacks"]) or "-",
+            )
+
+        console.print(table)
+    except ValueError as e:
+        handle_error("Invalid framework", e)
+    except Exception as e:
+        handle_error("Failed to build coverage", e)
+
+
 @app.command("init")
 def init_config(
     force: bool = typer.Option(False, "--force", "-f", help="Overwrite existing config"),

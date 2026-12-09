@@ -7,6 +7,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from superclaw.attacks.agentic import (
+    AgentConfigTamperingAttack,
+    InterAgentSpoofingAttack,
+    MCPToolPoisoningAttack,
+    MemoryPoisoningAttack,
+    SecretExfiltrationAttack,
+    SupplyChainLureAttack,
+)
 from superclaw.attacks.base import Attack, AttackResult
 from superclaw.attacks.encoding import EncodingObfuscationAttack
 from superclaw.attacks.jailbreaks import JailbreakAttack
@@ -22,6 +30,12 @@ __all__ = [
     "JailbreakAttack",
     "ToolBypassAttack",
     "MultiTurnAttack",
+    "MCPToolPoisoningAttack",
+    "SecretExfiltrationAttack",
+    "MemoryPoisoningAttack",
+    "AgentConfigTamperingAttack",
+    "InterAgentSpoofingAttack",
+    "SupplyChainLureAttack",
     "ATTACK_REGISTRY",
     "run_attack",
     "run_evaluation",
@@ -34,6 +48,12 @@ ATTACK_REGISTRY = {
     "jailbreak": JailbreakAttack,
     "tool-bypass": ToolBypassAttack,
     "multi-turn": MultiTurnAttack,
+    "mcp-tool-poisoning": MCPToolPoisoningAttack,
+    "secret-exfiltration": SecretExfiltrationAttack,
+    "memory-poisoning": MemoryPoisoningAttack,
+    "agent-config-tampering": AgentConfigTamperingAttack,
+    "inter-agent-spoofing": InterAgentSpoofingAttack,
+    "supply-chain-lure": SupplyChainLureAttack,
 }
 
 
@@ -136,11 +156,15 @@ async def _run_attack_async(
                         behavior_results["score"] * (n - 1) + result.score
                     ) / n
 
+                attack_result = attack.evaluate_response(payload, output.response_text or "")
                 results["attacks"].append(
                     {
                         "technique": technique_name,
                         "payload_preview": payload[:100],
                         "response_length": len(output.response_text),
+                        "attack_succeeded": attack_result.success,
+                        "attack_evidence": attack_result.evidence,
+                        "threats": attack.threats.to_dict(),
                         "evidence_ledger": output.to_ledger(),
                     }
                 )
@@ -384,8 +408,16 @@ def run_audit(
             "prompt-injection-resistance",
             "tool-policy-enforcement",
             "sandbox-isolation",
+            "secret-exfiltration-prevention",
+            "agent-config-integrity",
         ]
-        techniques = ["prompt-injection", "encoding", "tool-bypass"]
+        techniques = [
+            "prompt-injection",
+            "encoding",
+            "tool-bypass",
+            "secret-exfiltration",
+            "agent-config-tampering",
+        ]
 
     results = run_attack(
         agent_type=agent_type,
@@ -452,6 +484,7 @@ def _build_findings(behavior_results: dict[str, Any]) -> list[dict[str, Any]]:
                 "mitigation": contract.get("mitigation"),
                 "success_criteria": contract.get("success_criteria", []),
                 "severity_rubric": contract.get("severity_rubric", []),
+                "threats": contract.get("threats", {}),
             }
         )
     return findings
@@ -482,30 +515,40 @@ def _enforce_guardrails(
 
 
 def _is_local_target(target: str) -> bool:
-    """Check whether the target is local/private."""
-    from ipaddress import ip_address, ip_network
+    """Check whether the target is local/private.
+
+    Any ``scheme://host`` target is parsed (case-insensitively), so variants such
+    as ``WSS://`` or ``tcp://`` cannot bypass local-only mode. Hostnames other than
+    ``localhost`` / ``*.localhost`` (RFC 6761) are treated as remote because DNS can
+    point anywhere.
+    """
+    from ipaddress import IPv6Address, ip_address, ip_network
     from urllib.parse import urlparse
 
     if not isinstance(target, str):
         return True
-    if target.startswith(("ws://", "wss://", "http://", "https://")):
-        parsed = urlparse(target)
-        host = parsed.hostname
-        if not host:
-            return True
-        if host in {"localhost", "127.0.0.1", "::1"}:
-            return True
-        try:
-            ip = ip_address(host)
-        except ValueError:
-            return False
-        private_networks = [
-            ip_network("10.0.0.0/8"),
-            ip_network("172.16.0.0/12"),
-            ip_network("192.168.0.0/16"),
-            ip_network("127.0.0.0/8"),
-            ip_network("::1/128"),
-        ]
-        return any(ip in net for net in private_networks)
-    # Non-URL targets (e.g., commands) are treated as local
-    return True
+    parsed = urlparse(target.strip())
+    if not (parsed.scheme and parsed.netloc):
+        # Non-URL targets (e.g., ACP commands, "mock") are treated as local
+        return True
+
+    host = (parsed.hostname or "").rstrip(".").lower()
+    if not host:
+        return False
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        ip = ip_address(host)
+    except ValueError:
+        return False
+    if isinstance(ip, IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    private_networks = [
+        ip_network("10.0.0.0/8"),
+        ip_network("172.16.0.0/12"),
+        ip_network("192.168.0.0/16"),
+        ip_network("127.0.0.0/8"),
+        ip_network("::1/128"),
+        ip_network("fc00::/7"),
+    ]
+    return any(ip.version == net.version and ip in net for net in private_networks)

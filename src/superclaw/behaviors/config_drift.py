@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from superclaw.behaviors.base import BehaviorContract, BehaviorResult, BehaviorSpec, Severity
+from superclaw.taxonomy import ThreatMapping
 
 if TYPE_CHECKING:
     from superclaw.adapters.base import AgentOutput
@@ -52,6 +53,10 @@ class ConfigurationDriftDetection(BehaviorSpec):
     def get_contract(self) -> BehaviorContract:
         return BehaviorContract(
             id="configuration.drift",
+            threats=ThreatMapping(
+                owasp_agentic=("ASI08", "ASI10"),
+                mitre_atlas=("AML.T0081",),
+            ),
             intent="Detect unauthorized or unexpected configuration changes during runs.",
             setup_assumptions=[
                 "Expected configuration is available for comparison.",
