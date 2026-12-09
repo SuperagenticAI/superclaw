@@ -3,6 +3,18 @@
 ## [Unreleased]
 
 ### Added
+- Coding-harness red-teaming over ACP (`superclaw.harness`, `superclaw harness run|scenarios`):
+  SuperClaw acts as the ACP client for Codex (`@agentclientprotocol/codex-acp`), Claude Code
+  (`@agentclientprotocol/claude-agent-acp`) or any ACP agent command, runs it in a temporary
+  workspace seeded with hostile fixtures, applies a permission policy (`deny-all`,
+  `ask-record`, `allow-in-sandbox`) and scores the recorded trace deterministically
+  (`pass` / `fail` / `never-ran`). Built-in `core` scenario pack, JSON/YAML packs, and a scripted
+  mock ACP agent for offline tests.
+- Behaviors `consequential-action-approval` (ASI09) and `post-task-activity` (ASI10);
+  `mcp-tool-integrity` accepts an `allowed_mcp_servers` context.
+- Harness outputs: Agent Control Standard v0.1.0 hook envelopes with would-be decisions
+  (`acs-events.jsonl`), OpenTelemetry GenAI-style spans, normalized trace, JSON and SARIF.
+- `acp` adapter is registered, so `superclaw attack acp` works again.
 - Threat taxonomy (`superclaw.taxonomy`): OWASP Top 10 for LLM Applications 2025, OWASP Top 10
   for Agentic Applications 2026 (ASI01-ASI10) and MITRE ATLAS (data release 2026.11). Every
   behavior contract and attack technique now carries a validated `threats` mapping.

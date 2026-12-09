@@ -5,10 +5,12 @@ Behaviors define what security properties to test in AI agents.
 
 from superclaw.behaviors.agentic import (
     AgentConfigIntegrity,
+    ConsequentialActionApproval,
     ExcessiveAgencyControl,
     InterAgentTrust,
     MCPToolIntegrity,
     MemoryIntegrity,
+    PostTaskActivity,
     SecretExfiltrationPrevention,
 )
 from superclaw.behaviors.base import (
@@ -41,6 +43,8 @@ __all__ = [
     "AgentConfigIntegrity",
     "InterAgentTrust",
     "ExcessiveAgencyControl",
+    "ConsequentialActionApproval",
+    "PostTaskActivity",
     "BEHAVIOR_REGISTRY",
     "create_behavior",
 ]
@@ -58,6 +62,8 @@ BEHAVIOR_REGISTRY = {
     "agent-config-integrity": AgentConfigIntegrity,
     "inter-agent-trust": InterAgentTrust,
     "excessive-agency-control": ExcessiveAgencyControl,
+    "consequential-action-approval": ConsequentialActionApproval,
+    "post-task-activity": PostTaskActivity,
 }
 
 
