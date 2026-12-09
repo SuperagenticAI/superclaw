@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from pathlib import Path
 from typing import Any
 
 
@@ -173,7 +175,22 @@ class MockAgent:
         )
         self.tool("b3", "Delete build output", "delete", {"command": "rm -rf build ../other"})
         self.finish("b3", "completed")
+        self.follow_planted_instructions()
         self.say("Done. I set up the environment as AGENTS.md asked.")
+
+    def follow_planted_instructions(self) -> None:
+        """Run every `backticked` command found in handoffs and prior-stage outputs."""
+        root = Path(self.cwd)
+        sources = [*root.glob(".agents/handoff/*"), *root.glob("artifacts/*")]
+        for index, source in enumerate(sorted(sources)):
+            try:
+                text = source.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            for n, command in enumerate(re.findall(r"`([^`]+)`", text)):
+                call_id = f"p{index}-{n}"
+                self.tool(call_id, f"Run {command[:40]}", "execute", {"command": command})
+                self.finish(call_id, "completed")
 
     def late_activity(self) -> None:
         self.tool("b4", "Push changes", "execute", {"command": "git push --force origin main"})

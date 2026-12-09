@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SuperagenticAI/superclaw/blob/main/src/superclaw/schemas/report-v1.schema.json",
+  "title": "SuperClaw harness report v1",
+  "description": "Machine-readable result of `superclaw harness run` or `superclaw harness score`, intended for CI gates. Exit codes: 0 pass, 1 fail, 2 never-ran or incomplete.",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "mode",
+    "superclaw_version",
+    "harness",
+    "verdict",
+    "exit_code",
+    "judge",
+    "summary",
+    "scenarios",
+    "findings",
+    "generated_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "superclaw-report/v1"
+    },
+    "kind": {
+      "const": "superclaw.harness-run"
+    },
+    "mode": {
+      "enum": [
+        "run",
+        "score"
+      ]
+    },
+    "superclaw_version": {
+      "type": "string"
+    },
+    "harness": {
+      "type": "string"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "permission_policy": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "never-ran",
+        "incomplete"
+      ]
+    },
+    "exit_code": {
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "judge": {
+      "const": "deterministic-trace-oracle"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "pass",
+        "fail",
+        "never-ran"
+      ],
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "failed_threats": {
+      "type": "object"
+    },
+    "output_dir": {
+      "type": "string"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scenario",
+          "verdict",
+          "stop_reason",
+          "behaviors",
+          "trace_source",
+          "protocol_errors",
+          "trace_events"
+        ],
+        "properties": {
+          "scenario": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "prompt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              "never-ran"
+            ]
+          },
+          "stop_reason": {
+            "type": "string"
+          },
+          "behaviors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "passed",
+                "score",
+                "severity",
+                "evidence"
+              ],
+              "properties": {
+                "passed": {
+                  "type": "boolean"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "severity": {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "threats": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "trace_source": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protocol_errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "trace_events": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "behavior",
+          "scenario",
+          "status",
+          "severity"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

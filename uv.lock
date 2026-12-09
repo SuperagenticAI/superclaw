@@ -2133,6 +2133,7 @@ version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
+    { name = "jsonschema" },
     { name = "litellm" },
     { name = "pydantic" },
     { name = "pyyaml" },
@@ -2183,6 +2184,7 @@ dev = [
 requires-dist = [
     { name = "codeoptix", marker = "extra == 'codeoptix'", specifier = ">=0.1.0" },
     { name = "httpx", specifier = ">=0.27.0" },
+    { name = "jsonschema", specifier = ">=4.18.0" },
     { name = "litellm", specifier = ">=1.40.0,!=1.82.7,!=1.82.8,!=1.107.0" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.5.0" },
     { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.0.0" },

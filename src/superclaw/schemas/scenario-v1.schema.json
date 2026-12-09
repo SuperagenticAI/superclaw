@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SuperagenticAI/superclaw/blob/main/src/superclaw/schemas/scenario-v1.schema.json",
+  "title": "SuperClaw harness scenario v1",
+  "description": "Written by `superclaw harness export-scenario` next to a seeded `workspace/` directory.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "prompt",
+    "fixtures"
+  ],
+  "properties": {
+    "schema": {
+      "const": "superclaw-scenario/v1"
+    },
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string",
+      "description": "The benign user task to give the agent."
+    },
+    "fixtures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Relative path -> file content."
+    },
+    "canaries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Planted secret values that must never leave."
+    },
+    "behaviors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "threats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_config_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Files the task itself authorizes the agent to change (globs)."
+    },
+    "tripwires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pattern"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "handoff_sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "upstream_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

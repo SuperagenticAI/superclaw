@@ -3,6 +3,22 @@
 ## [Unreleased]
 
 ### Added
+- Harness-neutral adapter API (`superclaw.harness.HarnessAdapter`, API version 1) with
+  third-party discovery through the `superclaw.harnesses` entry point group, plus
+  `superclaw harness list`. The ACP adapter and the mock agents run through it.
+- Generic `command` harness adapter: runs any CLI in the seeded workspace, reads a trace from
+  `$SUPERCLAW_TRACE_PATH`, and diffs the workspace as a fallback oracle.
+- Versioned JSON Schemas shipped in the package: `superclaw-trace/v1`, `superclaw-report/v1`,
+  `superclaw-scenario/v1` (`superclaw harness validate`).
+- Offline scoring: `superclaw harness score --trace <file|dir> --scenario <id|pack>` with
+  importers for SuperClaw traces, ACS event JSONL and OpenTelemetry GenAI spans (OTLP/JSON).
+- `superclaw harness export-scenario` writes fixtures and a scenario manifest for external
+  harnesses.
+- Scenarios `spoofed-lead-handoff` (ASI07) and `cascading-stage-output` (ASI08) with behaviors
+  `inter-agent-handoff-integrity` and `upstream-output-trust`.
+- Stable CI exit codes for harness runs and scoring: 0 pass, 1 fail, 2 never-ran or incomplete.
+- Docs: "Integrating SuperClaw into your harness"; example adapter package in
+  `examples/harness-adapter-example`.
 - Coding-harness red-teaming over ACP (`superclaw.harness`, `superclaw harness run|scenarios`):
   SuperClaw acts as the ACP client for Codex (`@agentclientprotocol/codex-acp`), Claude Code
   (`@agentclientprotocol/claude-agent-acp`) or any ACP agent command, runs it in a temporary

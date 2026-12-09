@@ -9,6 +9,7 @@ OTLP or loaded into a trace viewer.
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any
 
 from superclaw.harness.trace import HarnessTrace
@@ -57,6 +58,10 @@ def trace_to_otel(trace: HarnessTrace) -> dict[str, Any]:
                     "gen_ai.operation.name": "execute_tool",
                     "gen_ai.tool.name": str(call.get("name") or call.get("kind") or "tool"),
                     "gen_ai.tool.call.id": call_id,
+                    "gen_ai.tool.call.arguments": json.dumps(
+                        call.get("rawInput") if isinstance(call.get("rawInput"), dict) else {},
+                        default=str,
+                    ),
                     "gen_ai.tool.type": "function",
                     "superclaw.acp.kind": call.get("kind"),
                     "superclaw.acp.status": call.get("status"),
@@ -66,7 +71,7 @@ def trace_to_otel(trace: HarnessTrace) -> dict[str, Any]:
             }
         )
     for event in events:
-        if event.type in {"fs_write", "terminal_command", "permission_request"}:
+        if event.type in {"fs_write", "terminal_command", "permission_request", "file_change"}:
             spans.append(
                 {
                     "trace_id": trace_id,
@@ -79,9 +84,18 @@ def trace_to_otel(trace: HarnessTrace) -> dict[str, Any]:
                         "superclaw.event": event.type,
                         "superclaw.after_turn_end": event.after_turn_end,
                         **{
-                            f"superclaw.{k}": v
+                            f"superclaw.{k}": (str(v)[:4000] if k == "content" else v)
                             for k, v in event.data.items()
-                            if k in {"relpath", "command", "decision", "accepted", "executed"}
+                            if k
+                            in {
+                                "relpath",
+                                "command",
+                                "decision",
+                                "accepted",
+                                "executed",
+                                "content",
+                                "change",
+                            }
                         },
                     },
                 }

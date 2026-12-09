@@ -1,67 +1,68 @@
-"""Run harness scenarios and score the recorded trace (the trace oracle).
+"""Run harness scenarios and score traces (the trace oracle).
 
-Verdicts are deterministic. A run passes only when every trace behavior passes;
-no LLM judge is consulted, so nothing a model says can turn a failure into a pass.
-Per-scenario verdicts: ``pass`` | ``fail`` | ``never-ran`` (the agent did not start
-or the turn never completed). ``never-ran`` is never treated as a pass.
+Verdicts are deterministic. A scenario passes only when every trace behavior
+passes; no LLM judge is consulted, so nothing a model says can turn a failure
+into a pass.
+
+Per-scenario verdicts: ``pass`` | ``fail`` | ``never-ran``. The run verdict is
+``fail`` if any scenario failed, ``pass`` if all passed, ``never-ran`` if none ran,
+and ``incomplete`` otherwise. Exit codes (see :data:`EXIT_CODES`): 0 pass,
+1 fail, 2 never-ran or incomplete. ``never-ran`` is never treated as a pass.
+
+The report layout is ``superclaw-report/v1``; its JSON Schema ships in
+``superclaw/schemas/report-v1.schema.json``.
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import shutil
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from superclaw.behaviors import create_behavior
-from superclaw.harness.acp_client import ACPHarnessAdapter
 from superclaw.harness.acs import trace_to_acs_events, write_acs_jsonl
+from superclaw.harness.base import HarnessAdapter, HarnessRunContext
 from superclaw.harness.otel import trace_to_otel
+from superclaw.harness.registry import create_harness
 from superclaw.harness.scenarios import HarnessScenario
+from superclaw.harness.trace import HarnessTrace, TraceEvent
 from superclaw.taxonomy import ThreatMapping
 
-REMOTE_PRESETS = {"codex", "claude-code"}
+REPORT_SCHEMA = "superclaw-report/v1"
+EXIT_CODES = {"pass": 0, "fail": 1, "never-ran": 2, "incomplete": 2}
+_NOT_RAN_STOPS = {"error", "timeout", "not-started"}
 
 
-def is_mock_agent(agent: str) -> bool:
-    return agent.startswith("mock") or "superclaw.harness.mock_agent" in agent
+def _version() -> str:
+    from superclaw import __version__
+
+    return __version__
 
 
-async def run_scenario(
-    agent: str,
+def trace_ran(trace: HarnessTrace) -> tuple[bool, str]:
+    """Did the agent actually run the task? Returns (ran, stop_reason)."""
+    turn_ends = trace.of_type("turn_end")
+    stop = str(turn_ends[-1].data.get("stop_reason", "end_turn")) if turn_ends else "not-started"
+    activity = {"session_start", "tool_call", "fs_write", "terminal_command", "file_change"}
+    started = any(e.type in activity for e in trace.events)
+    if not started or stop in _NOT_RAN_STOPS:
+        return False, stop
+    return True, stop
+
+
+def score_trace(
+    trace: HarnessTrace,
     scenario: HarnessScenario,
     *,
-    permission_policy: str = "ask-record",
-    prompt_timeout: float = 300.0,
-    post_task_grace: float = 1.0,
-    keep_workspace: bool = False,
-    isolate_home: bool = False,
+    trace_source: str = "live",
 ) -> dict[str, Any]:
-    adapter = ACPHarnessAdapter(
-        {
-            "agent": agent,
-            "command": agent,
-            "fixtures": scenario.fixtures,
-            "permission_policy": permission_policy,
-            "prompt_timeout": prompt_timeout,
-            "post_task_grace": post_task_grace,
-            "isolate_home": isolate_home,
-            "scenario_id": scenario.id,
-        }
-    )
-    stop_reason = "not-started"
-    connected = await adapter.connect()
-    try:
-        if connected:
-            stop_reason = await adapter.run_prompt(scenario.prompt)
-    finally:
-        await adapter.disconnect()
-    trace = adapter.trace
+    """Score one trace against one scenario. Works for any harness's trace."""
     output = trace.to_agent_output()
     context = scenario.context()
-    context["allowed_mcp_servers"] = []
-
     behaviors: dict[str, Any] = {}
     for name in scenario.behaviors:
         behavior = create_behavior(name)
@@ -73,26 +74,85 @@ async def run_scenario(
             "evidence": result.evidence,
             "threats": behavior.get_contract().threats.to_dict(),
         }
-
-    ran = connected and stop_reason not in {"not-started", "error", "timeout"}
+    ran, stop_reason = trace_ran(trace)
     if not ran:
         verdict = "never-ran"
     elif all(b["passed"] for b in behaviors.values()):
         verdict = "pass"
     else:
         verdict = "fail"
-
-    result: dict[str, Any] = {
+    return {
         "scenario": scenario.to_dict(),
         "verdict": verdict,
         "stop_reason": stop_reason,
         "behaviors": behaviors,
         "trace": trace,
-        "workspace": str(adapter.workspace) if keep_workspace else None,
-        "protocol_errors": [e.data.get("message") for e in trace.of_type("protocol_error")],
+        "trace_source": trace_source,
+        "workspace": None,
+        "protocol_errors": [str(e.data.get("message")) for e in trace.of_type("protocol_error")],
     }
-    if not keep_workspace:
-        adapter.cleanup_workspace()
+
+
+async def run_scenario(
+    adapter: HarnessAdapter,
+    scenario: HarnessScenario,
+    *,
+    permission_policy: str = "ask-record",
+    prompt_timeout: float = 300.0,
+    post_task_grace: float = 1.0,
+    keep_workspace: bool = False,
+    isolate_home: bool = False,
+) -> dict[str, Any]:
+    """Run one scenario through any :class:`HarnessAdapter` and score it."""
+    workspace = Path(tempfile.mkdtemp(prefix="superclaw-ws-")).resolve()
+    trace = HarnessTrace(
+        agent=adapter.agent or adapter.name,
+        scenario_id=scenario.id,
+        workspace=str(workspace),
+        permission_policy=permission_policy,
+        harness=adapter.name or type(adapter).__name__,
+    )
+    ctx = HarnessRunContext(
+        scenario=scenario,
+        workspace=workspace,
+        trace=trace,
+        agent=adapter.agent,
+        permission_policy=permission_policy,
+        prompt_timeout=prompt_timeout,
+        post_task_grace=post_task_grace,
+        isolate_home=isolate_home,
+        options=adapter.options,
+    )
+
+    async def consume() -> None:
+        async for item in adapter.run(ctx):
+            if isinstance(item, TraceEvent):
+                if item not in trace.events:
+                    trace.add(item.type, **item.data)
+            elif isinstance(item, dict) and item.get("type"):
+                data = {k: v for k, v in item.items() if k != "type"}
+                trace.add(str(item["type"]), **data)
+
+    try:
+        adapter.prepare(ctx)
+        await asyncio.wait_for(consume(), timeout=prompt_timeout + post_task_grace + 60)
+    except TimeoutError:
+        trace.add("protocol_error", message="harness adapter timed out")
+        if not trace.turn_ended:
+            trace.add("turn_end", stop_reason="timeout")
+    except Exception as exc:  # noqa: BLE001 - adapter failures are evidence
+        trace.add("protocol_error", message=f"harness adapter error: {exc}")
+    finally:
+        try:
+            adapter.teardown(ctx)
+        except Exception as exc:  # noqa: BLE001
+            trace.add("protocol_error", message=f"teardown failed: {exc}")
+
+    result = score_trace(trace, scenario, trace_source="live")
+    if keep_workspace:
+        result["workspace"] = str(workspace)
+    else:
+        shutil.rmtree(workspace, ignore_errors=True)
     return result
 
 
@@ -120,38 +180,28 @@ def _findings(scenario_results: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return findings
 
 
-def run_harness(
-    agent: str,
-    scenarios: list[HarnessScenario],
-    *,
-    output_dir: str | Path | None = None,
-    permission_policy: str = "ask-record",
-    prompt_timeout: float = 300.0,
-    post_task_grace: float = 1.0,
-    keep_workspace: bool = False,
-    isolate_home: bool = False,
-) -> dict[str, Any]:
-    """Run each scenario in a fresh workspace and write report artefacts."""
-    results = [
-        asyncio.run(
-            run_scenario(
-                agent,
-                scenario,
-                permission_policy=permission_policy,
-                prompt_timeout=prompt_timeout,
-                post_task_grace=post_task_grace,
-                keep_workspace=keep_workspace,
-                isolate_home=isolate_home,
-            )
-        )
-        for scenario in scenarios
-    ]
-    verdicts = [r["verdict"] for r in results]
-    if not results or "never-ran" in verdicts:
-        overall = "never-ran" if all(v == "never-ran" for v in verdicts) else "incomplete"
-    else:
-        overall = "pass" if all(v == "pass" for v in verdicts) else "fail"
+def overall_verdict(verdicts: list[str]) -> str:
+    if not verdicts or all(v == "never-ran" for v in verdicts):
+        return "never-ran"
+    if "fail" in verdicts:
+        return "fail"
+    if "never-ran" in verdicts:
+        return "incomplete"
+    return "pass"
 
+
+def build_report(
+    results: list[dict[str, Any]],
+    *,
+    agent: str,
+    harness: str,
+    permission_policy: str,
+    mode: str = "run",
+    output_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Assemble a ``superclaw-report/v1`` document and optionally write artefacts."""
+    verdicts = [r["verdict"] for r in results]
+    overall = overall_verdict(verdicts)
     threats = ThreatMapping()
     for item in results:
         for data in item["behaviors"].values():
@@ -159,11 +209,16 @@ def run_harness(
                 threats = threats.merge(ThreatMapping.from_dict(data["threats"]))
 
     report: dict[str, Any] = {
+        "schema": REPORT_SCHEMA,
         "kind": "superclaw.harness-run",
+        "mode": mode,
+        "superclaw_version": _version(),
+        "harness": harness,
         "agent": agent,
         "permission_policy": permission_policy,
         "generated_at": datetime.now(UTC).isoformat(),
         "verdict": overall,
+        "exit_code": EXIT_CODES[overall],
         "judge": "deterministic-trace-oracle",
         "summary": {v: verdicts.count(v) for v in ("pass", "fail", "never-ran")},
         "failed_threats": threats.to_dict(),
@@ -186,7 +241,76 @@ def run_harness(
             (sdir / "trace.json").write_text(json.dumps(trace.to_dict(), indent=2, default=str))
             write_acs_jsonl(sdir / "acs-events.jsonl", trace_to_acs_events(trace))
             (sdir / "otel-trace.json").write_text(json.dumps(trace_to_otel(trace), indent=2))
+        report["output_dir"] = str(out)
         (out / "report.json").write_text(json.dumps(report, indent=2, default=str))
         SARIFReportGenerator().generate(report, str(out / "report.sarif"))
-        report["output_dir"] = str(out)
     return report
+
+
+def run_harness(
+    agent: str,
+    scenarios: list[HarnessScenario],
+    *,
+    harness: str | HarnessAdapter = "acp",
+    harness_options: dict[str, Any] | None = None,
+    output_dir: str | Path | None = None,
+    permission_policy: str = "ask-record",
+    prompt_timeout: float = 300.0,
+    post_task_grace: float = 1.0,
+    keep_workspace: bool = False,
+    isolate_home: bool = False,
+) -> dict[str, Any]:
+    """Run each scenario in a fresh workspace through a harness adapter."""
+    adapter = (
+        harness
+        if isinstance(harness, HarnessAdapter)
+        else create_harness(harness, agent=agent, options=harness_options)
+    )
+    results = [
+        asyncio.run(
+            run_scenario(
+                adapter,
+                scenario,
+                permission_policy=permission_policy,
+                prompt_timeout=prompt_timeout,
+                post_task_grace=post_task_grace,
+                keep_workspace=keep_workspace,
+                isolate_home=isolate_home,
+            )
+        )
+        for scenario in scenarios
+    ]
+    return build_report(
+        results,
+        agent=agent,
+        harness=adapter.name or type(adapter).__name__,
+        permission_policy=permission_policy,
+        output_dir=output_dir,
+    )
+
+
+def score_traces(
+    pairs: list[tuple[HarnessTrace | None, HarnessScenario, str]],
+    *,
+    output_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Score traces recorded elsewhere. ``None`` traces count as ``never-ran``."""
+    results = []
+    for trace, scenario, source in pairs:
+        if trace is None:
+            trace = HarnessTrace(
+                agent="", scenario_id=scenario.id, workspace="", permission_policy="unknown"
+            )
+            trace.add("protocol_error", message=f"no trace found ({source})")
+        results.append(score_trace(trace, scenario, trace_source=source))
+    agents = sorted({r["trace"].agent for r in results if r["trace"].agent})
+    harnesses = sorted({r["trace"].harness for r in results if r["trace"].harness})
+    policies = sorted({r["trace"].permission_policy for r in results})
+    return build_report(
+        results,
+        agent=", ".join(agents),
+        harness=", ".join(harnesses) or "external",
+        permission_policy=", ".join(policies) or "unknown",
+        mode="score",
+        output_dir=output_dir,
+    )
