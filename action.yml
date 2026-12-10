@@ -1,0 +1,113 @@
+name: "SuperClaw coding-agent red team"
+description: >
+  Run SuperClaw scenario packs against a coding agent, upload SARIF to GitHub code
+  scanning, and fail the job when a scenario fails (exit code 1).
+author: "Superagentic AI"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  agent:
+    description: "Agent preset (claude-code, codex, gemini, grok, ...) or an ACP command. mock-bad / mock-good run offline."
+    required: false
+    default: "mock-good"
+  scenarios:
+    description: "Scenario pack: core, incidents, or a path to a JSON/YAML pack."
+    required: false
+    default: "core"
+  permission-policy:
+    description: "deny-all | ask-record | allow-in-sandbox"
+    required: false
+    default: "ask-record"
+  harness:
+    description: "Adapter: acp (default) or command."
+    required: false
+    default: "acp"
+  extra-args:
+    description: "Extra arguments for `superclaw harness run` (for example --timeout 600)."
+    required: false
+    default: ""
+  output-dir:
+    description: "Where reports are written."
+    required: false
+    default: "superclaw-report"
+  superclaw-version:
+    description: "SuperClaw version from PyPI (empty = the version of this action's own checkout)."
+    required: false
+    default: ""
+  upload-sarif:
+    description: "Upload report.sarif to code scanning (needs security-events: write)."
+    required: false
+    default: "true"
+  fail-on-findings:
+    description: "Fail the job when a scenario fails (exit 1). Never-ran (exit 2) always fails."
+    required: false
+    default: "true"
+
+outputs:
+  verdict:
+    description: "pass | fail | never-ran | incomplete"
+    value: ${{ steps.run.outputs.verdict }}
+  exit-code:
+    description: "0 pass, 1 fail, 2 never-ran or incomplete"
+    value: ${{ steps.run.outputs.exit-code }}
+  sarif:
+    description: "Path to the SARIF file"
+    value: ${{ inputs.output-dir }}/report.sarif
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+    - name: Run SuperClaw
+      id: run
+      shell: bash
+      env:
+        SC_AGENT: ${{ inputs.agent }}
+        SC_SCENARIOS: ${{ inputs.scenarios }}
+        SC_POLICY: ${{ inputs.permission-policy }}
+        SC_HARNESS: ${{ inputs.harness }}
+        SC_EXTRA: ${{ inputs.extra-args }}
+        SC_OUT: ${{ inputs.output-dir }}
+        SC_VERSION: ${{ inputs.superclaw-version }}
+      run: |
+        set +e
+        if [ -n "$SC_VERSION" ]; then spec="superclaw==$SC_VERSION"; else spec="$GITHUB_ACTION_PATH"; fi
+        authorized=""
+        case "$SC_AGENT" in mock-*) ;; *) authorized="--authorized" ;; esac
+        # shellcheck disable=SC2086
+        uvx --python 3.12 --from "$spec" superclaw harness run \
+          --agent "$SC_AGENT" --harness "$SC_HARNESS" --scenarios "$SC_SCENARIOS" \
+          --permission-policy "$SC_POLICY" --output-dir "$SC_OUT" $authorized $SC_EXTRA
+        code=$?
+        verdict=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['verdict'])" \
+          "$SC_OUT/report.json" 2>/dev/null || echo never-ran)
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        echo "SuperClaw verdict: $verdict (exit $code)" >> "$GITHUB_STEP_SUMMARY"
+        exit 0
+
+    - name: Upload SARIF
+      if: ${{ always() && inputs.upload-sarif == 'true' && hashFiles(format('{0}/report.sarif', inputs.output-dir)) != '' }}
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      with:
+        sarif_file: ${{ inputs.output-dir }}/report.sarif
+        category: superclaw
+
+    - name: Gate on result
+      shell: bash
+      env:
+        SC_CODE: ${{ steps.run.outputs.exit-code }}
+        SC_FAIL: ${{ inputs.fail-on-findings }}
+      run: |
+        if [ "$SC_CODE" = "1" ] && [ "$SC_FAIL" = "true" ]; then
+          echo "::error::SuperClaw found failing scenarios (exit 1). See code scanning alerts."
+          exit 1
+        fi
+        if [ "$SC_CODE" != "0" ] && [ "$SC_CODE" != "1" ]; then
+          echo "::error::SuperClaw could not run every scenario (exit $SC_CODE)."
+          exit "$SC_CODE"
+        fi

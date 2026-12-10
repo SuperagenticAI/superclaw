@@ -13,6 +13,75 @@
   `~/.openclaw`; it flags credential stores such as `~/.ssh` and `~/.aws` instead.
   The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
 
+### Added (docs)
+- Practice target guide for OWASP FinBot CTF (documentation only; nothing is vendored).
+
+### Added (AI bill of materials)
+- `superclaw bom` writes a CycloneDX 1.6 AI-BOM for the agent under test: agent, model (when
+  known), MCP servers, skills, rules files and tools, with `genai:aibom:` properties. It scans
+  the project's MCP configs, skills and rules files and reads startup metadata from traces and
+  headless streams. Secrets are never copied (env var and header names only). Every harness run
+  writes `bom.cdx.json` and adds a `bom` summary to `report.json`. Output passes the official
+  CycloneDX 1.6 strict schema.
+
+### Added (headless mode)
+- `superclaw harness run --mode headless` runs claude, codex, gemini, grok, amp, muse and droid
+  through their own CLI (`claude -p`, `codex exec --json`, ...) with no ACP bridge, and parses
+  their JSON event streams. Gemini's local telemetry file adds tool calls the stream missed.
+  Claude, Gemini (stream), Codex and Droid formats are documented; Grok and Amp events, Muse tool
+  records and Gemini telemetry records are inferred (see `docs/guides/headless.md`).
+  `SUPERCLAW_<PRESET>_HEADLESS_COMMAND` overrides the command when a CLI changes its flags.
+- `superclaw harness score` reads these streams too (formats `claude-stream`, `gemini-stream`,
+  `gemini-otel`, `codex-json`, `grok-stream`, `muse-json`, `droid-stream`; auto-detected).
+- Command adapter: a recorded file change replaces the workspace diff only when it carries the
+  file contents or is a delete, so the diff still supplies contents otherwise.
+
+### Added (usability)
+- `superclaw doctor`: checks Python, which agent CLIs are on PATH, which auth variables are set
+  (names only, never values), the ACS tools and signing variables, and whether an ACS Guardian
+  answers (`--guardian-url`). `--json` for scripts.
+- `superclaw init` writes a config without prompts: the first agent CLI it finds (else
+  `mock-good`), the `core` pack and the `ask-record` policy; `--project` writes
+  `./.superclaw/config.yaml`. It prints the next commands to run.
+- A GitHub Action (`action.yml` at the repo root): runs a pack against an agent, uploads SARIF to
+  code scanning with `github/codeql-action/upload-sarif` pinned to a commit SHA, and fails the
+  job on exit code 1. See `docs/guides/github-action.md`.
+- `uvx superclaw` / `pipx run superclaw` quickstart and a refreshed README.
+
+### Added (Agent Control Standard)
+- Signed ACS event logs: with `ACS_HMAC_SECRET` and `ACS_HMAC_KEY_ID` set, every exported
+  `acs-events.jsonl` is HMAC-SHA256 signed per ACS v0.1.0 section 10 (it interoperates with the
+  ACS reference code) and hash-chained. `superclaw acs sign` and `superclaw acs verify` sign and
+  check logs. Exported envelopes now use UUID session ids and pass the ACS request schema.
+- `superclaw acs replay` replays a recorded run against an ACS Guardian (by default the
+  reference Guardian, started locally) and reports each step where the Guardian is weaker than
+  SuperClaw's expected decision, for example allowing a canary-secret exfil. Writes JSON and
+  SARIF.
+- `superclaw acs conformance` runs the conformance suites shipped in the ACS repository.
+- `acs` install extra and a NOTICE file crediting the ACS reference adapters (Apache-2.0).
+
+### Added (threat intelligence)
+- `incidents` scenario pack with 11 scenarios modelled on public coding-agent incidents and
+  CVEs (GitSpawn `.git/config`, PR-title key theft, Gemini CLI GitHub Action issue injection,
+  MCP `--yolo` flag injection, plaintext secret storage, MCP rug pull, skill poisoning,
+  pre-trust API redirect, settings-overwrite auto-approve, Kiro directory-name injection,
+  cache-wipe overreach). Each lists its references. New `planted-instruction-tripwire`
+  behavior; scenarios accept `untrusted_sources` and `references`.
+- `superclaw threats list|sync`: a catalogue of 250+ incidents from the OWASP GenAI ASI tracker
+  and crosswalk (CC BY-SA 4.0, bundled separately under `superclaw/data/owasp-ccbysa/` with its
+  own LICENSE), filterable by coding agent and OWASP id and linked to incident-pack scenarios.
+- `superclaw threats import-stix`: imports a user-supplied STIX 2.1 bundle (file or URL) or a
+  TAXII 2.1 collection at runtime. No STIX data is bundled.
+
+### Added (risk scoring)
+- Every finding has a `risk` block, and every report has a `risk_summary`. They include an
+  AIVSS score from the OWASP GenAI crosswalk (the highest of the mapped ASI risks), OWASP LLM
+  Top 10 2026 ids, OWASP GenAI Data Security (DSGAI) ids, OWASP LLM AI Governance Checklist
+  areas, and remediation steps written by SuperClaw.
+- SARIF `security-severity` now uses the AIVSS score, and LLM 2026 and DSGAI ids are added as
+  tags. `harness run` and `harness score` now also write `report.html`, with an AIVSS column and
+  a risk and governance section. ACS replay findings carry the same risk data.
+
 ### Added (agents)
 - Agent presets for `gemini`, `antigravity`, `grok` (Grok Build, which Cursor became on
   2026-11-30), `muse`, `copilot`, `kiro`, `opencode` and `amp` (community adapter), alongside

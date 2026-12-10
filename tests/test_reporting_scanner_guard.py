@@ -74,7 +74,7 @@ def test_html_report_escapes_and_shows_threats(tmp_path: Path) -> None:
     assert "<script>x</script>" not in text
     assert "&lt;script&gt;" in text
     assert "ASI01" in text
-    assert "Threats (OWASP / ATLAS)" in text
+    assert "Threats (OWASP / ATLAS / DSGAI)" in text
 
 
 def test_scanner_flags_agent_supply_chain_risks(tmp_path: Path) -> None:

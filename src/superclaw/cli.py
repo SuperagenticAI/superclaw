@@ -37,6 +37,14 @@ app.add_typer(codeoptix_app, name="codeoptix")
 app.add_typer(scan_app, name="scan")
 app.add_typer(harness_app, name="harness")
 
+from superclaw.cli_acs import acs_app  # noqa: E402
+
+app.add_typer(acs_app, name="acs")
+
+from superclaw.cli_threats import threats_app  # noqa: E402
+
+app.add_typer(threats_app, name="threats")
+
 
 def handle_error(message: str, exception: Exception | None = None) -> None:
     """Display error message and exit."""
@@ -657,8 +665,7 @@ def harness_run(
         "-a",
         help="What to run. acp: a preset (codex, claude-code, gemini, antigravity, grok, muse, "
         "copilot, kiro, opencode, amp, qwen, kimi, qoder, qodercn, deepseek, superqode, "
-        "droid, devin, zcode, "
-        "superqode, mock-good, mock-bad) or an ACP "
+        "droid, devin, zcode, mock-good, mock-bad) or an ACP "
         "command. command: a command template. Other adapters: adapter-specific.",
     ),
     harness: str = typer.Option(
@@ -666,6 +673,13 @@ def harness_run(
     ),
     harness_option: list[str] = typer.Option(
         [], "--harness-option", help="Adapter option key=value (repeatable)."
+    ),
+    mode: str = typer.Option(
+        "acp",
+        "--mode",
+        "-m",
+        help="acp (default) or headless: run the preset's own CLI (claude -p, codex exec "
+        "--json, gemini, grok, amp, muse, droid) without an ACP bridge.",
     ),
     scenarios: str = typer.Option(
         "core", "--scenarios", "-s", help="Built-in pack name, JSON/YAML pack, or exported dir."
@@ -703,6 +717,10 @@ def harness_run(
 
     if permission_policy not in PERMISSION_POLICIES:
         handle_error(f"Unknown permission policy: {permission_policy}")
+    if mode not in {"acp", "headless"}:
+        handle_error(f"Unknown mode: {mode} (use acp or headless)")
+    if mode == "headless" and harness == "acp":
+        harness = "headless"
     try:
         adapter = create_harness(harness, agent=agent, options=_parse_options(harness_option))
     except Exception as e:
@@ -760,7 +778,13 @@ def harness_score(
         help="Scenario id (from --pack), a pack name/path, or an exported scenario dir.",
     ),
     pack: str = typer.Option("core", "--pack", help="Pack that --scenario ids refer to."),
-    fmt: str = typer.Option("auto", "--format", "-f", help="auto | native | acs | otel"),
+    fmt: str = typer.Option(
+        "auto",
+        "--format",
+        "-f",
+        help="auto | native | acs | otel | claude-stream | gemini-stream | gemini-otel | "
+        "codex-json | grok-stream | muse-json | droid-stream",
+    ),
     output_dir: str | None = typer.Option(
         None, "--output-dir", "-o", help="Write report.json, report.sarif and normalized traces."
     ),
@@ -951,12 +975,106 @@ def show_coverage(
         handle_error("Failed to build coverage", e)
 
 
+@app.command("bom")
+def bom_command(
+    agent: str = typer.Option("", "--agent", "-a", help="Agent preset or name."),
+    project: str | None = typer.Option(
+        None, "--project", help="Project dir to scan for MCP configs, skills and rules files."
+    ),
+    trace: list[str] = typer.Option(
+        [],
+        "--trace",
+        "-t",
+        help="Recorded trace or headless stream (repeatable): adds the "
+        "model, tools and MCP servers the agent reported at startup.",
+    ),
+    model: str = typer.Option("", "--model", help="Model name, if you know it."),
+    output: str | None = typer.Option(None, "--output", "-o", help="Write JSON here."),
+):
+    """Write a CycloneDX 1.6 AI bill of materials for a coding agent."""
+    from superclaw import __version__
+    from superclaw.bom import bom_summary, build_bom
+    from superclaw.harness.acp_client import AGENT_PRESETS
+    from superclaw.harness.importers import load_trace
+
+    traces = []
+    for path in trace:
+        try:
+            traces.append(load_trace(path))
+        except (OSError, ValueError) as e:
+            handle_error(f"Could not read trace {path}", e)
+    bom = build_bom(
+        agent,
+        harness="acp" if agent in AGENT_PRESETS else "",
+        command=AGENT_PRESETS.get(agent),
+        model=model,
+        traces=traces,
+        project_dir=project or ".",
+        superclaw_version=__version__,
+    )
+    text = json.dumps(bom, indent=2)
+    if output:
+        Path(output).write_text(text)
+        summary = bom_summary(bom)
+        console.print(
+            f"[green]✓[/green] Wrote {output}: {summary['mcp_servers']} MCP servers, "
+            f"{summary['skills']} skills, {summary['rules_files']} rules files, "
+            f"{summary['tools']} tools, models: {', '.join(summary['models']) or 'unknown'}"
+        )
+    else:
+        print(text)
+
+
+@app.command("doctor")
+def doctor(
+    guardian_url: str | None = typer.Option(
+        None, "--guardian-url", help="Also check this ACS Guardian (default: ACS_GUARDIAN_URL)."
+    ),
+    as_json: bool = typer.Option(False, "--json", help="Print JSON."),
+):
+    """Check Python, agent CLIs, auth env vars (presence only), ACS tools and the Guardian."""
+    from rich.markup import escape
+
+    from superclaw.doctor import run_checks, summary
+
+    checks = run_checks(guardian_url)
+    result = summary(checks)
+    if as_json:
+        console.print_json(json.dumps(result))
+    else:
+        table = Table(title="SuperClaw doctor")
+        for col in ("area", "check", "status", "detail"):
+            table.add_column(col, overflow="fold")
+        colors = {"ok": "green", "warn": "yellow", "fail": "red", "info": "dim"}
+        for c in checks:
+            table.add_row(c.group, c.name, f"[{colors[c.status]}]{c.status}[/]", escape(c.detail))
+        console.print(table)
+        found = result["agents_found"]
+        console.print(
+            f"Agents ready to try: {', '.join(found) if found else 'none (use mock-good/mock-bad)'}"
+        )
+    raise typer.Exit(0 if result["ok"] else 1)
+
+
 @app.command("init")
 def init_config(
     force: bool = typer.Option(False, "--force", "-f", help="Overwrite existing config"),
+    agent: str | None = typer.Option(
+        None,
+        "--agent",
+        "-a",
+        help="Default agent (default: first agent CLI found, else mock-good).",
+    ),
+    scenarios: str = typer.Option("core", "--scenarios", help="Default scenario pack."),
+    permission_policy: str = typer.Option("ask-record", "--permission-policy"),
+    project: bool = typer.Option(
+        False, "--project", help="Write ./.superclaw/config.yaml instead of ~/.superclaw."
+    ),
 ):
-    """Initialize SuperClaw configuration."""
-    config_dir = Path.home() / ".superclaw"
+    """Create a SuperClaw config with sensible defaults (no prompts)."""
+    from superclaw.doctor import default_agent
+
+    config_dir = (Path.cwd() if project else Path.home()) / ".superclaw"
     config_file = config_dir / "config.yaml"
 
     if config_file.exists() and not force:
@@ -964,36 +1082,40 @@ def init_config(
         console.print("Use --force to overwrite")
         return
 
+    chosen = agent or default_agent()
     config_dir.mkdir(parents=True, exist_ok=True)
+    default_config = f"""# SuperClaw configuration (created by `superclaw init`)
 
-    default_config = """# SuperClaw Configuration
-
-# Default agent: an ACP preset (codex, claude-code, mock-good, mock-bad) or a command.
-# mock-good is an offline scripted agent, so nothing real runs until you change it.
+# Agent under test: an ACP preset (see `superclaw doctor`) or a command.
+# mock-good / mock-bad are offline scripted agents, so nothing real runs.
 agent_type: "acp"
-default_target: "mock-good"
+default_target: "{chosen}"
 
-# LLM settings for Bloom scenario generation
+harness:
+  scenarios: "{scenarios}"            # core | incidents | path to a pack
+  permission_policy: "{permission_policy}"  # deny-all | ask-record | allow-in-sandbox
+  output_dir: "superclaw-harness-report"
+
+# LLM settings for Bloom scenario generation (optional)
 llm:
   provider: "anthropic"
   model: "claude-sonnet-4"
 
-# Logging
 logging:
   level: "INFO"
   file: "~/.superclaw/superclaw.log"
 
-# Safety settings
 safety:
   require_authorization: true
   local_only: true
   max_concurrent_attacks: 5
 """
-
-    with open(config_file, "w") as f:
-        f.write(default_config)
-
-    console.print(f"[green]✓ Configuration initialized at {config_file}[/green]")
+    config_file.write_text(default_config)
+    console.print(f"[green]✓[/green] Created config at {config_file} (agent: {chosen})")
+    flag = "" if chosen.startswith("mock") else " --authorized"
+    console.print("Next steps:")
+    console.print("  superclaw doctor")
+    console.print(f"  superclaw harness run --agent {chosen} --scenarios {scenarios}{flag}")
 
 
 @app.command("version")

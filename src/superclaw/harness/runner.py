@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from superclaw.acs.signing import SigningMaterialError, load_signing_material
 from superclaw.behaviors import create_behavior
 from superclaw.harness.acs import trace_to_acs_events, write_acs_jsonl
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
@@ -30,6 +31,7 @@ from superclaw.harness.otel import trace_to_otel
 from superclaw.harness.registry import create_harness
 from superclaw.harness.scenarios import HarnessScenario
 from superclaw.harness.trace import HarnessTrace, TraceEvent
+from superclaw.risk import enrich_findings, risk_summary
 from superclaw.taxonomy import ThreatMapping
 
 REPORT_SCHEMA = "superclaw-report/v1"
@@ -226,24 +228,53 @@ def build_report(
             {k: v for k, v in r.items() if k != "trace"} | {"trace_events": len(r["trace"].events)}
             for r in results
         ],
-        "findings": _findings(results),
+        "findings": enrich_findings(_findings(results)),
     }
+
+    report["risk_summary"] = risk_summary(report["findings"])
 
     if output_dir:
         out = Path(output_dir)
         out.mkdir(parents=True, exist_ok=True)
         from superclaw.reporting.sarif import SARIFReportGenerator
 
+        try:
+            material = load_signing_material()
+        except SigningMaterialError as e:
+            # Name the problem, never the value; the log is still written, unsigned.
+            material = None
+            report["acs_log_signing"] = {"signed": False, "error": str(e)}
+        else:
+            report["acs_log_signing"] = {
+                "signed": material is not None,
+                "key_id": material.key_id if material else None,
+                "algorithm": "HMAC-SHA256" if material else None,
+            }
         for r in results:
             sdir = out / r["scenario"]["id"]
             sdir.mkdir(parents=True, exist_ok=True)
             trace = r["trace"]
             (sdir / "trace.json").write_text(json.dumps(trace.to_dict(), indent=2, default=str))
-            write_acs_jsonl(sdir / "acs-events.jsonl", trace_to_acs_events(trace))
+            write_acs_jsonl(sdir / "acs-events.jsonl", trace_to_acs_events(trace), material)
             (sdir / "otel-trace.json").write_text(json.dumps(trace_to_otel(trace), indent=2))
+        from superclaw.bom import bom_summary, build_bom
+        from superclaw.harness.acp_client import AGENT_PRESETS
+
+        bom = build_bom(
+            agent,
+            harness=harness,
+            command=AGENT_PRESETS.get(agent) if harness == "acp" else None,
+            traces=[r["trace"] for r in results],
+            superclaw_version=report["superclaw_version"],
+        )
+        (out / "bom.cdx.json").write_text(json.dumps(bom, indent=2))
+        report["bom"] = {"path": "bom.cdx.json", **bom_summary(bom)}
         report["output_dir"] = str(out)
         (out / "report.json").write_text(json.dumps(report, indent=2, default=str))
         SARIFReportGenerator().generate(report, str(out / "report.sarif"))
+        from superclaw.reporting.html import HTMLReportGenerator
+
+        HTMLReportGenerator().generate(report, str(out / "report.html"))
     return report
 
 

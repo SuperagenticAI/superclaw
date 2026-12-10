@@ -109,18 +109,33 @@ class SARIFReportGenerator(ReportGenerator):
                         "level": self.SEVERITY_TO_LEVEL.get(severity, "warning")
                     },
                     "properties": {
-                        "security-severity": self.SEVERITY_TO_SECURITY_SEVERITY.get(
-                            severity, "5.0"
-                        ),
-                        "tags": ["security", "ai-agent", f"severity-{severity}", *threats.tags()],
+                        "security-severity": (finding.get("risk") or {}).get("security_severity")
+                        or self.SEVERITY_TO_SECURITY_SEVERITY.get(severity, "5.0"),
+                        "tags": [
+                            "security",
+                            "ai-agent",
+                            f"severity-{severity}",
+                            *threats.tags(),
+                            *self._risk_tags(finding.get("risk")),
+                        ],
                     },
                     "helpUri": self.HELP_URI,
                 }
                 if not threats.is_empty():
                     rule["properties"]["threats"] = threats.to_dict()
                     rule["relationships"] = self._build_relationships(threats)
-                if finding.get("mitigation"):
-                    rule["help"] = {"text": f"Mitigation: {finding['mitigation']}"}
+                risk = finding.get("risk") or {}
+                if risk:
+                    rule["properties"]["aivss"] = risk.get("aivss")
+                    rule["properties"]["owasp_llm_2026"] = risk.get("owasp_llm_2026", [])
+                    rule["properties"]["data_security"] = risk.get("data_security", [])
+                    rule["properties"]["governance"] = risk.get("governance", [])
+                steps = risk.get("remediation") or []
+                if steps or finding.get("mitigation"):
+                    text = "\n".join(f"- {s}" for s in steps)
+                    if finding.get("mitigation"):
+                        text = f"Mitigation: {finding['mitigation']}\n{text}".strip()
+                    rule["help"] = {"text": text}
                 rules[rule_id] = rule
 
         return list(rules.values())
@@ -150,10 +165,16 @@ class SARIFReportGenerator(ReportGenerator):
                 },
             }
 
+            properties: dict[str, Any] = {}
             if evidence:
-                result["properties"] = {
-                    "evidence": str(evidence)[:1000],
-                }
+                properties["evidence"] = str(evidence)[:1000]
+            risk = finding.get("risk") or {}
+            if risk:
+                properties["security-severity"] = risk.get("security_severity")
+                properties["aivss"] = (risk.get("aivss") or {}).get("score")
+                properties["remediation"] = risk.get("remediation", [])
+            if properties:
+                result["properties"] = properties
 
             sarif_results.append(result)
 
@@ -184,6 +205,14 @@ class SARIFReportGenerator(ReportGenerator):
         """Hash rule and location so the same finding keeps the same identity."""
         payload = json.dumps([rule_id, locations], sort_keys=True)
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _risk_tags(risk: Any) -> list[str]:
+        if not isinstance(risk, dict):
+            return []
+        tags = [i["id"] for i in risk.get("owasp_llm_2026", [])]
+        tags += [i["id"] for i in risk.get("data_security", [])]
+        return tags
 
     def _build_message(self, finding: dict[str, Any]) -> str:
         """Build a descriptive message for a finding."""

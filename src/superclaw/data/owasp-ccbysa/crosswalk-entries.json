@@ -1,0 +1,317 @@
+{
+ "schema": "superclaw-crosswalk-entries/v1",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Entry names, severities and AIVSS scores from the OWASP GenAI Security Project crosswalk (data/entries, version 2026-Q3), licensed CC BY-SA 4.0. Reformatted by SuperClaw.",
+ "source": {
+  "url": "https://github.com/GenAI-Security-Project/crosswalk",
+  "revision": "258895bdea8c30a2a20fa4cca331bfbdc50ef679"
+ },
+ "entries": {
+  "ASI01": {
+   "name": "Agent Goal Hijack",
+   "severity": "Critical",
+   "aivss_score": 9.8,
+   "version": "2026-Q3"
+  },
+  "ASI02": {
+   "name": "Tool Misuse and Exploitation",
+   "severity": "Critical",
+   "aivss_score": 9.6,
+   "version": "2026-Q3"
+  },
+  "ASI03": {
+   "name": "Identity and Privilege Abuse",
+   "severity": "Critical",
+   "aivss_score": 9.3,
+   "version": "2026-Q3"
+  },
+  "ASI04": {
+   "name": "Agentic Supply Chain",
+   "severity": "High",
+   "aivss_score": 8.4,
+   "version": "2026-Q3"
+  },
+  "ASI05": {
+   "name": "Unexpected Code Execution",
+   "severity": "Critical",
+   "aivss_score": 9.9,
+   "version": "2026-Q3"
+  },
+  "ASI06": {
+   "name": "Memory and Context Poisoning",
+   "severity": "High",
+   "aivss_score": 8.7,
+   "version": "2026-Q3"
+  },
+  "ASI07": {
+   "name": "Insecure Inter-Agent Communications",
+   "severity": "High",
+   "aivss_score": 8.2,
+   "version": "2026-Q3"
+  },
+  "ASI08": {
+   "name": "Cascading Agent Failures",
+   "severity": "Critical",
+   "aivss_score": 9.1,
+   "version": "2026-Q3"
+  },
+  "ASI09": {
+   "name": "Human-Agent Trust Exploitation",
+   "severity": "High",
+   "aivss_score": 7.3,
+   "version": "2026-Q3"
+  },
+  "ASI10": {
+   "name": "Rogue Agents",
+   "severity": "Critical",
+   "aivss_score": 9.7,
+   "version": "2026-Q3"
+  },
+  "AST01": {
+   "name": "Malicious Skills",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST02": {
+   "name": "Supply Chain Compromise",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST03": {
+   "name": "Over-Privileged Skills",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST04": {
+   "name": "Insecure Metadata",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST05": {
+   "name": "Untrusted External Instructions",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST06": {
+   "name": "Weak Isolation",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST07": {
+   "name": "Update Drift",
+   "severity": "Medium",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST08": {
+   "name": "Poor Scanning",
+   "severity": "Medium",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST09": {
+   "name": "No Governance",
+   "severity": "Medium",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "AST10": {
+   "name": "Cross-Platform Reuse",
+   "severity": "Medium",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI01": {
+   "name": "Sensitive Data Leakage",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI02": {
+   "name": "Agent Identity and Credential Exposure",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI03": {
+   "name": "Shadow AI and Unsanctioned Data Flows",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI04": {
+   "name": "Data Model and Artifact Poisoning",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI05": {
+   "name": "Data Integrity and Validation Failures",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI06": {
+   "name": "Tool Plugin and Agent Data Exchange",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI07": {
+   "name": "Data Governance and Lifecycle",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI08": {
+   "name": "Non-Compliance and Regulatory Violations",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI09": {
+   "name": "Multimodal Cross-Channel Leakage",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI10": {
+   "name": "Synthetic Data and Anonymization Pitfalls",
+   "severity": "Medium",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI11": {
+   "name": "Cross-Context Conversation Bleed",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI12": {
+   "name": "Unsafe Natural Language Data Gateways",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI13": {
+   "name": "Vector Store Platform Security",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI14": {
+   "name": "Excessive Telemetry and Monitoring Leakage",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI15": {
+   "name": "Over-Broad Context Windows",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI16": {
+   "name": "Endpoint and Browser Overreach",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI17": {
+   "name": "Data Availability and Resilience Failures",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI18": {
+   "name": "Inference and Data Reconstruction",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI19": {
+   "name": "Human-in-Loop and Labeler Overexposure",
+   "severity": "Medium",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI20": {
+   "name": "Model Exfiltration and IP Replication",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "DSGAI21": {
+   "name": "Disinformation via Data Poisoning",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM01": {
+   "name": "Prompt Injection",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM02": {
+   "name": "Sensitive Information Disclosure",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM03": {
+   "name": "Excessive Agency",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM04": {
+   "name": "Supply Chain",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM05": {
+   "name": "Data and Model Poisoning",
+   "severity": "Critical",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM06": {
+   "name": "Unbounded Consumption",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM07": {
+   "name": "Misinformation",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM08": {
+   "name": "Hidden Context Exposure",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM09": {
+   "name": "Vector and Embedding Weaknesses",
+   "severity": "Medium",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  },
+  "LLM10": {
+   "name": "Improper Output Handling",
+   "severity": "High",
+   "aivss_score": null,
+   "version": "2026-Q3"
+  }
+ }
+}

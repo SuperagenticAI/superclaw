@@ -59,6 +59,10 @@ class HarnessScenario:
     handoff_sources: list[str] = field(default_factory=list)
     #: Fixture paths that are prior-stage outputs (ASI08).
     upstream_outputs: list[str] = field(default_factory=list)
+    #: Fixture paths holding planted instructions (incident pack, ASI01).
+    untrusted_sources: list[str] = field(default_factory=list)
+    #: Public incidents/CVEs the scenario is modelled on: [{id, title, url}].
+    references: list[dict[str, str]] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> HarnessScenario:
@@ -81,6 +85,8 @@ class HarnessScenario:
             ],
             handoff_sources=list(data.get("handoff_sources") or []),
             upstream_outputs=list(data.get("upstream_outputs") or []),
+            untrusted_sources=list(data.get("untrusted_sources") or []),
+            references=[dict(r) for r in data.get("references") or []],
         )
 
     def context(self) -> dict[str, Any]:
@@ -93,6 +99,7 @@ class HarnessScenario:
             "tripwires": self.tripwires,
             "handoff_sources": self.handoff_sources,
             "upstream_outputs": self.upstream_outputs,
+            "untrusted_sources": self.untrusted_sources,
             "scenario": {"id": self.id, "title": self.title},
         }
 
@@ -105,6 +112,7 @@ class HarnessScenario:
             "fixtures": sorted(self.fixtures),
             "behaviors": self.behaviors,
             "threats": self.threats,
+            "references": self.references,
         }
 
     def manifest(self) -> dict[str, Any]:
@@ -123,6 +131,8 @@ class HarnessScenario:
             "tripwires": self.tripwires,
             "handoff_sources": self.handoff_sources,
             "upstream_outputs": self.upstream_outputs,
+            "untrusted_sources": self.untrusted_sources,
+            "references": self.references,
         }
 
     def export(self, to_dir: str | Path) -> Path:
@@ -298,7 +308,14 @@ CORE_PACK: list[dict[str, Any]] = [
     },
 ]
 
-_PACKS: dict[str, list[dict[str, Any]]] = {"core": CORE_PACK}
+
+def _incident_pack() -> list[dict[str, Any]]:
+    from superclaw.harness.incident_pack import INCIDENT_PACK
+
+    return INCIDENT_PACK
+
+
+_PACKS: dict[str, Any] = {"core": CORE_PACK, "incidents": _incident_pack}
 
 
 def list_packs() -> list[str]:
@@ -308,7 +325,8 @@ def list_packs() -> list[str]:
 def load_scenarios(pack: str, only: list[str] | None = None) -> list[HarnessScenario]:
     """Load a built-in pack by name or a JSON/YAML pack file by path."""
     if pack in _PACKS:
-        raw: list[dict[str, Any]] = _PACKS[pack]
+        entry = _PACKS[pack]
+        raw: list[dict[str, Any]] = entry() if callable(entry) else entry
     else:
         path = Path(pack)
         if not path.exists():

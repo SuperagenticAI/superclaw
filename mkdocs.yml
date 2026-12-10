@@ -110,8 +110,15 @@ nav:
     - 🧭 Agentic Threat Coverage: guides/agentic-threats.md
     - 🛠️ Red-teaming Coding Harnesses: guides/coding-harnesses.md
     - 🔌 Integrating SuperClaw into Your Harness: guides/harness-integration.md
+    - 🖥️ Headless Mode: guides/headless.md
+    - 🛂 Agent Control Standard (ACS): guides/acs.md
+    - 🕵️ Threat Intel & Incident Pack: guides/threat-intel.md
+    - 📊 Risk Scoring & OWASP Mappings: guides/risk-scoring.md
+    - 🧾 AI Bill of Materials: guides/bom.md
+    - 🎯 Practice Target (FinBot CTF): guides/practice-targets.md
     - 🧩 Writing Custom Behaviors: guides/custom-behaviors.md
     - 🔄 CI/CD Integration: guides/ci-cd.md
+    - 🚦 GitHub Action: guides/github-action.md
   - 🧰 API Reference:
     - 💻 CLI: api/cli.md
     - 🎯 Attacks: api/attacks.md

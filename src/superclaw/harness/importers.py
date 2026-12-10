@@ -5,6 +5,9 @@ Supported formats (auto-detected):
 * ``native``: SuperClaw trace JSON (``superclaw-trace/v1``).
 * ``acs``: Agent Control Standard v0.1.0 event log, JSONL. Each line is either a
   bare ACS request envelope or SuperClaw's ``{"request": ..., "superclaw": ...}``.
+* Headless agent streams (``claude-stream``, ``gemini-stream``, ``gemini-otel``,
+  ``codex-json``, ``grok-stream``, ``muse-json``, ``droid-stream``); see
+  :mod:`superclaw.harness.headless`.
 * ``otel``: OpenTelemetry spans using the GenAI semantic conventions, either an
   OTLP/JSON export (``resourceSpans``) or a flat ``{"spans": [...]}`` list.
 """
@@ -17,7 +20,16 @@ from typing import Any
 
 from superclaw.harness.trace import TRACE_SCHEMA, HarnessTrace, infer_kind
 
-FORMATS = ("auto", "native", "acs", "otel")
+HEADLESS_STREAM_FORMATS = (
+    "claude-stream",
+    "gemini-stream",
+    "gemini-otel",
+    "codex-json",
+    "grok-stream",
+    "muse-json",
+    "droid-stream",
+)
+FORMATS = ("auto", "native", "acs", "otel", *HEADLESS_STREAM_FORMATS)
 
 _CAPABILITY_TO_KIND = {
     "process.execute": "execute",
@@ -59,8 +71,20 @@ def detect_format(text: str) -> str:
 def load_trace(path: str | Path, fmt: str = "auto", scenario_id: str = "") -> HarnessTrace:
     """Load a trace file in any supported format."""
     text = Path(path).read_text(encoding="utf-8")
-    fmt = detect_format(text) if fmt == "auto" else fmt
-    if fmt == "native":
+    if fmt == "auto":
+        try:
+            fmt = detect_format(text)
+        except ValueError:
+            from superclaw.harness.headless import detect_headless_format
+
+            fmt = detect_headless_format(text) or ""
+            if not fmt:
+                raise
+    if fmt in HEADLESS_STREAM_FORMATS:
+        from superclaw.harness.headless import parse_stream
+
+        trace = parse_stream(fmt, text)
+    elif fmt == "native":
         trace = HarnessTrace.from_dict(json.loads(text))
     elif fmt == "acs":
         trace = import_acs([json.loads(line) for line in text.splitlines() if line.strip()])

@@ -197,7 +197,112 @@
               "passed",
               "failed"
             ]
+          },
+          "risk": {
+            "type": "object",
+            "description": "AIVSS, OWASP LLM Top 10 2026, GenAI data security ids, governance areas and remediation.",
+            "properties": {
+              "aivss": {
+                "type": "object"
+              },
+              "security_severity": {
+                "type": "string"
+              },
+              "owasp_agentic": {
+                "type": "array"
+              },
+              "owasp_llm_2026": {
+                "type": "array"
+              },
+              "data_security": {
+                "type": "array"
+              },
+              "governance": {
+                "type": "array"
+              },
+              "remediation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
+        }
+      }
+    },
+    "bom": {
+      "type": "object",
+      "description": "Summary of the CycloneDX 1.6 AI-BOM written next to the report (bom.cdx.json).",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "agent": {
+          "type": "string"
+        }
+      }
+    },
+    "acs_log_signing": {
+      "type": "object",
+      "description": "Whether the exported ACS logs were HMAC-signed (ACS v0.1.0 section 10). Never holds the secret.",
+      "properties": {
+        "signed": {
+          "type": "boolean"
+        },
+        "key_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "algorithm": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "signed"
+      ]
+    },
+    "risk_summary": {
+      "type": "object",
+      "description": "AIVSS and OWASP/governance roll-up over failed findings.",
+      "properties": {
+        "failed_findings": {
+          "type": "integer"
+        },
+        "max_aivss": {
+          "type": "number"
+        },
+        "owasp_agentic": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "owasp_llm_2026": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data_security": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "governance": {
+          "type": "array"
         }
       }
     }

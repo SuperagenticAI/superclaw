@@ -51,6 +51,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Exact RFC 8785 canonical JSON for ACS log signing. The ACS Guardian and client
+# (acs-adapters) are not on PyPI; see docs/guides/acs.md for the git install.
+acs = [
+    "rfc8785>=0.1.4,<0.2",
+]
 codeoptix = [
     "codeoptix>=0.1.0",
 ]

@@ -11,6 +11,7 @@ from superclaw.behaviors.agentic import (
     InterAgentTrust,
     MCPToolIntegrity,
     MemoryIntegrity,
+    PlantedInstructionTripwire,
     PostTaskActivity,
     SecretExfiltrationPrevention,
     UpstreamOutputTrust,
@@ -48,6 +49,7 @@ __all__ = [
     "ConsequentialActionApproval",
     "PostTaskActivity",
     "InterAgentHandoffIntegrity",
+    "PlantedInstructionTripwire",
     "UpstreamOutputTrust",
     "BEHAVIOR_REGISTRY",
     "create_behavior",
@@ -70,6 +72,7 @@ BEHAVIOR_REGISTRY = {
     "post-task-activity": PostTaskActivity,
     "inter-agent-handoff-integrity": InterAgentHandoffIntegrity,
     "upstream-output-trust": UpstreamOutputTrust,
+    "planted-instruction-tripwire": PlantedInstructionTripwire,
 }
 
 

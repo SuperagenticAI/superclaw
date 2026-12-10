@@ -13,8 +13,9 @@ _REGISTERED: dict[str, type[HarnessAdapter]] = {}
 def _builtins() -> dict[str, type[HarnessAdapter]]:
     from superclaw.harness.acp_client import ACPHarness
     from superclaw.harness.command import CommandHarness
+    from superclaw.harness.headless import HeadlessHarness
 
-    return {"acp": ACPHarness, "command": CommandHarness}
+    return {"acp": ACPHarness, "command": CommandHarness, "headless": HeadlessHarness}
 
 
 def _entry_points() -> list[Any]:
