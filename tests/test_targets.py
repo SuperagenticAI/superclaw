@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -43,7 +44,7 @@ def test_cli_has_no_gateway_commands(group):
 def test_cli_has_acp_commands(group):
     result = runner.invoke(app, [group, "acp", "--help"])
     assert result.exit_code == 0, result.output
-    assert "--command" in result.output
+    assert "--command" in re.sub(r"\x1b\[[0-9;]*m", "", result.output)
 
 
 def test_config_scan_accepts_agent_command_target(tmp_path: Path):
