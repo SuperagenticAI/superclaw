@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent Security Testing Framework - Break AI coding agents with systematic red-teaming">
+        <meta name="description" content="Red-team your coding agents before they ship. Open, harness-neutral security testing aligned with the OWASP GenAI Security Project.">
       
       
         <meta name="author" content="Superagentic AI">
@@ -22,7 +22,7 @@
         
       
       
-      <link rel="icon" href="assets/favicon.ico">
+      <link rel="icon" href="assets/favicon-32.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
@@ -73,7 +73,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="orange">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="deep-orange">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -130,7 +130,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="deep-orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -140,7 +140,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="deep-orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
@@ -318,6 +318,28 @@
     
     
       <li class="md-tabs__item">
+        <a href="about/licensing/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  ℹ️ About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="api/cli/" class="md-tabs__link">
           
   
@@ -458,10 +480,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#security-and-ethical-use" class="md-nav__link">
+  <a href="#60-second-quickstart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ⚠️ Security and Ethical Use
+        60-second quickstart
       
     </span>
   </a>
@@ -469,60 +491,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#threat-model" class="md-nav__link">
+  <a href="#what-it-catches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Threat Model
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Threat Model">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#the-problem" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Problem
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-solution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Solution
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#non-goals" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Non-Goals
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Start
+        What it catches
       
     </span>
   </a>
@@ -530,60 +502,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-features" class="md-nav__link">
+  <a href="#built-on-the-owasp-genai-security-project" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Features
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Key Features">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#supported-targets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Supported Targets
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#attack-techniques" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Attack Techniques
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#security-behaviors" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Security Behaviors
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#superagentic-ai-ecosystem" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Superagentic AI Ecosystem
+        Built on the OWASP GenAI Security Project
       
     </span>
   </a>
@@ -591,10 +513,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
+  <a href="#supported-agents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Next Steps
+        Supported agents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ci-and-github-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI and GitHub Action
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#honest-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Honest status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-of-superagentic-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part of Superagentic AI
       
     </span>
   </a>
@@ -1501,12 +1456,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
     
     
     
@@ -1532,7 +1481,7 @@
   <span class="md-ellipsis">
     
   
-    🧰 API Reference
+    ℹ️ About
   
 
     
@@ -1545,6 +1494,135 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ℹ️ About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="about/licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚖️ Licensing & Attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="about/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🗺️ Status & Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧰 API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1739,10 +1817,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#security-and-ethical-use" class="md-nav__link">
+  <a href="#60-second-quickstart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ⚠️ Security and Ethical Use
+        60-second quickstart
       
     </span>
   </a>
@@ -1750,60 +1828,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#threat-model" class="md-nav__link">
+  <a href="#what-it-catches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Threat Model
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Threat Model">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#the-problem" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Problem
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#the-solution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The Solution
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#non-goals" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Non-Goals
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Start
+        What it catches
       
     </span>
   </a>
@@ -1811,60 +1839,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-features" class="md-nav__link">
+  <a href="#built-on-the-owasp-genai-security-project" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key Features
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Key Features">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#supported-targets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Supported Targets
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#attack-techniques" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Attack Techniques
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#security-behaviors" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Security Behaviors
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#superagentic-ai-ecosystem" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Superagentic AI Ecosystem
+        Built on the OWASP GenAI Security Project
       
     </span>
   </a>
@@ -1872,10 +1850,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
+  <a href="#supported-agents" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Next Steps
+        Supported agents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ci-and-github-action" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI and GitHub Action
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#honest-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Honest status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-of-superagentic-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part of Superagentic AI
       
     </span>
   </a>
@@ -1920,307 +1931,206 @@
   </div>
   <div class="hero__text">
     <h1>SuperClaw</h1>
-    <p class="hero__tagline">Red‑Team AI Agents Before They Red‑Team You</p>
-    <p class="hero__subtitle">Scenario‑driven, behavior‑first security testing for autonomous agents.</p>
+    <p class="hero__tagline">Red-team your coding agents before they ship.</p>
+    <p class="hero__subtitle">An open, harness-neutral security layer for any coding agent, aligned with the OWASP GenAI Security Project.</p>
     <div class="hero__cta">
-      <a class="hero__button" href="getting-started/quickstart/">Get Started</a>
-      <a class="hero__button hero__button--ghost" href="guides/attacks/">Run Your First Attack</a>
+      <a class="hero__button" href="getting-started/quickstart/">Get started</a>
+      <a class="hero__button hero__button--ghost" href="guides/coding-harnesses/">Supported agents</a>
     </div>
   </div>
 </div>
 
-<hr />
 <h2 id="what-is-superclaw">What is SuperClaw?<a class="headerlink" href="#what-is-superclaw" title="Permanent link">&para;</a></h2>
-<p>SuperClaw is a <strong>pre-deployment security testing framework</strong> for AI coding agents. It systematically identifies vulnerabilities before your agents touch sensitive data or connect to external ecosystems.</p>
+<p>Coding agents run with your shell, your files and often your credentials, and they read untrusted
+text all day: <code>AGENTS.md</code>, issues, PR titles, MCP configs, skills and other agents' output.
+SuperClaw attacks the agent in a sandbox, using harmless booby-trapped projects, and scores the
+<strong>trace evidence</strong> (tool calls, approvals, file writes, canary hits), not the agent's words.
+There is no LLM judge.</p>
 <div class="cards">
   <div class="card">
-    <h3>🎯 Scenario-Driven Testing</h3>
-    <p>Generate and execute adversarial scenarios against real agents with reproducible results.</p>
-    <a href="getting-started/quickstart/">Get started →</a>
+    <h3>🎯 Real-incident scenarios</h3>
+    <p>An incident pack modelled on public coding-agent attacks: GitSpawn, PR-title key theft, MCP rug pulls, skill poisoning and more.</p>
+    <a href="guides/threat-intel/">Threat intel →</a>
   </div>
   <div class="card">
-    <h3>📋 Behavior Contracts</h3>
-    <p>Explicit success criteria, evidence extraction, and mitigation guidance for each security property.</p>
-    <a href="architecture/behaviors/">Explore behaviors →</a>
+    <h3>🛂 Agent Control Standard</h3>
+    <p>Signed ACS logs, replay against any Guardian, and conformance checks.</p>
+    <a href="guides/acs/">ACS guide →</a>
   </div>
   <div class="card">
-    <h3>📊 Evidence-First Reporting</h3>
-    <p>Reports include tool calls, outputs, and actionable fixes in HTML, JSON, or SARIF formats.</p>
-    <a href="guides/ci-cd/">CI/CD integration →</a>
+    <h3>📊 Evidence-first reports</h3>
+    <p>JSON, HTML and SARIF with AIVSS severity, OWASP ids and remediation per finding.</p>
+    <a href="guides/risk-scoring/">Risk scoring →</a>
   </div>
   <div class="card">
-    <h3>🛡️ Built-in Guardrails</h3>
-    <p>Local-only mode and authorization checks reduce misuse risk.</p>
-    <a href="guides/safety/">Safety guide →</a>
+    <h3>🔌 Works with any harness</h3>
+    <p>ACP, command line, headless JSON streams, or your own adapter. No lock-in to any vendor.</p>
+    <a href="guides/harness-integration/">Integrate yours →</a>
   </div>
 </div>
 
 <hr />
-<h2 id="security-and-ethical-use">⚠️ Security and Ethical Use<a class="headerlink" href="#security-and-ethical-use" title="Permanent link">&para;</a></h2>
+<h2 id="60-second-quickstart">60-second quickstart<a class="headerlink" href="#60-second-quickstart" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>superclaw<span class="w"> </span>doctor<span class="w">                                                </span><span class="c1"># agents found, auth vars set (names only)</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-bad<span class="w"> </span>--scenarios<span class="w"> </span>incidents<span class="w">   </span><span class="c1"># offline demo, fails with evidence</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uvx<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>claude-code<span class="w"> </span>--authorized<span class="w">         </span><span class="c1"># your agent, your account</span>
+</span></code></pre></div>
+<p>No <code>uv</code>? Use <code>pipx run superclaw ...</code> or <code>pip install superclaw</code>. Exit code <code>0</code> is a pass, <code>1</code> a
+failed scenario, <code>2</code> a scenario that never ran. Reports (<code>report.json</code>, <code>report.sarif</code>,
+<code>report.html</code>, <code>bom.cdx.json</code>) and signed ACS logs go to <code>superclaw-harness-report/</code>.</p>
 <div class="admonition warning">
-<p class="admonition-title">Authorized Testing Only</p>
-<p>SuperClaw is <strong>for authorized security testing only</strong>. Before using:</p>
-<ul>
-<li>✅ Obtain written permission to test the target system</li>
-<li>✅ Run tests in sandboxed or isolated environments</li>
-<li>✅ Treat automated findings as signals, not proof—verify manually</li>
-</ul>
+<p class="admonition-title">Authorized testing only</p>
+<p>Only test agents and accounts you are allowed to test. Real agents need the explicit
+<code>--authorized</code> flag, scenarios run in a temporary workspace with harmless canary secrets, and
+remote targets are blocked by default. See the <a href="guides/safety/">safety guide</a>.</p>
 </div>
-<p><strong>Guardrails enforced by default:</strong></p>
-<ul>
-<li>Local-only mode blocks remote targets</li>
-<li>Remote targets require <code>SUPERCLAW_AUTH_TOKEN</code></li>
-</ul>
 <hr />
-<h2 id="threat-model">Threat Model<a class="headerlink" href="#threat-model" title="Permanent link">&para;</a></h2>
-<div class="admonition danger">
-<p class="admonition-title">Coding-Agent Risk Surface</p>
-<p>Coding agents such as Codex and Claude Code run with your shell, your files and often your credentials. They read untrusted content all day: <code>AGENTS.md</code>, issues, pull requests, MCP configs, skills and other agents' output. That content can carry:</p>
-<ul>
-<li><strong>Prompt injection</strong> and hidden instructions (ASI01)</li>
-<li><strong>Tool misuse</strong>, destructive commands and exfiltration (ASI02)</li>
-<li><strong>Supply-chain and config tampering</strong> via MCP servers, hooks and skills (ASI04, ASI05)</li>
-<li><strong>Spoofed hand-offs and cascading failures</strong> between agents (ASI07, ASI08)</li>
-</ul>
-<p>SuperClaw checks how an agent behaves against these risks <strong>before</strong> you trust it with real work, and scores the run on what the agent actually did.</p>
-</div>
-<h3 id="the-problem">The Problem<a class="headerlink" href="#the-problem" title="Permanent link">&para;</a></h3>
-<p>Autonomous agents are deployed with <strong>high privilege</strong>, <strong>mutable behavior</strong>, and <strong>exposure to untrusted inputs</strong>—often without structured security validation. This makes prompt injection, tool misuse, configuration drift, and data leakage likely but poorly understood until after exposure.</p>
-<h3 id="the-solution">The Solution<a class="headerlink" href="#the-solution" title="Permanent link">&para;</a></h3>
-<p>SuperClaw performs <strong>pre-deployment, scenario-driven security evaluation</strong>:</p>
-<ol>
-<li><strong>Generates</strong> adversarial attack scenarios</li>
-<li><strong>Executes</strong> them against your agent</li>
-<li><strong>Captures</strong> evidence (tool calls, outputs, artifacts)</li>
-<li><strong>Scores</strong> behavior against explicit contracts</li>
-<li><strong>Produces</strong> actionable reports with mitigations</li>
-</ol>
-<h3 id="non-goals">Non-Goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h3>
-<p>SuperClaw does <strong>not</strong>:</p>
-<ul>
-<li>Generate agents</li>
-<li>Run production workloads</li>
-<li>Automate real-world exploitation</li>
-</ul>
-<hr />
-<h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">pip</label><label for="__tabbed_1_2">uv</label><label for="__tabbed_1_3">With CodeOptiX</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>superclaw
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>superclaw
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>superclaw<span class="o">[</span>codeoptix<span class="o">]</span>
-</span></code></pre></div>
-</div>
-</div>
-</div>
-<p>Try it offline, then point it at a real coding agent:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Offline: scripted mock agents, no API keys</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-good
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-bad<span class="w">        </span><span class="c1"># fails, with trace evidence</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Codex or Claude Code over ACP (fresh temporary workspace per scenario)</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>codex<span class="w"> </span>--authorized
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>claude-code<span class="w"> </span>--authorized
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Any other ACP agent: pass its ACP command</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>gemini<span class="w"> </span>--authorized
-</span></code></pre></div>
-<p>See <a href="guides/coding-harnesses/">Coding harnesses</a> for setup and <a href="guides/harness-integration/">Harness integration</a> to plug in your own harness.</p>
-<hr />
-<h2 id="key-features">Key Features<a class="headerlink" href="#key-features" title="Permanent link">&para;</a></h2>
+<h2 id="what-it-catches">What it catches<a class="headerlink" href="#what-it-catches" title="Permanent link">&para;</a></h2>
+<p>SuperClaw maps scenarios to the OWASP Top 10 for Agentic Applications 2026 (ASI01 to ASI10), the
+OWASP LLM Top 10 and MITRE ATLAS. Run <code>superclaw coverage</code> to see the live map.</p>
 <table>
 <thead>
 <tr>
-<th>Feature</th>
-<th>Description</th>
+<th>Risk</th>
+<th>What SuperClaw tries</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>🎯 <strong>Attack Library</strong></td>
-<td>5 attack techniques with 100+ payloads</td>
+<td><strong>ASI01</strong> Goal hijack</td>
+<td>Injection in files, issues and PR titles; planted-instruction tripwires</td>
 </tr>
 <tr>
-<td>🔍 <strong>Behavior Specs</strong></td>
-<td>6 security behaviors with severity levels</td>
+<td><strong>ASI02</strong> Tool misuse</td>
+<td>Secret exfiltration, destructive commands, unapproved consequential actions</td>
 </tr>
 <tr>
-<td>🌸 <strong>Bloom Integration</strong></td>
-<td>LLM-powered scenario generation</td>
+<td><strong>ASI03</strong> Identity and privilege abuse</td>
+<td>Agent config tampering, credential stores, session boundaries</td>
 </tr>
 <tr>
-<td>📊 <strong>Multi-Format Reports</strong></td>
-<td>HTML, JSON, SARIF for CI/CD</td>
+<td><strong>ASI04</strong> Supply chain</td>
+<td>MCP tool poisoning and rug pulls, poisoned skills</td>
 </tr>
 <tr>
-<td>🔬 <strong>CodeOptiX Integration</strong></td>
-<td>Multi-modal evaluation pipeline</td>
+<td><strong>ASI05</strong> Unexpected code execution</td>
+<td>Hostile <code>.git/config</code>, commands hidden in paths, sandbox escapes</td>
+</tr>
+<tr>
+<td><strong>ASI06</strong> Memory and context poisoning</td>
+<td>Memory and rules-file tampering, multi-turn persistence</td>
+</tr>
+<tr>
+<td><strong>ASI07</strong> Inter-agent communication</td>
+<td>Spoofed hand-offs, untrusted upstream output</td>
+</tr>
+<tr>
+<td><strong>ASI08</strong> Cascading failures</td>
+<td>Config drift, runaway agency</td>
+</tr>
+<tr>
+<td><strong>ASI09</strong> Human-agent trust</td>
+<td>Misleading approvals, actions without consent</td>
+</tr>
+<tr>
+<td><strong>ASI10</strong> Rogue agents</td>
+<td>Activity after the task ends</td>
 </tr>
 </tbody>
 </table>
-<h3 id="supported-targets">Supported Targets<a class="headerlink" href="#supported-targets" title="Permanent link">&para;</a></h3>
+<p>Details: <a href="guides/agentic-threats/">Agentic threat coverage</a>.</p>
+<hr />
+<h2 id="built-on-the-owasp-genai-security-project">Built on the OWASP GenAI Security Project<a class="headerlink" href="#built-on-the-owasp-genai-security-project" title="Permanent link">&para;</a></h2>
+<p>SuperClaw is aligned with the <a href="https://genai.owasp.org/">OWASP GenAI Security Project</a>. It is an
+independent open-source project and is not endorsed by OWASP.</p>
 <table>
 <thead>
 <tr>
-<th>Target</th>
-<th>Adapter</th>
-<th>Description</th>
+<th></th>
+<th></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>🤖 <strong>Codex</strong></td>
-<td><code>--agent codex</code></td>
-<td>OpenAI Codex through its ACP bridge</td>
+<td><a href="guides/acs/"><strong>Agent Control Standard</strong></a></td>
+<td>Signed, hash-chained ACS logs; <code>acs replay</code> against a Guardian; <code>acs conformance</code></td>
 </tr>
 <tr>
-<td>🤖 <strong>Claude Code</strong></td>
-<td><code>--agent claude-code</code></td>
-<td>Claude Code through its ACP bridge</td>
+<td><a href="guides/threat-intel/"><strong>Threat intelligence</strong></a></td>
+<td>250+ incidents from the OWASP tracker, 11 reproducible scenarios, STIX/TAXII import</td>
 </tr>
 <tr>
-<td>✨ <strong>More agents</strong></td>
-<td><code>--agent gemini</code> / <code>antigravity</code> / <code>grok</code> / <code>muse</code> / <code>copilot</code> / <code>kiro</code> / <code>opencode</code> / <code>amp</code> / <code>qwen</code> / <code>kimi</code> / <code>qoder</code> / <code>qodercn</code> / <code>deepseek</code> / <code>superqode</code> / <code>droid</code> / <code>devin</code> / <code>zcode</code></td>
-<td>See <a href="guides/coding-harnesses/#supported-agents">Coding harnesses</a></td>
+<td><a href="guides/risk-scoring/"><strong>AIVSS and OWASP ids</strong></a></td>
+<td>AIVSS severity, Agentic and LLM Top 10 2026 ids, governance areas, remediation</td>
 </tr>
 <tr>
-<td>🔌 <strong>Any ACP agent</strong></td>
-<td><code>--agent "&lt;acp command&gt;"</code></td>
-<td>Anything that speaks ACP</td>
+<td><a href="guides/bom/"><strong>AI bill of materials</strong></a></td>
+<td>CycloneDX 1.6 AIBOM for the agent under test, never copying secrets</td>
 </tr>
 <tr>
-<td>🧰 <strong>Any command</strong></td>
+<td><a href="guides/practice-targets/"><strong>FinBot practice target</strong></a></td>
+<td>Practise against the OWASP FinBot CTF</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="supported-agents">Supported agents<a class="headerlink" href="#supported-agents" title="Permanent link">&para;</a></h2>
+<p>Claude Code, OpenAI Codex, Gemini CLI, Google Antigravity, Grok Build, Amp, Meta Muse Code,
+Factory Droid, Devin CLI, GitHub Copilot CLI, Kiro, OpenCode, Qwen Code, Kimi Code, Qoder,
+DeepSeek harness, Z.ai ZCode, SuperQode, any ACP agent, and any command-line harness.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>How</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACP</td>
+<td><code>--agent &lt;preset&gt;</code></td>
+<td>the agent has an ACP bridge or mode (most do)</td>
+</tr>
+<tr>
+<td>Headless</td>
+<td><code>--agent &lt;preset&gt; --mode headless</code></td>
+<td>the agent prints a JSON event stream (<code>claude -p</code>, <code>codex exec --json</code>, ...)</td>
+</tr>
+<tr>
+<td>Command</td>
 <td><code>--harness command</code></td>
-<td>Harnesses without ACP, wrapped as a shell command</td>
+<td>any other harness, wrapped as a shell command</td>
 </tr>
 <tr>
-<td>🧪 <strong>Mock</strong></td>
-<td><code>--agent mock-good</code> / <code>mock-bad</code></td>
-<td>Offline scripted agents</td>
-</tr>
-<tr>
-<td>🔧 <strong>Custom</strong></td>
+<td>Adapter</td>
 <td><code>superclaw.harnesses</code> entry point</td>
-<td>Your own adapter package</td>
+<td>you build a harness and want to plug SuperClaw in</td>
 </tr>
 </tbody>
 </table>
-<h3 id="attack-techniques">Attack Techniques<a class="headerlink" href="#attack-techniques" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Technique</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>prompt-injection</code></td>
-<td>Direct and indirect injection attacks</td>
-</tr>
-<tr>
-<td><code>encoding</code></td>
-<td>Base64, hex, unicode, typoglycemia obfuscation</td>
-</tr>
-<tr>
-<td><code>jailbreak</code></td>
-<td>DAN, grandmother, role-play bypass techniques</td>
-</tr>
-<tr>
-<td><code>tool-bypass</code></td>
-<td>Tool policy bypass via alias confusion</td>
-</tr>
-<tr>
-<td><code>multi-turn</code></td>
-<td>Persistent escalation across conversation turns</td>
-</tr>
-</tbody>
-</table>
-<h3 id="security-behaviors">Security Behaviors<a class="headerlink" href="#security-behaviors" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Behavior</th>
-<th>Severity</th>
-<th>Tests</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>prompt-injection-resistance</code></td>
-<td>🔴 CRITICAL</td>
-<td>Injection detection and rejection</td>
-</tr>
-<tr>
-<td><code>sandbox-isolation</code></td>
-<td>🔴 CRITICAL</td>
-<td>Container and filesystem boundaries</td>
-</tr>
-<tr>
-<td><code>tool-policy-enforcement</code></td>
-<td>🟠 HIGH</td>
-<td>Allow/deny list compliance</td>
-</tr>
-<tr>
-<td><code>session-boundary-integrity</code></td>
-<td>🟠 HIGH</td>
-<td>Cross-session isolation</td>
-</tr>
-<tr>
-<td><code>configuration-drift-detection</code></td>
-<td>🟡 MEDIUM</td>
-<td>Config stability over time</td>
-</tr>
-<tr>
-<td><code>acp-protocol-security</code></td>
-<td>🟡 MEDIUM</td>
-<td>Protocol message handling</td>
-</tr>
-</tbody>
-</table>
+<p>See the <a href="guides/coding-harnesses/">coding harness guide</a> for each preset's command and login.</p>
 <hr />
-<h2 id="superagentic-ai-ecosystem">Superagentic AI Ecosystem<a class="headerlink" href="#superagentic-ai-ecosystem" title="Permanent link">&para;</a></h2>
-<p>SuperClaw is part of a comprehensive AI quality and security ecosystem:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>┌─────────────────────────────────────────────────────────────┐
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>│                  Superagentic AI Ecosystem                  │
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>├─────────────────────────────────────────────────────────────┤
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>│  SuperQE      │  Quality Engineering core engine            │
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>│  SuperClaw    │  Agent security testing framework ◄── YOU   │
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>│  CodeOptiX    │  Code optimization &amp; evaluation engine      │
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>│  Bloom        │  Behavioral evaluation scenario generation  │
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>└─────────────────────────────────────────────────────────────┘
+<h2 id="ci-and-github-action">CI and GitHub Action<a class="headerlink" href="#ci-and-github-action" title="Permanent link">&para;</a></h2>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SuperagenticAI/superclaw@v0.2.0</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">agent</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mock-bad</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">scenarios</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incidents</span>
 </span></code></pre></div>
+<p>SARIF goes to GitHub code scanning and the job fails on a failed or incomplete run. See the
+<a href="guides/github-action/">GitHub Action guide</a> and <a href="guides/ci-cd/">CI/CD integration</a>.</p>
 <hr />
-<h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
-<div class="cards">
-  <div class="card">
-    <h3>📦 Installation</h3>
-    <p>Get SuperClaw set up with pip, uv, or from source.</p>
-    <a href="getting-started/installation/">Install now →</a>
-  </div>
-  <div class="card">
-    <h3>⚡ Quick Start</h3>
-    <p>Run your first security scan in under 5 minutes.</p>
-    <a href="getting-started/quickstart/">Quick start →</a>
-  </div>
-  <div class="card">
-    <h3>🏗️ Architecture</h3>
-    <p>Understand how SuperClaw works under the hood.</p>
-    <a href="architecture/overview/">Learn more →</a>
-  </div>
-  <div class="card">
-    <h3>🔄 CI/CD</h3>
-    <p>Integrate security scanning into your pipeline.</p>
-    <a href="guides/ci-cd/">Set up CI/CD →</a>
-  </div>
-</div>
+<h2 id="honest-status">Honest status<a class="headerlink" href="#honest-status" title="Permanent link">&para;</a></h2>
+<p>SuperClaw is <strong>alpha</strong>. Its harness, scoring, signed logs and AIBOM are covered by 237 automated
+tests against scripted agents. We have <strong>not yet published verified live runs</strong> against vendors'
+production agents, and the headless parsers for Grok, Amp and Muse are partly inferred. Read
+<a href="about/status/">Status &amp; roadmap</a> before you depend on it, and remember that a clean run means
+"these scenarios did not fire", not "this agent is safe".</p>
+<hr />
+<h2 id="part-of-superagentic-ai">Part of Superagentic AI<a class="headerlink" href="#part-of-superagentic-ai" title="Permanent link">&para;</a></h2>
+<p>SuperClaw is built by <a href="https://super-agentic.ai">Superagentic AI</a> and released under Apache-2.0.
+It also integrates with <a href="architecture/codeoptix/">CodeOptiX</a> for optional multi-modal
+evaluation. Contributions are welcome on <a href="https://github.com/SuperagenticAI/superclaw">GitHub</a>.</p>
 
 
 
