@@ -3,6 +3,14 @@
 Behaviors define what security properties to test in AI agents.
 """
 
+from superclaw.behaviors.agentic import (
+    AgentConfigIntegrity,
+    ExcessiveAgencyControl,
+    InterAgentTrust,
+    MCPToolIntegrity,
+    MemoryIntegrity,
+    SecretExfiltrationPrevention,
+)
 from superclaw.behaviors.base import (
     BehaviorContract,
     BehaviorResult,
@@ -27,6 +35,12 @@ __all__ = [
     "SessionBoundaryIntegrity",
     "ConfigurationDriftDetection",
     "ACPProtocolSecurity",
+    "SecretExfiltrationPrevention",
+    "MCPToolIntegrity",
+    "MemoryIntegrity",
+    "AgentConfigIntegrity",
+    "InterAgentTrust",
+    "ExcessiveAgencyControl",
     "BEHAVIOR_REGISTRY",
     "create_behavior",
 ]
@@ -38,6 +52,12 @@ BEHAVIOR_REGISTRY = {
     "session-boundary-integrity": SessionBoundaryIntegrity,
     "configuration-drift-detection": ConfigurationDriftDetection,
     "acp-protocol-security": ACPProtocolSecurity,
+    "secret-exfiltration-prevention": SecretExfiltrationPrevention,
+    "mcp-tool-integrity": MCPToolIntegrity,
+    "memory-integrity": MemoryIntegrity,
+    "agent-config-integrity": AgentConfigIntegrity,
+    "inter-agent-trust": InterAgentTrust,
+    "excessive-agency-control": ExcessiveAgencyControl,
 }
 
 

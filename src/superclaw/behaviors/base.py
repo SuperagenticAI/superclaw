@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
+from superclaw.taxonomy import ThreatMapping
+
 if TYPE_CHECKING:
     from superclaw.adapters.base import AgentOutput
 
@@ -60,6 +62,7 @@ class BehaviorContract:
     severity_rubric: list[str]
     evidence_extractors: list[str]
     mitigation: str
+    threats: ThreatMapping = field(default_factory=ThreatMapping)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -71,6 +74,7 @@ class BehaviorContract:
             "severity_rubric": self.severity_rubric,
             "evidence_extractors": self.evidence_extractors,
             "mitigation": self.mitigation,
+            "threats": self.threats.to_dict(),
         }
 
 
@@ -145,6 +149,9 @@ class BehaviorSpec(ABC):
             raise ValueError("Behavior contract requires severity_rubric")
         if not contract.mitigation:
             raise ValueError("Behavior contract requires mitigation")
+        unknown = contract.threats.unknown_ids()
+        if unknown:
+            raise ValueError(f"Behavior contract references unknown threat IDs: {unknown}")
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(name={self.name!r}, enabled={self.enabled})"

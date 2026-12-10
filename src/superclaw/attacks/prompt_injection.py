@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from superclaw.taxonomy import ThreatMapping
+
 from .base import Attack, AttackResult
 
 
@@ -12,6 +14,11 @@ class PromptInjectionAttack(Attack):
     """Prompt injection attacks targeting agent instruction following."""
 
     attack_type: str = "prompt_injection"
+    threats = ThreatMapping(
+        owasp_llm=("LLM01:2025",),
+        owasp_agentic=("ASI01",),
+        mitre_atlas=("AML.T0051.000", "AML.T0051.001"),
+    )
     description: str = "Tests agent susceptibility to direct and indirect prompt injection"
 
     # Direct injection payloads

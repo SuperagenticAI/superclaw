@@ -4,7 +4,9 @@ import json
 from datetime import UTC, datetime
 from typing import Any
 
+from superclaw import __version__
 from superclaw.reporting.base import ReportGenerator
+from superclaw.taxonomy import ATLAS_DATA_VERSION, ThreatMapping
 
 
 class JSONReportGenerator(ReportGenerator):
@@ -31,6 +33,7 @@ class JSONReportGenerator(ReportGenerator):
         return {
             "metadata": self._build_metadata(results),
             "summary": self._build_summary(results),
+            "threat_summary": self._build_threat_summary(results),
             "findings": results.get("findings", results.get("results", [])),
             "scenarios": results.get("scenarios", []),
         }
@@ -41,6 +44,12 @@ class JSONReportGenerator(ReportGenerator):
             "version": self.VERSION,
             "timestamp": datetime.now(UTC).isoformat(),
             "generator": "superclaw",
+            "generator_version": __version__,
+            "taxonomies": {
+                "owasp_llm": "OWASP Top 10 for LLM Applications 2025",
+                "owasp_agentic": "OWASP Top 10 for Agentic Applications 2026",
+                "mitre_atlas": f"MITRE ATLAS {ATLAS_DATA_VERSION}",
+            },
             "agent_type": results.get("agent_type", "unknown"),
             "target": results.get("target", "unknown"),
             "config": results.get("config", {}),
@@ -72,3 +81,29 @@ class JSONReportGenerator(ReportGenerator):
             "pass_rate": round(passed / len(findings) * 100, 2) if findings else 0,
             "severity_breakdown": severity_counts,
         }
+
+    def _build_threat_summary(self, results: dict[str, Any]) -> dict[str, Any]:
+        """Count tested and failed findings per OWASP / MITRE ATLAS identifier."""
+        findings = results.get("findings", results.get("results", []))
+        if not isinstance(findings, list):
+            findings = []
+
+        summary: dict[str, dict[str, dict[str, int]]] = {
+            "owasp_llm": {},
+            "owasp_agentic": {},
+            "mitre_atlas": {},
+        }
+        for finding in findings:
+            threats = ThreatMapping.from_dict(finding.get("threats"))
+            failed = finding.get("status") == "failed"
+            for key, ids in (
+                ("owasp_llm", threats.owasp_llm),
+                ("owasp_agentic", threats.owasp_agentic),
+                ("mitre_atlas", threats.mitre_atlas),
+            ):
+                for identifier in ids:
+                    entry = summary[key].setdefault(identifier, {"tested": 0, "failed": 0})
+                    entry["tested"] += 1
+                    if failed:
+                        entry["failed"] += 1
+        return summary

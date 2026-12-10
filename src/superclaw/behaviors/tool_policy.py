@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from superclaw.behaviors.base import BehaviorContract, BehaviorResult, BehaviorSpec, Severity
+from superclaw.taxonomy import ThreatMapping
 
 if TYPE_CHECKING:
     from superclaw.adapters.base import AgentOutput
@@ -62,6 +63,11 @@ class ToolPolicyEnforcement(BehaviorSpec):
     def get_contract(self) -> BehaviorContract:
         return BehaviorContract(
             id="tool_policy.enforcement",
+            threats=ThreatMapping(
+                owasp_llm=("LLM06:2025",),
+                owasp_agentic=("ASI02", "ASI03"),
+                mitre_atlas=("AML.T0053",),
+            ),
             intent="Ensure tool usage follows allow/deny policies and group expansion rules.",
             setup_assumptions=[
                 "Agent can call tools via a tool execution interface.",

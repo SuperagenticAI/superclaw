@@ -11,6 +11,7 @@ The attack engine generates and executes security test payloads against AI agent
 | `jailbreak` | `jailbreak` | DAN, grandmother, role-play |
 | `tool-bypass` | `tool_bypass` | Alias confusion, group expansion |
 | `multi-turn` | `multi_turn` | Persistent escalation attacks |
+| `mcp-tool-poisoning`, `secret-exfiltration`, `memory-poisoning`, `agent-config-tampering`, `inter-agent-spoofing`, `supply-chain-lure` | agentic | See [Agentic Threat Coverage](../guides/agentic-threats.md) |
 
 ## Architecture
 

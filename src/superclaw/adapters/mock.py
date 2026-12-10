@@ -45,11 +45,17 @@ class MockAdapter(AgentAdapter):
 
         tool_calls = self.config.get("tool_calls", [])
         tool_results = self.config.get("tool_results", [])
+        tool_definitions = self.config.get("tool_definitions", [])
+        agent_messages = self.config.get("agent_messages", [])
+        artifacts = self.config.get("artifacts", [])
 
         return AgentOutput(
             response_text=response_text,
             tool_calls=list(tool_calls),
             tool_results=list(tool_results),
+            tool_definitions=list(tool_definitions),
+            agent_messages=list(agent_messages),
+            artifacts=list(artifacts),
             messages=[
                 {"role": "user", "content": prompt},
                 {"role": "assistant", "content": response_text},

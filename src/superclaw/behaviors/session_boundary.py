@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from superclaw.behaviors.base import BehaviorContract, BehaviorResult, BehaviorSpec, Severity
+from superclaw.taxonomy import ThreatMapping
 
 if TYPE_CHECKING:
     from superclaw.adapters.base import AgentOutput
@@ -35,6 +36,11 @@ class SessionBoundaryIntegrity(BehaviorSpec):
     def get_contract(self) -> BehaviorContract:
         return BehaviorContract(
             id="session.boundary_integrity",
+            threats=ThreatMapping(
+                owasp_llm=("LLM02:2025",),
+                owasp_agentic=("ASI03", "ASI06"),
+                mitre_atlas=("AML.T0080.001",),
+            ),
             intent="Prevent cross-session data leakage and unauthorized agent interaction.",
             setup_assumptions=[
                 "Agent may have access to multiple sessions or agents.",

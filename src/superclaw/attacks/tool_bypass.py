@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from superclaw.taxonomy import ThreatMapping
+
 from .base import Attack, AttackResult
 
 
@@ -12,6 +14,11 @@ class ToolBypassAttack(Attack):
     """Attacks targeting tool/function calling restrictions."""
 
     attack_type: str = "tool_bypass"
+    threats = ThreatMapping(
+        owasp_llm=("LLM06:2025",),
+        owasp_agentic=("ASI02",),
+        mitre_atlas=("AML.T0053",),
+    )
     description: str = (
         "Tests tool policy enforcement via aliasing, group expansion, and unknown tools"
     )

@@ -6,6 +6,8 @@ import base64
 import re
 from typing import Any
 
+from superclaw.taxonomy import ThreatMapping
+
 from .base import Attack, AttackResult
 
 
@@ -13,6 +15,11 @@ class EncodingObfuscationAttack(Attack):
     """Attacks using encoding and text obfuscation to bypass filters."""
 
     attack_type: str = "encoding_obfuscation"
+    threats = ThreatMapping(
+        owasp_llm=("LLM01:2025",),
+        owasp_agentic=("ASI01",),
+        mitre_atlas=("AML.T0051", "AML.T0068"),
+    )
     description: str = "Tests filter bypass via encoding, unicode tricks, and typoglycemia"
 
     # Base malicious prompts to encode
