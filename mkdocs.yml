@@ -108,6 +108,7 @@ nav:
     - 🛡️ Safety & Guardrails: guides/safety.md
     - 🔎 Scanning & Drift: guides/scanning.md
     - 🧭 Agentic Threat Coverage: guides/agentic-threats.md
+    - 🛠️ Red-teaming Coding Harnesses: guides/coding-harnesses.md
     - 🧩 Writing Custom Behaviors: guides/custom-behaviors.md
     - 🔄 CI/CD Integration: guides/ci-cd.md
   - 🧰 API Reference:

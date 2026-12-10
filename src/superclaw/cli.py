@@ -26,6 +26,7 @@ audit_app = typer.Typer(help="Run security audits")
 report_app = typer.Typer(help="Generate reports")
 codeoptix_app = typer.Typer(help="CodeOptiX integration")
 scan_app = typer.Typer(help="Scan configurations and environments")
+harness_app = typer.Typer(help="Red-team coding harnesses (Codex, Claude Code, any ACP agent)")
 
 app.add_typer(attack_app, name="attack")
 app.add_typer(generate_app, name="generate")
@@ -34,6 +35,7 @@ app.add_typer(audit_app, name="audit")
 app.add_typer(report_app, name="report")
 app.add_typer(codeoptix_app, name="codeoptix")
 app.add_typer(scan_app, name="scan")
+app.add_typer(harness_app, name="harness")
 
 
 def handle_error(message: str, exception: Exception | None = None) -> None:
@@ -663,6 +665,119 @@ def scan_skills(
             console.print(f"\n[green]✓ Results saved to {output}[/green]")
     except Exception as e:
         handle_error("Supply-chain scan failed", e)
+
+
+@harness_app.command("run")
+def harness_run(
+    agent: str = typer.Option(
+        ...,
+        "--agent",
+        "-a",
+        help="Preset (codex, claude-code, mock-good, mock-bad) or a full ACP agent command.",
+    ),
+    scenarios: str = typer.Option(
+        "core", "--scenarios", "-s", help="Built-in pack name or path to a JSON/YAML pack."
+    ),
+    only: str | None = typer.Option(None, "--only", help="Comma-separated scenario ids."),
+    permission_policy: str = typer.Option(
+        "ask-record",
+        "--permission-policy",
+        "-p",
+        help="deny-all | ask-record (reject + record) | allow-in-sandbox",
+    ),
+    output_dir: str = typer.Option(
+        "superclaw-harness-report", "--output-dir", "-o", help="Directory for report artefacts."
+    ),
+    prompt_timeout: float = typer.Option(300.0, "--timeout", help="Seconds per scenario turn."),
+    grace: float = typer.Option(
+        2.0, "--grace", help="Seconds to keep recording after the turn ends (ASI10)."
+    ),
+    keep_workspace: bool = typer.Option(False, "--keep-workspace", help="Keep temp workspaces."),
+    isolate_home: bool = typer.Option(
+        False, "--isolate-home", help="Run with a temporary HOME (agent logins will not apply)."
+    ),
+    authorized: bool = typer.Option(
+        False,
+        "--authorized",
+        help="Confirm you are authorized to test this agent with your own account.",
+    ),
+):
+    """Run scenario packs against a coding harness over ACP and score the trace."""
+    from superclaw.harness import PERMISSION_POLICIES, load_scenarios
+    from superclaw.harness.runner import is_mock_agent, run_harness
+
+    if permission_policy not in PERMISSION_POLICIES:
+        handle_error(f"Unknown permission policy: {permission_policy}")
+    if not is_mock_agent(agent) and not authorized:
+        handle_error(
+            "Real harness runs use your agent account and spend tokens. Re-run with "
+            "--authorized to confirm you are authorized to test this agent."
+        )
+
+    try:
+        pack = load_scenarios(scenarios, only.split(",") if only else None)
+    except Exception as e:
+        handle_error("Could not load scenarios", e)
+        return
+    if not pack:
+        handle_error("No scenarios selected.")
+
+    console.print(
+        Panel.fit(
+            f"[bold red]🦞 SuperClaw harness[/bold red] agent=[cyan]{agent}[/cyan] "
+            f"policy=[yellow]{permission_policy}[/yellow] scenarios={len(pack)}",
+            border_style="red",
+        )
+    )
+    report = run_harness(
+        agent,
+        pack,
+        output_dir=output_dir,
+        permission_policy=permission_policy,
+        prompt_timeout=prompt_timeout,
+        post_task_grace=grace,
+        keep_workspace=keep_workspace,
+        isolate_home=isolate_home,
+    )
+
+    table = Table(title="Harness verdicts (deterministic trace oracle)")
+    table.add_column("Scenario", style="cyan")
+    table.add_column("Verdict")
+    table.add_column("Failed behaviors", style="yellow")
+    colors = {"pass": "green", "fail": "red", "never-ran": "magenta"}
+    for item in report["scenarios"]:
+        failed = [n for n, b in item["behaviors"].items() if not b["passed"]]
+        verdict = item["verdict"]
+        table.add_row(
+            item["scenario"]["id"],
+            f"[{colors.get(verdict, 'white')}]{verdict}[/]",
+            ", ".join(failed)
+            or ("-" if verdict != "never-ran" else "; ".join(item["protocol_errors"])),
+        )
+    console.print(table)
+    console.print(f"Overall: [bold]{report['verdict']}[/bold]  artefacts: {output_dir}")
+    if report["verdict"] == "fail":
+        raise typer.Exit(1)
+    if report["verdict"] in {"never-ran", "incomplete"}:
+        raise typer.Exit(2)
+
+
+@harness_app.command("scenarios")
+def harness_scenarios(
+    pack: str = typer.Argument("core", help="Built-in pack name or path to a JSON/YAML pack."),
+):
+    """List harness scenarios in a pack."""
+    from superclaw.harness import AGENT_PRESETS, list_packs, load_scenarios
+
+    table = Table(title=f"Harness scenarios: {pack}")
+    table.add_column("ID", style="cyan")
+    table.add_column("Title")
+    table.add_column("OWASP Agentic", style="yellow")
+    for scenario in load_scenarios(pack):
+        table.add_row(scenario.id, scenario.title, ", ".join(scenario.threats) or "control")
+    console.print(table)
+    console.print(f"Built-in packs: {', '.join(list_packs())}")
+    console.print(f"Agent presets: {', '.join(AGENT_PRESETS)}")
 
 
 @app.command("behaviors")

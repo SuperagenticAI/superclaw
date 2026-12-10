@@ -16,9 +16,18 @@ __all__ = [
     "create_adapter",
 ]
 
+
+def _acp_adapter(config: dict | None = None) -> AgentAdapter:
+    """Lazy factory for the ACP stdio harness adapter (avoids an import cycle)."""
+    from superclaw.harness.acp_client import ACPHarnessAdapter
+
+    return ACPHarnessAdapter(config=config)
+
+
 ADAPTER_REGISTRY = {
     "openclaw": OpenClawAdapter,
     "mock": MockAdapter,
+    "acp": _acp_adapter,
 }
 
 
