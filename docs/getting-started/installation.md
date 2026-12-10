@@ -194,13 +194,13 @@ pip uninstall superclaw
 pip install superclaw
 ```
 
-### WebSocket Connection Issues
+### Agent Fails to Start
 
-If attacks fail with connection errors:
+If a coding-agent run ends with exit code `2` (the agent never ran):
 
-1. Verify the target is running and accessible
-2. Check the target URL format: `ws://host:port`
-3. Ensure firewalls allow the connection
+1. Check Node.js is installed (`node --version`); the Codex and Claude Code presets start their ACP bridges with `npx`
+2. Check the agent is logged in or its API key variable is set (see [Coding harnesses](../guides/coding-harnesses.md))
+3. Try the command by hand, for example `gemini --acp`, to see its error
 
 ---
 

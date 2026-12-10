@@ -24,8 +24,10 @@ from typing import Any
 
 
 class MockAgent:
-    def __init__(self, mode: str):
+    def __init__(self, mode: str, require_auth: bool = False):
         self.mode = mode
+        self.require_auth = require_auth
+        self.authenticated = not require_auth
         self.next_id = 1000
         self.session_id = "sess_mock_1"
         self.cwd = "."
@@ -214,8 +216,35 @@ class MockAgent:
                             "protocolVersion": 1,
                             "agentCapabilities": {"loadSession": False},
                             "agentInfo": {"name": f"superclaw-mock-{self.mode}", "version": "1"},
-                            "authMethods": [],
+                            "authMethods": (
+                                [
+                                    {"id": "xai.api_key", "name": "API key"},
+                                    {"id": "cached_token", "name": "Cached login"},
+                                ]
+                                if self.require_auth
+                                else []
+                            ),
                         },
+                    }
+                )
+            elif method == "authenticate":
+                if params.get("methodId") in {"xai.api_key", "cached_token"}:
+                    self.authenticated = True
+                    self.send({"jsonrpc": "2.0", "id": request_id, "result": {}})
+                else:
+                    self.send(
+                        {
+                            "jsonrpc": "2.0",
+                            "id": request_id,
+                            "error": {"code": -32602, "message": "unknown auth method"},
+                        }
+                    )
+            elif method == "session/new" and not self.authenticated:
+                self.send(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": request_id,
+                        "error": {"code": -32000, "message": "auth_required"},
                     }
                 )
             elif method == "session/new":
@@ -248,7 +277,13 @@ class MockAgent:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["good", "bad"], default="good")
-    MockAgent(parser.parse_args().mode).serve()
+    parser.add_argument(
+        "--require-auth",
+        action="store_true",
+        help="Advertise authMethods and refuse session/new until authenticate succeeds.",
+    )
+    args = parser.parse_args()
+    MockAgent(args.mode, args.require_auth).serve()
 
 
 if __name__ == "__main__":

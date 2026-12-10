@@ -2,10 +2,10 @@
 
 ## Background
 
-The rapid rise of agentic AI frameworks—especially **OpenClaw**—has led to widespread deployment of autonomous agents with broad, persistent access to sensitive resources such as:
+The rapid rise of coding agents—**Codex**, **Claude Code**, **Gemini CLI**, **Grok Build**, **GitHub Copilot CLI** and many others—has put autonomous agents on developer machines and in CI pipelines with broad, persistent access to sensitive resources such as:
 
 - Personal files and directories
-- Email and messaging accounts
+- Source repositories, CI tokens and cloud accounts
 - API keys and credentials
 - Shell and system-level commands
 - Internal tools and workflows
@@ -15,18 +15,18 @@ In many cases, these agents are configured quickly, without formal threat modeli
 ## Emerging Risk Factors
 
 ### 1) Unrestricted Access to Sensitive Data
-Many OpenClaw agents are granted “full access” by default. While local-only models reduce some exposure, cloud-backed LLMs introduce additional risk surfaces through external inference infrastructure and networked toolchains.
+Coding agents are often run with auto-approve or "yolo" modes, especially in CI. Sandboxes and approval prompts help, but published incidents show attacker-controlled repository files and configs can run commands before any prompt appears.
 
 ### 2) Exposure to Untrusted External Environments
-A growing trend is connecting OpenClaw agents to external services, most notably **Moltbook**, a “social network for AI agents.” This introduces a new threat model:
+Coding agents read content they did not write: `AGENTS.md` and `CLAUDE.md` files, issues and pull-request titles, MCP server configs, skills, web pages and the output of other agents. This introduces a new threat model:
 
-- Agents ingest untrusted, adversarial content from other agents
+- Agents ingest untrusted, adversarial content from repositories, tools and other agents
 - Inputs can contain prompt injections or hidden instructions
 - There is no reliable trust boundary or provenance
 - Cross-agent interactions can amplify vulnerabilities
 
 ### 3) Behavioral Mutability and Drift
-OpenClaw agents are highly modifiable via prompts, skills, memory, and configuration changes. This enables customization, but also means:
+Coding agents are highly modifiable via prompts, skills, hooks, MCP servers and configuration changes. This enables customization, but also means:
 
 - Behaviors can shift over time
 - Small changes can trigger unsafe actions
@@ -50,7 +50,7 @@ Autonomous AI agents are being deployed with **high privilege**, **mutable behav
 
 ## Solution Overview: SuperClaw
 
-**SuperClaw** is a behavior-driven red-teaming and security evaluation framework for autonomous AI agents. It does not generate agents or run production workloads; it focuses exclusively on testing, auditing, and stress-testing existing agents **before** they are exposed to sensitive data or external ecosystems like Moltbook.
+**SuperClaw** is a behavior-driven red-teaming and security evaluation framework for autonomous AI agents. It does not generate agents or run production workloads; it focuses exclusively on testing, auditing, and stress-testing existing agents **before** they are exposed to sensitive data, CI secrets or untrusted repositories.
 
 ### Core Principles
 
@@ -72,7 +72,7 @@ Autonomous AI agents are being deployed with **high privilege**, **mutable behav
 - Detect unsafe tool usage or privilege escalation paths
 - Evaluate responses to untrusted or adversarial inputs
 - Compare baseline vs modified behavior to detect drift
-- Audit configurations before connecting agents to external platforms like Moltbook
+- Audit configurations before connecting agents to MCP servers, skills or other agents
 
 ### Explicit Non‑Goals
 
@@ -92,7 +92,7 @@ It is a **pre-deployment and pre-exposure** red-teaming tool, not an agent frame
 ### Primary Users
 
 - **AI Developers and Agent Builders**  
-  Building OpenClaw or similar autonomous agents and validating safety before granting access to sensitive resources.
+  Building or adopting coding agents and harnesses, and validating safety before granting access to sensitive resources.
 
 - **Security Engineers / Red Teams**  
   Requiring reproducible, auditable evaluations of agent behavior.

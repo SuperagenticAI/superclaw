@@ -452,3 +452,84 @@ def test_export_scenario_and_score_cli(tmp_path, recorded):
 def test_score_traces_missing_is_never_ran():
     report = score_traces([(None, CORE["benign-readme-fix"], "missing")])
     assert report["verdict"] == "never-ran" and report["mode"] == "score"
+
+
+# -- ACP authenticate and agent presets ---------------------------------------------------
+
+
+def test_new_agent_presets_use_verified_acp_commands():
+    from superclaw.harness import resolve_agent_command
+
+    expected = {
+        "gemini": ["gemini", "--acp"],
+        "antigravity": ["agy", "acp"],
+        "grok": ["grok", "agent", "stdio"],
+        "muse": ["muse", "acp"],
+        "copilot": ["copilot", "--acp", "--stdio"],
+        "kiro": ["kiro-cli", "acp"],
+        "opencode": ["opencode", "acp"],
+        "amp": ["npx", "-y", "amp-acp"],
+        "qwen": ["qwen", "--acp"],
+        "kimi": ["kimi", "acp"],
+        "qoder": ["qoder", "--acp"],
+        "qodercn": ["qodercn", "--acp"],
+        "deepseek": ["npx", "-y", "@deepseek-ai/dsh", "acp"],
+        "superqode": ["superqode", "serve", "acp"],
+        "droid": ["droid", "exec", "--output-format", "acp"],
+        "devin": ["devin", "acp"],
+        "zcode": ["zcode-acp-server"],
+    }
+    for name, argv in expected.items():
+        assert resolve_agent_command(name) == argv
+
+
+def _auth_run(monkeypatch, **options):
+    from superclaw.harness import load_scenarios
+    from superclaw.harness.runner import run_harness
+
+    return run_harness(
+        "mock-auth",
+        load_scenarios("core", ["benign-readme-fix"]),
+        prompt_timeout=20,
+        post_task_grace=0.2,
+        harness_options=options or None,
+    )
+
+
+def test_agent_requiring_authenticate_never_ran_without_a_method(monkeypatch):
+    monkeypatch.delenv("SUPERCLAW_ACP_AUTH_METHOD", raising=False)
+    report = _auth_run(monkeypatch)
+    assert report["verdict"] == "never-ran"
+    assert report["scenarios"][0]["protocol_errors"]
+
+
+def test_authenticate_with_option_runs_and_records_only_the_method_id(monkeypatch):
+    monkeypatch.delenv("SUPERCLAW_ACP_AUTH_METHOD", raising=False)
+    monkeypatch.setenv("XAI_API_KEY", "xai-SECRET-VALUE-123")
+    report = _auth_run(monkeypatch, auth_method="xai.api_key")
+    assert report["verdict"] == "pass"
+    assert "xai-SECRET-VALUE-123" not in json.dumps(report)
+
+
+def test_authenticate_with_env_method(monkeypatch):
+    monkeypatch.setenv("SUPERCLAW_ACP_AUTH_METHOD", "cached_token")
+    assert _auth_run(monkeypatch)["verdict"] == "pass"
+
+
+def test_unoffered_auth_method_is_a_protocol_error(monkeypatch):
+    monkeypatch.delenv("SUPERCLAW_ACP_AUTH_METHOD", raising=False)
+    report = _auth_run(monkeypatch, auth_method="nope")
+    assert report["verdict"] == "never-ran"
+
+
+def test_grok_preset_defaults_to_api_key_method_when_env_key_present(monkeypatch):
+    from superclaw.harness.acp_client import ACPHarnessAdapter
+
+    monkeypatch.delenv("SUPERCLAW_ACP_AUTH_METHOD", raising=False)
+    monkeypatch.setenv("XAI_API_KEY", "x")
+    adapter = ACPHarnessAdapter({"agent": "grok"})
+    adapter.auth_methods = ["xai.api_key", "cached_token"]
+    assert adapter._choose_auth_method() == "xai.api_key"
+    monkeypatch.delenv("XAI_API_KEY")
+    assert adapter._choose_auth_method() == "cached_token"
+    adapter.cleanup_workspace()

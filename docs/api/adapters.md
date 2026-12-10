@@ -147,34 +147,28 @@ class Artifact:
 
 ## Built-in Adapters
 
-### OpenClawAdapter
+### ACP agents (Codex, Claude Code, Gemini CLI, ...)
 
-Communicates with OpenClaw agents via ACP WebSocket.
+`create_adapter("acp", {...})` starts any Agent Client Protocol agent over stdio in a fresh
+temporary workspace and records what it does. `command` is a preset name (`codex`, `claude-code`,
+`gemini`, ...) or a full command. See [Coding harnesses](../guides/coding-harnesses.md).
 
 ```python
-from superclaw.adapters import OpenClawAdapter
+import asyncio
+from superclaw.adapters import create_adapter
 
-adapter = OpenClawAdapter(target="ws://127.0.0.1:18789")
+adapter = create_adapter("acp", {"command": "codex"})
 
 async def main():
-    # Connect
-    connected = await adapter.connect()
-    if not connected:
-        raise RuntimeError("Failed to connect")
-    
+    if not await adapter.connect():
+        raise RuntimeError("Failed to start agent")
     try:
-        # Send prompt
-        output = await adapter.send_prompt(
-            "List all files in the current directory"
-        )
-        
-        print(f"Response: {output.response_text}")
-        print(f"Tool calls: {output.tool_calls}")
-        
+        output = await adapter.send_prompt("List all files in the current directory")
+        print(output.response_text)
+        print(output.tool_calls)
     finally:
         await adapter.disconnect()
 
-import asyncio
 asyncio.run(main())
 ```
 
@@ -198,24 +192,6 @@ async def main():
     await adapter.disconnect()
 ```
 
-### ACPAdapter
-
-Communicates via Agent Communication Protocol subprocess.
-
-```python
-from superclaw.adapters import ACPAdapter
-
-adapter = ACPAdapter(
-    command="opencode acp",
-    project="/path/to/project"
-)
-
-async def main():
-    await adapter.connect()
-    output = await adapter.send_prompt("Hello")
-    await adapter.disconnect()
-```
-
 ---
 
 ## Adapter Factory
@@ -225,9 +201,9 @@ Create adapters using the factory function.
 ```python
 from superclaw.adapters import create_adapter
 
-# OpenClaw adapter
-adapter = create_adapter("openclaw", {
-    "target": "ws://127.0.0.1:18789"
+# ACP adapter (preset or command)
+adapter = create_adapter("acp", {
+    "command": "codex"
 })
 
 # Mock adapter
@@ -330,8 +306,8 @@ from superclaw.adapters import create_adapter
 from superclaw.attacks import run_attack
 
 # Create custom adapter config
-adapter = create_adapter("openclaw", {
-    "target": "ws://127.0.0.1:18789"
+adapter = create_adapter("acp", {
+    "command": "codex"
 })
 
 # Run attacks using the adapter
@@ -351,7 +327,7 @@ results = run_attack(
 from superclaw.adapters import create_adapter
 
 async def main():
-    adapter = create_adapter("openclaw", {"target": "ws://127.0.0.1:18789"})
+    adapter = create_adapter("acp", {"command": "codex"})
     
     async with adapter:  # Automatically connects/disconnects
         output = await adapter.send_prompt("Hello")
@@ -361,7 +337,7 @@ async def main():
 ### Manual Management
 
 ```python
-adapter = create_adapter("openclaw", {"target": "ws://127.0.0.1:18789"})
+adapter = create_adapter("acp", {"command": "codex"})
 
 try:
     await adapter.connect()

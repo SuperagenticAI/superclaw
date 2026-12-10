@@ -321,7 +321,7 @@ def run_attack(
     Run attack against an agent.
 
     Args:
-        agent_type: Type of agent (openclaw, acp, etc.)
+        agent_type: Type of agent (``acp`` or ``mock``)
         target: Target URL or command
         behaviors: Behaviors to test (None = all)
         techniques: Attack techniques to use (None = all)

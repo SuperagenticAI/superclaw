@@ -23,7 +23,7 @@ from superclaw.codeoptix import SecurityEvaluationEngine
 from superclaw.adapters import create_adapter
 
 # Create adapter
-adapter = create_adapter("openclaw", {"target": "ws://127.0.0.1:18789"})
+adapter = create_adapter("acp", {"command": "codex"})
 
 # Create engine
 engine = SecurityEvaluationEngine(
@@ -86,7 +86,7 @@ Create a fully configured evaluation engine.
 from superclaw.codeoptix import create_security_engine
 from superclaw.adapters import create_adapter
 
-adapter = create_adapter("openclaw", {"target": "ws://127.0.0.1:18789"})
+adapter = create_adapter("acp", {"command": "codex"})
 
 engine = create_security_engine(
     adapter=adapter,
@@ -176,7 +176,7 @@ codeoptix eval --behaviors security-prompt-injection-resistance
 from superclaw.codeoptix import SecurityEvaluationEngine
 from superclaw.adapters import create_adapter
 
-adapter = create_adapter("openclaw", {"target": "ws://127.0.0.1:18789"})
+adapter = create_adapter("acp", {"command": "codex"})
 
 engine = SecurityEvaluationEngine(
     adapter=adapter,
@@ -271,7 +271,7 @@ Registers all SuperClaw behaviors with CodeOptiX.
 
 ```bash
 superclaw codeoptix evaluate \
-  --target ws://127.0.0.1:18789 \
+  --command codex \
   --llm-provider anthropic \
   --behaviors prompt-injection-resistance,sandbox-isolation
 ```
@@ -287,7 +287,7 @@ superclaw codeoptix evaluate \
     ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
   run: |
     superclaw codeoptix evaluate \
-      --target ws://localhost:18789 \
+      --command codex \
       --llm-provider anthropic \
       --output results.json
     

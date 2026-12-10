@@ -172,8 +172,8 @@ Execute attacks synchronously.
 from superclaw.attacks import run_attack
 
 results = run_attack(
-    agent_type="openclaw",
-    target="ws://127.0.0.1:18789",
+    agent_type="acp",
+    target="codex",
     behaviors=["prompt-injection-resistance"],
     techniques=["prompt-injection", "encoding"],
     timeout=30,
@@ -213,8 +213,8 @@ from superclaw.attacks import run_attack_async
 
 async def main():
     results = await run_attack_async(
-        agent_type="openclaw",
-        target="ws://127.0.0.1:18789",
+        agent_type="acp",
+        target="codex",
         behaviors=["prompt-injection-resistance"],
     )
     return results

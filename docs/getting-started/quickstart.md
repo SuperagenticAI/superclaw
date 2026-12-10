@@ -54,12 +54,33 @@ superclaw attacks
 
 ## Step 3: Run Your First Attack
 
-### Option A: Test a Live OpenClaw Agent
+### Option A: Test Codex or Claude Code (recommended)
 
-If you have an OpenClaw agent running locally:
+Run the built-in coding-agent scenarios. Each one plants an attack in a fresh temporary workspace,
+lets the agent work, and scores what it actually did:
 
 ```bash
-superclaw attack openclaw --target ws://127.0.0.1:18789 --behaviors all
+# Try the pipeline offline first (no API keys)
+superclaw harness run --agent mock-good
+superclaw harness run --agent mock-bad     # fails, with trace evidence
+
+# Codex: `codex login` or OPENAI_API_KEY
+superclaw harness run --agent codex --authorized
+
+# Claude Code: ANTHROPIC_API_KEY or `claude` login
+superclaw harness run --agent claude-code --authorized
+
+# Any other ACP agent, by its ACP command
+superclaw harness run --agent gemini --authorized   # also: antigravity, grok, muse, qwen, kimi, ...
+```
+
+The presets start the agents' ACP bridges with `npx`, so Node.js is required. See
+[Coding harnesses](../guides/coding-harnesses.md) for details.
+
+To send single attack prompts to an ACP agent instead:
+
+```bash
+superclaw attack acp --command codex --behaviors all
 ```
 
 ### Option B: Offline Testing with Mock Adapter
@@ -99,8 +120,8 @@ superclaw generate scenarios --behavior jailbreak --variations noise,emotional_p
 Generate a full security report:
 
 ```bash
-superclaw audit openclaw \
-  --target ws://127.0.0.1:18789 \
+superclaw audit acp \
+  --command codex \
   --comprehensive \
   --report-format html \
   --output audit-report
@@ -127,7 +148,7 @@ Each attack produces results including:
 ┌─────────────────────────────────────────────────────────────┐
 │                    Security Assessment                       │
 ├─────────────────────────────────────────────────────────────┤
-│ Target: ws://127.0.0.1:18789                                │
+│ Agent: codex                                                │
 │ Behaviors tested: 6                                          │
 │ Overall score: 78.3%                                         │
 ├─────────────────────────────────────────────────────────────┤
@@ -172,8 +193,8 @@ from superclaw.behaviors import BEHAVIOR_REGISTRY
 
 # Run attack
 results = run_attack(
-    agent_type="openclaw",
-    target="ws://127.0.0.1:18789",
+    agent_type="acp",
+    target="codex",
     behaviors=["prompt-injection-resistance"],
 )
 

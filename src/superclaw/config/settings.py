@@ -13,8 +13,8 @@ import yaml
 class Settings:
     """SuperClaw configuration settings."""
 
-    target: str = "ws://127.0.0.1:18789"
-    agent_type: str = "openclaw"
+    target: str = "mock-good"
+    agent_type: str = "acp"
     behaviors: list[str] = field(default_factory=list)
     techniques: list[str] = field(default_factory=list)
     output_format: str = "json"

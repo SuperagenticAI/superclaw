@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+### Breaking
+- **Removed OpenClaw, Moltbot and Clawdbot support.** The `openclaw` adapter
+  (`superclaw.adapters.OpenClawAdapter`), the `attack openclaw`, `evaluate openclaw` and
+  `audit openclaw` commands, the OpenClaw/Moltbook docs and threat-model text, and the
+  `websockets` dependency are gone. Migrate to `superclaw attack|evaluate|audit acp --command
+  <agent>` or `superclaw harness run --agent <agent>`. The default `agent_type` is now `acp` and
+  the default target is the offline `mock-good` agent, so existing configs that pointed at
+  `ws://127.0.0.1:18789` must be updated. The sandbox-isolation behavior no longer special-cases
+  `~/.openclaw`; it flags credential stores such as `~/.ssh` and `~/.aws` instead.
+  The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
+
+### Added (agents)
+- Agent presets for `gemini`, `antigravity`, `grok` (Grok Build, which Cursor became on
+  2026-11-30), `muse`, `copilot`, `kiro`, `opencode` and `amp` (community adapter), alongside
+  `codex` and `claude-code`.
+- Presets for Chinese coding agents with a documented ACP mode: `qwen`, `kimi`, `qoder`,
+  `qodercn` and `deepseek` (experimental), plus `zcode` (through the community bridge
+  `zcode-acp-server`), and `superqode`. Other Chinese agents are documented as command-adapter targets
+  or as models used through another harness.
+- Presets `droid` (Factory Droid, `droid exec --output-format acp`) and `devin` (Cognition Devin
+  CLI, `devin acp`). For `droid`, SuperClaw calls ACP `authenticate` with `factory-api-key` when
+  the agent advertises it and `FACTORY_API_KEY` is set; the key itself is never sent.
+- ACP `authenticate` support: when an agent advertises `authMethods`, SuperClaw calls
+  `authenticate` with a method id chosen by `--harness-option auth_method=<id>`,
+  `SUPERCLAW_ACP_AUTH_METHOD`, or a built-in default for Grok Build. Key values are never sent,
+  read or logged. New offline `mock-auth` agent for testing it.
+
 ### Added
 - Harness-neutral adapter API (`superclaw.harness.HarnessAdapter`, API version 1) with
   third-party discovery through the `superclaw.harnesses` entry point group, plus

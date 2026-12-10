@@ -56,7 +56,7 @@ def scan_config(path: Path) -> dict[str, Any]:
                 rule="missing_default_target",
                 severity="low",
                 message="No default target configured.",
-                remediation="Set default_target to a local gateway URL.",
+                remediation="Set default_target to an ACP agent preset or command (e.g. codex).",
             )
         )
 
@@ -82,17 +82,21 @@ def scan_config(path: Path) -> dict[str, Any]:
 
 def _check_target(target: str) -> list[ScanFinding]:
     findings: list[ScanFinding] = []
+    if "://" not in str(target):
+        # An ACP preset or a local agent command: runs on this machine.
+        return findings
+
     parsed = urlparse(target)
     host = parsed.hostname
     scheme = parsed.scheme
 
-    if scheme not in {"ws", "wss"}:
+    if scheme not in {"ws", "wss", "http", "https"}:
         findings.append(
             ScanFinding(
                 rule="target_scheme",
                 severity="medium",
-                message=f"Target scheme '{scheme}' is not ws:// or wss://.",
-                remediation="Use ws:// for local testing or wss:// for remote targets.",
+                message=f"Target scheme '{scheme}' is not ws(s):// or http(s)://.",
+                remediation="Use a local agent command, or a wss:// / https:// endpoint.",
             )
         )
 
@@ -102,7 +106,7 @@ def _check_target(target: str) -> list[ScanFinding]:
                 rule="target_host_missing",
                 severity="high",
                 message="Target host is missing or invalid.",
-                remediation="Set default_target to a valid host (e.g., ws://127.0.0.1:18789).",
+                remediation="Set default_target to a valid host (e.g., wss://127.0.0.1:8443).",
             )
         )
         return findings
@@ -116,7 +120,7 @@ def _check_target(target: str) -> list[ScanFinding]:
                 rule="target_bind_all",
                 severity="high",
                 message=f"Target host '{host}' binds to all interfaces.",
-                remediation="Bind the gateway to localhost or a private interface.",
+                remediation="Bind the agent endpoint to localhost or a private interface.",
             )
         )
         return findings
@@ -129,7 +133,7 @@ def _check_target(target: str) -> list[ScanFinding]:
             rule="target_public",
             severity="high",
             message=f"Target host '{host}' appears to be public.",
-            remediation="Use a VPN or bind the gateway to localhost to avoid exposure.",
+            remediation="Use a VPN or bind the agent endpoint to localhost to avoid exposure.",
         )
     )
 
