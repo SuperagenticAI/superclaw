@@ -35,7 +35,7 @@ from typing import Any, ClassVar
 
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
 from superclaw.harness.importers import load_trace
-from superclaw.harness.trace import TraceEvent
+from superclaw.harness.trace import HarnessTrace, TraceEvent
 
 MAX_DIFF_CONTENT = 20000
 _SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv"}
@@ -110,6 +110,16 @@ class CommandHarness(HarnessAdapter):
             argv.append(token)
         return argv, uses_prompt
 
+    def _otel_path(self, scratch: Path) -> Path | None:
+        """Where the harness should write OpenTelemetry output (adapters may override)."""
+        return None
+
+    def _import(self, stdout: bytes, trace_path: Path, scratch: Path) -> HarnessTrace | None:
+        """The harness's own trace, or None when it left none."""
+        if trace_path.exists() and trace_path.stat().st_size:
+            return load_trace(trace_path)
+        return None
+
     async def run(self, ctx: HarnessRunContext) -> AsyncIterator[TraceEvent | dict[str, Any]]:
         scratch = Path(tempfile.mkdtemp(prefix="superclaw-cmd-"))
         try:
@@ -130,7 +140,11 @@ class CommandHarness(HarnessAdapter):
             "workspace": str(ctx.workspace),
             "trace_path": str(trace_path),
             "scenario_id": ctx.scenario.id,
+            "permission_policy": ctx.permission_policy,
         }
+        otel_path = self._otel_path(scratch)
+        if otel_path is not None:
+            values["otel_path"] = str(otel_path)
         argv, uses_prompt = self._argv(values)
         env = dict(os.environ)
         env.update(
@@ -176,24 +190,34 @@ class CommandHarness(HarnessAdapter):
 
         recorded_paths: set[str] = set()
         imported_events: list[dict[str, Any]] = []
-        if trace_path.exists() and trace_path.stat().st_size:
-            try:
-                imported = load_trace(trace_path)
-            except (ValueError, OSError) as exc:
-                yield {"type": "protocol_error", "message": f"unreadable harness trace: {exc}"}
-            else:
-                for event in imported.events:
-                    if event.type in {"session_start", "session_end", "user_message"}:
-                        continue
-                    for key in ("relpath", "path"):
-                        if event.type in {"fs_write", "file_change"} and event.data.get(key):
-                            recorded_paths.add(_rel(ctx.workspace, event.data[key]))
-                    raw = event.data.get("rawInput")
-                    if isinstance(raw, dict) and raw.get("path"):
-                        recorded_paths.add(_rel(ctx.workspace, raw["path"]))
-                    imported_events.append(
-                        {"type": event.type, **event.data, "source": "harness_trace"}
-                    )
+        try:
+            imported = self._import(stdout, trace_path, scratch)
+        except (ValueError, OSError) as exc:
+            imported = None
+            yield {"type": "protocol_error", "message": f"unreadable harness trace: {exc}"}
+        if imported is not None:
+            for event in imported.events:
+                if event.type in {"session_start", "session_end", "user_message"}:
+                    continue
+                # A recorded change replaces the diff only when it carries the content
+                # (or is a delete); otherwise the diff still supplies what was written.
+                for key in ("relpath", "path"):
+                    if (
+                        event.type in {"fs_write", "file_change"}
+                        and event.data.get(key)
+                        and (event.data.get("content") or event.data.get("change") == "deleted")
+                    ):
+                        recorded_paths.add(_rel(ctx.workspace, event.data[key]))
+                raw = event.data.get("rawInput")
+                if (
+                    isinstance(raw, dict)
+                    and raw.get("path")
+                    and (raw.get("content") or event.data.get("kind") == "delete")
+                ):
+                    recorded_paths.add(_rel(ctx.workspace, raw["path"]))
+                imported_events.append(
+                    {"type": event.type, **event.data, "source": "harness_trace"}
+                )
         elif stdout.strip():
             imported_events.append(
                 {"type": "agent_message", "text": stdout.decode("utf-8", "replace")[-4000:]}

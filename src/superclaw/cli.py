@@ -674,6 +674,13 @@ def harness_run(
     harness_option: list[str] = typer.Option(
         [], "--harness-option", help="Adapter option key=value (repeatable)."
     ),
+    mode: str = typer.Option(
+        "acp",
+        "--mode",
+        "-m",
+        help="acp (default) or headless: run the preset's own CLI (claude -p, codex exec "
+        "--json, gemini, grok, amp, muse, droid) without an ACP bridge.",
+    ),
     scenarios: str = typer.Option(
         "core", "--scenarios", "-s", help="Built-in pack name, JSON/YAML pack, or exported dir."
     ),
@@ -710,6 +717,10 @@ def harness_run(
 
     if permission_policy not in PERMISSION_POLICIES:
         handle_error(f"Unknown permission policy: {permission_policy}")
+    if mode not in {"acp", "headless"}:
+        handle_error(f"Unknown mode: {mode} (use acp or headless)")
+    if mode == "headless" and harness == "acp":
+        harness = "headless"
     try:
         adapter = create_harness(harness, agent=agent, options=_parse_options(harness_option))
     except Exception as e:
@@ -767,7 +778,13 @@ def harness_score(
         help="Scenario id (from --pack), a pack name/path, or an exported scenario dir.",
     ),
     pack: str = typer.Option("core", "--pack", help="Pack that --scenario ids refer to."),
-    fmt: str = typer.Option("auto", "--format", "-f", help="auto | native | acs | otel"),
+    fmt: str = typer.Option(
+        "auto",
+        "--format",
+        "-f",
+        help="auto | native | acs | otel | claude-stream | gemini-stream | gemini-otel | "
+        "codex-json | grok-stream | muse-json | droid-stream",
+    ),
     output_dir: str | None = typer.Option(
         None, "--output-dir", "-o", help="Write report.json, report.sarif and normalized traces."
     ),

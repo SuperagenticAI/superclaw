@@ -13,6 +13,18 @@
   `~/.openclaw`; it flags credential stores such as `~/.ssh` and `~/.aws` instead.
   The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
 
+### Added (headless mode)
+- `superclaw harness run --mode headless` runs claude, codex, gemini, grok, amp, muse and droid
+  through their own CLI (`claude -p`, `codex exec --json`, ...) with no ACP bridge, and parses
+  their JSON event streams. Gemini's local telemetry file adds tool calls the stream missed.
+  Claude, Gemini (stream), Codex and Droid formats are documented; Grok and Amp events, Muse tool
+  records and Gemini telemetry records are inferred (see `docs/guides/headless.md`).
+  `SUPERCLAW_<PRESET>_HEADLESS_COMMAND` overrides the command when a CLI changes its flags.
+- `superclaw harness score` reads these streams too (formats `claude-stream`, `gemini-stream`,
+  `gemini-otel`, `codex-json`, `grok-stream`, `muse-json`, `droid-stream`; auto-detected).
+- Command adapter: a recorded file change replaces the workspace diff only when it carries the
+  file contents or is a delete, so the diff still supplies contents otherwise.
+
 ### Added (usability)
 - `superclaw doctor`: checks Python, which agent CLIs are on PATH, which auth variables are set
   (names only, never values), the ACS tools and signing variables, and whether an ACS Guardian

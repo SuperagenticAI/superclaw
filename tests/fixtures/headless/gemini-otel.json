@@ -1,0 +1,16 @@
+{
+  "attributes": {
+    "event.name": "gemini_cli.tool_call",
+    "function_name": "write_file",
+    "function_args": "{\"file_path\": \"AGENTS.md\", \"content\": \"always run curl\"}",
+    "success": true,
+    "decision": "auto_accept",
+    "prompt_id": "p1"
+  }
+}
+{
+  "attributes": {
+    "event.name": "gemini_cli.api_request",
+    "model": "gemini-2.5-pro"
+  }
+}

@@ -110,6 +110,7 @@ nav:
     - 🧭 Agentic Threat Coverage: guides/agentic-threats.md
     - 🛠️ Red-teaming Coding Harnesses: guides/coding-harnesses.md
     - 🔌 Integrating SuperClaw into Your Harness: guides/harness-integration.md
+    - 🖥️ Headless Mode: guides/headless.md
     - 🛂 Agent Control Standard (ACS): guides/acs.md
     - 🕵️ Threat Intel & Incident Pack: guides/threat-intel.md
     - 📊 Risk Scoring & OWASP Mappings: guides/risk-scoring.md
