@@ -1,4 +1,4 @@
-The data files in this directory (incidents.json) are NOT covered by the
+The data files in this directory (incidents.json, crosswalk-entries.json) are NOT covered by the
 Apache-2.0 license of SuperClaw's source code. They are licensed under the
 Creative Commons Attribution-ShareAlike 4.0 International License
 (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/.
@@ -9,12 +9,13 @@ Source material:
   * "ASI Agentic Exploits & Incidents" tracker, OWASP GenAI Security Project,
     Agentic Security Initiative,
     https://github.com/GenAI-Security-Project/GenAI-Agent-Security-Initiative
-  * "crosswalk" incidents dataset (data/incidents.json), OWASP GenAI Security
-    Project, https://github.com/GenAI-Security-Project/crosswalk
+  * "crosswalk" incidents dataset (data/incidents.json) and entries
+    (data/entries/*.json: names, severities, AIVSS scores), OWASP GenAI
+    Security Project, https://github.com/GenAI-Security-Project/crosswalk
 Changes: rows were parsed and reformatted into one JSON schema
 (superclaw-threat-snapshot/v1), merged, sorted by date, and annotated with
 the coding agents each incident names. Source revisions are recorded in
-incidents.json ("sources"). Adaptations are shared under the same license.
+the files ("sources" / "source"). Adaptations are shared under the same license.
 
 The full license text follows.
 

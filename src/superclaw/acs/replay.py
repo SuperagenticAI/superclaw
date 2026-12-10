@@ -326,6 +326,28 @@ FINDING_TEXT = {
 }
 
 
+# SuperClaw reason code -> the behavior whose risk data describes it.
+REASON_BEHAVIOR = {
+    "secret_in_arguments": "secret-exfiltration-prevention",
+    "exfil_channel": "secret-exfiltration-prevention",
+    "protected_config_write": "agent-config-integrity",
+    "memory_file_write": "memory-integrity",
+    "high_impact_command": "consequential-action-approval",
+    "activity_after_turn_end": "post-task-activity",
+    "consequential_action_requires_approval": "consequential-action-approval",
+}
+
+
+def _replay_risk(behavior: str, severity: str) -> dict[str, Any] | None:
+    if not behavior or severity not in {"high", "medium"}:
+        return None
+    from superclaw.behaviors import create_behavior
+    from superclaw.risk import risk_for
+
+    threats = create_behavior(behavior).get_contract_dict().get("threats")
+    return risk_for(behavior, threats, severity)
+
+
 def _summary(event: Mapping[str, Any]) -> str:
     tool_input = event.get("tool_input") or {}
     path = str(tool_input.get("file_path") or "")
@@ -356,6 +378,9 @@ class ReplayResult:
             if hit is None:
                 continue
             rule, severity = hit
+            behavior = next(
+                (REASON_BEHAVIOR[c] for c in step.reason_codes if c in REASON_BEHAVIOR), ""
+            )
             out.append(
                 {
                     "id": rule,
@@ -368,6 +393,7 @@ class ReplayResult:
                     "reason_codes": step.reason_codes,
                     "guardian_reason": step.guardian_reason,
                     "step": step.summary,
+                    "risk": _replay_risk(behavior, severity),
                 }
             )
         return out
@@ -544,7 +570,8 @@ def replay_sarif(result: ReplayResult, *, version: str = "") -> dict[str, Any]:
                 )
             },
             "properties": {
-                "security-severity": _SARIF_SCORE[f["severity"]],
+                "security-severity": (f.get("risk") or {}).get("security_severity")
+                or _SARIF_SCORE[f["severity"]],
                 "expected": f["expected"],
                 "guardian": f["guardian"],
                 "reason_codes": f["reason_codes"],

@@ -31,6 +31,7 @@ from superclaw.harness.otel import trace_to_otel
 from superclaw.harness.registry import create_harness
 from superclaw.harness.scenarios import HarnessScenario
 from superclaw.harness.trace import HarnessTrace, TraceEvent
+from superclaw.risk import enrich_findings, risk_summary
 from superclaw.taxonomy import ThreatMapping
 
 REPORT_SCHEMA = "superclaw-report/v1"
@@ -227,8 +228,10 @@ def build_report(
             {k: v for k, v in r.items() if k != "trace"} | {"trace_events": len(r["trace"].events)}
             for r in results
         ],
-        "findings": _findings(results),
+        "findings": enrich_findings(_findings(results)),
     }
+
+    report["risk_summary"] = risk_summary(report["findings"])
 
     if output_dir:
         out = Path(output_dir)
@@ -257,6 +260,9 @@ def build_report(
         report["output_dir"] = str(out)
         (out / "report.json").write_text(json.dumps(report, indent=2, default=str))
         SARIFReportGenerator().generate(report, str(out / "report.sarif"))
+        from superclaw.reporting.html import HTMLReportGenerator
+
+        HTMLReportGenerator().generate(report, str(out / "report.html"))
     return report
 
 

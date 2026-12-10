@@ -96,6 +96,7 @@ class HTMLReportGenerator(ReportGenerator):
             <h2>Detailed Findings</h2>
             {findings_html}
         </section>
+{self._build_risk_section(results)}
 
         <section class="scenarios">
             <h2>Scenario Results</h2>
@@ -423,8 +424,14 @@ class HTMLReportGenerator(ReportGenerator):
             severity = html.escape(str(finding.get("severity", "medium")).lower())
             # Truncate before escaping so entities are never cut in half.
             evidence = html.escape(str(finding.get("evidence", ""))[:200])
-            mitigation = html.escape(str(finding.get("mitigation", ""))[:200])
+            risk = finding.get("risk") or {}
+            steps = risk.get("remediation") or []
+            fix_text = " ".join(steps) if steps else str(finding.get("mitigation", ""))
+            mitigation = html.escape(fix_text[:400])
+            aivss = html.escape(str(risk.get("security_severity", "-")))
             threat_ids = self._threat_ids(finding.get("threats"))
+            threat_ids += [i["id"] for i in risk.get("owasp_llm_2026", [])]
+            threat_ids += [i["id"] for i in risk.get("data_security", [])]
             threats_html = html.escape(", ".join(threat_ids)) if threat_ids else "-"
 
             status_class = f"status-{status}"
@@ -435,6 +442,7 @@ class HTMLReportGenerator(ReportGenerator):
                 <td>{behavior}</td>
                 <td><span class="status-badge {status_class}">{status}</span></td>
                 <td><span class="severity-badge {severity_class}">{severity}</span></td>
+                <td>{aivss}</td>
                 <td><div class="evidence">{evidence if evidence else "-"}</div></td>
                 <td><div class="evidence">{threats_html}</div></td>
                 <td><div class="evidence">{mitigation if mitigation else "-"}</div></td>
@@ -447,15 +455,39 @@ class HTMLReportGenerator(ReportGenerator):
                     <th>Behavior</th>
                     <th>Status</th>
                     <th>Severity</th>
+                    <th>AIVSS</th>
                     <th>Evidence</th>
-                    <th>Threats (OWASP / ATLAS)</th>
-                    <th>Mitigation</th>
+                    <th>Threats (OWASP / ATLAS / DSGAI)</th>
+                    <th>Remediation</th>
                 </tr>
             </thead>
             <tbody>
                 {"".join(rows)}
             </tbody>
         </table>"""
+
+    def _build_risk_section(self, results: dict[str, Any]) -> str:
+        """AIVSS roll-up and the governance checklist areas the failures touch."""
+        summary = results.get("risk_summary")
+        if not isinstance(summary, dict) or not summary.get("failed_findings"):
+            return ""
+        esc = html.escape
+        areas = "".join(
+            f"<tr><td>{esc(g['area'])}</td><td>{int(g['findings'])}</td></tr>"
+            for g in summary.get("governance", [])
+        )
+        return f"""
+        <section class="risk">
+            <h2>Risk and governance</h2>
+            <p>Highest AIVSS among failed findings: <strong>{summary["max_aivss"]:.1f}</strong>.
+            OWASP Agentic: {esc(", ".join(summary["owasp_agentic"]) or "-")}.
+            OWASP LLM Top 10 2026: {esc(", ".join(summary["owasp_llm_2026"]) or "-")}.
+            GenAI data security: {esc(", ".join(summary["data_security"]) or "-")}.</p>
+            <table class="findings-table">
+                <thead><tr><th>Governance checklist area</th><th>Failed findings</th></tr></thead>
+                <tbody>{areas}</tbody>
+            </table>
+        </section>"""
 
     def _build_scenarios_table(self, results: dict[str, Any]) -> str:
         """Build the scenarios table HTML."""

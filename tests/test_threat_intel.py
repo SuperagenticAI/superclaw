@@ -147,6 +147,7 @@ def test_bundled_snapshot_is_ccbysa_and_separate():
     assert sorted(p.name for p in folder.iterdir() if not p.name.startswith(".")) == [
         "LICENSE",
         "README.md",
+        "crosswalk-entries.json",
         "incidents.json",
     ]
     snap = load_snapshot()

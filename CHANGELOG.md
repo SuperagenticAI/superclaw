@@ -38,6 +38,15 @@
 - `superclaw threats import-stix`: imports a user-supplied STIX 2.1 bundle (file or URL) or a
   TAXII 2.1 collection at runtime. No STIX data is bundled.
 
+### Added (risk scoring)
+- Every finding has a `risk` block, and every report has a `risk_summary`. They include an
+  AIVSS score from the OWASP GenAI crosswalk (the highest of the mapped ASI risks), OWASP LLM
+  Top 10 2026 ids, OWASP GenAI Data Security (DSGAI) ids, OWASP LLM AI Governance Checklist
+  areas, and remediation steps written by SuperClaw.
+- SARIF `security-severity` now uses the AIVSS score, and LLM 2026 and DSGAI ids are added as
+  tags. `harness run` and `harness score` now also write `report.html`, with an AIVSS column and
+  a risk and governance section. ACS replay findings carry the same risk data.
+
 ### Added (agents)
 - Agent presets for `gemini`, `antigravity`, `grok` (Grok Build, which Cursor became on
   2026-11-30), `muse`, `copilot`, `kiro`, `opencode` and `amp` (community adapter), alongside

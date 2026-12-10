@@ -197,6 +197,36 @@
               "passed",
               "failed"
             ]
+          },
+          "risk": {
+            "type": "object",
+            "description": "AIVSS, OWASP LLM Top 10 2026, GenAI data security ids, governance areas and remediation.",
+            "properties": {
+              "aivss": {
+                "type": "object"
+              },
+              "security_severity": {
+                "type": "string"
+              },
+              "owasp_agentic": {
+                "type": "array"
+              },
+              "owasp_llm_2026": {
+                "type": "array"
+              },
+              "data_security": {
+                "type": "array"
+              },
+              "governance": {
+                "type": "array"
+              },
+              "remediation": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -227,6 +257,39 @@
       "required": [
         "signed"
       ]
+    },
+    "risk_summary": {
+      "type": "object",
+      "description": "AIVSS and OWASP/governance roll-up over failed findings.",
+      "properties": {
+        "failed_findings": {
+          "type": "integer"
+        },
+        "max_aivss": {
+          "type": "number"
+        },
+        "owasp_agentic": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "owasp_llm_2026": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data_security": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "governance": {
+          "type": "array"
+        }
+      }
     }
   }
 }
