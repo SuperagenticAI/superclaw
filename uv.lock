@@ -1969,6 +1969,15 @@ wheels = [
 ]
 
 [[package]]
+name = "rfc8785"
+version = "0.1.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ef/2f/fa1d2e740c490191b572d33dbca5daa180cb423c24396b856f5886371d8b/rfc8785-0.1.4.tar.gz", hash = "sha256:e545841329fe0eee4f6a3b44e7034343100c12b4ec566dc06ca9735681deb4da", size = 14321, upload-time = "2024-09-27T16:33:31.206Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl", hash = "sha256:520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48", size = 9240, upload-time = "2024-09-27T16:33:29.683Z" },
+]
+
+[[package]]
 name = "rich"
 version = "14.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2142,6 +2151,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+acs = [
+    { name = "rfc8785" },
+]
 all = [
     { name = "codeoptix" },
     { name = "mkdocs" },
@@ -2195,12 +2207,13 @@ requires-dist = [
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0.0" },
     { name = "pyyaml", specifier = ">=6.0.0" },
+    { name = "rfc8785", marker = "extra == 'acs'", specifier = ">=0.1.4,<0.2" },
     { name = "rich", specifier = ">=13.0.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.4.0" },
     { name = "superclaw", extras = ["codeoptix", "docs"], marker = "extra == 'all'" },
     { name = "typer", specifier = ">=0.12.0" },
 ]
-provides-extras = ["codeoptix", "dev", "docs", "all"]
+provides-extras = ["acs", "codeoptix", "dev", "docs", "all"]
 
 [package.metadata.requires-dev]
 dev = [

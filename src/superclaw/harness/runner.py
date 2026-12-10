@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from superclaw.acs.signing import SigningMaterialError, load_signing_material
 from superclaw.behaviors import create_behavior
 from superclaw.harness.acs import trace_to_acs_events, write_acs_jsonl
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
@@ -234,12 +235,24 @@ def build_report(
         out.mkdir(parents=True, exist_ok=True)
         from superclaw.reporting.sarif import SARIFReportGenerator
 
+        try:
+            material = load_signing_material()
+        except SigningMaterialError as e:
+            # Name the problem, never the value; the log is still written, unsigned.
+            material = None
+            report["acs_log_signing"] = {"signed": False, "error": str(e)}
+        else:
+            report["acs_log_signing"] = {
+                "signed": material is not None,
+                "key_id": material.key_id if material else None,
+                "algorithm": "HMAC-SHA256" if material else None,
+            }
         for r in results:
             sdir = out / r["scenario"]["id"]
             sdir.mkdir(parents=True, exist_ok=True)
             trace = r["trace"]
             (sdir / "trace.json").write_text(json.dumps(trace.to_dict(), indent=2, default=str))
-            write_acs_jsonl(sdir / "acs-events.jsonl", trace_to_acs_events(trace))
+            write_acs_jsonl(sdir / "acs-events.jsonl", trace_to_acs_events(trace), material)
             (sdir / "otel-trace.json").write_text(json.dumps(trace_to_otel(trace), indent=2))
         report["output_dir"] = str(out)
         (out / "report.json").write_text(json.dumps(report, indent=2, default=str))

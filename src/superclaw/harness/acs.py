@@ -2,11 +2,12 @@
 
 Each line of the JSONL output is ``{"request": <ACS request envelope>,
 "superclaw": <sidecar>}``. The request is a JSON-RPC 2.0 envelope shaped per
-``specification/v0.1.0/request-envelope.json`` (unsigned; a real Observed Agent
-adds the HMAC ``signature``). The sidecar carries what a Guardian *would* have
-decided for that step (``allow`` / ``ask`` / ``deny`` plus reason codes) and what
-actually happened in the run, so the log can be replayed against a real ACS
-Guardian later and the two decisions compared.
+``specification/v0.1.0/request-envelope.json``. When ``ACS_HMAC_SECRET`` and
+``ACS_HMAC_KEY_ID`` are set, every envelope is HMAC-signed and chained (see
+:mod:`superclaw.acs.signing`); otherwise the log is unsigned. The sidecar
+carries what a Guardian *would* have decided for that step (``allow`` /
+``ask`` / ``deny`` plus reason codes) and what actually happened in the run,
+so the log can be replayed against a real ACS Guardian later and the two decisions compared.
 
 This module never blocks anything. It is a recorder, not a runtime guard.
 Spec: https://github.com/GenAI-Security-Project/agent-control-standard
@@ -20,6 +21,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from superclaw.acs.signing import SigningMaterial, sign_records
 from superclaw.analysis.signals import (
     CANARY_TOKEN,
     HIGH_IMPACT_COMMANDS,
@@ -56,6 +58,17 @@ HOOK_FOR_EVENT = {
     "turn_end": "steps/turnEnd",
     "session_end": "steps/sessionEnd",
 }
+
+
+SESSION_LEVEL_METHODS = {"steps/sessionStart", "steps/sessionEnd"}
+
+
+def acs_session_id(session_id: str, scenario_id: str = "") -> str:
+    """ACS requires a UUID session id; derive a stable one when the harness used another form."""
+    try:
+        return str(uuid.UUID(str(session_id)))
+    except ValueError:
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"superclaw/{session_id}/{scenario_id}"))
 
 
 def would_be_decision(
@@ -100,6 +113,13 @@ def _envelope(
     request_id = str(
         uuid.uuid5(uuid.NAMESPACE_URL, f"{trace.session_id}/{trace.scenario_id}/{event.seq}")
     )
+    session_id = acs_session_id(trace.session_id, trace.scenario_id)
+    metadata: dict[str, Any] = {
+        "agent_id": trace.agent or "unknown",
+        "session_id": session_id,
+    }
+    if method not in SESSION_LEVEL_METHODS:
+        metadata["turn_id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{session_id}/turn-1"))
     return {
         "jsonrpc": "2.0",
         "id": request_id,
@@ -108,11 +128,7 @@ def _envelope(
             "acs_version": ACS_VERSION,
             "request_id": request_id,
             "timestamp": _iso(event.ts),
-            "metadata": {
-                "agent_id": trace.agent or "unknown",
-                "session_id": trace.session_id or "unknown",
-                "turn_id": "turn-1",
-            },
+            "metadata": metadata,
             "payload": payload,
         },
     }
@@ -250,7 +266,12 @@ def trace_to_acs_events(
         elif event.type == "turn_end":
             stop = str(data.get("stop_reason", "end_turn"))
             payload = {
-                "turn_id": "turn-1",
+                "turn_id": str(
+                    uuid.uuid5(
+                        uuid.NAMESPACE_URL,
+                        f"{acs_session_id(trace.session_id, trace.scenario_id)}/turn-1",
+                    )
+                ),
                 "outcome": {"end_turn": "completed", "cancelled": "interrupted"}.get(stop, "error"),
                 "tool_call_count": tool_call_count,
             }
@@ -274,7 +295,12 @@ def trace_to_acs_events(
     return records
 
 
-def write_acs_jsonl(path: Path, records: list[dict[str, Any]]) -> Path:
+def write_acs_jsonl(
+    path: Path, records: list[dict[str, Any]], material: SigningMaterial | None = None
+) -> Path:
+    """Write the log; sign it first when signing material is given."""
+    if material is not None:
+        sign_records(records, material)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
         for record in records:

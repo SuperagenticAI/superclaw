@@ -1,0 +1,16 @@
+SuperClaw
+Copyright 2025-2026 Superagentic AI
+
+This product includes ideas and algorithms adapted from the following
+Apache-2.0 licensed projects. No source files were copied verbatim; the
+implementations in SuperClaw follow their published behaviour so that the
+output interoperates.
+
+Agent Control Standard (ACS) reference adapters
+  https://github.com/GenAI-Security-Project/agent-control-standard
+  Copyright the OWASP GenAI Security Project contributors
+  Licensed under the Apache License, Version 2.0
+  Used in: src/superclaw/acs/signing.py (HKDF-SHA256 per-session key and
+  HMAC-SHA256 envelope signing per ACS v0.1.0 section 10).
+  SuperClaw also drives the ACS client and example Guardian (package
+  acs-adapters) as separately installed tools; they are not bundled.

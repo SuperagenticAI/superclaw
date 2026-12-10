@@ -37,6 +37,10 @@ app.add_typer(codeoptix_app, name="codeoptix")
 app.add_typer(scan_app, name="scan")
 app.add_typer(harness_app, name="harness")
 
+from superclaw.cli_acs import acs_app  # noqa: E402
+
+app.add_typer(acs_app, name="acs")
+
 
 def handle_error(message: str, exception: Exception | None = None) -> None:
     """Display error message and exit."""
@@ -657,8 +661,7 @@ def harness_run(
         "-a",
         help="What to run. acp: a preset (codex, claude-code, gemini, antigravity, grok, muse, "
         "copilot, kiro, opencode, amp, qwen, kimi, qoder, qodercn, deepseek, superqode, "
-        "droid, devin, zcode, "
-        "superqode, mock-good, mock-bad) or an ACP "
+        "droid, devin, zcode, mock-good, mock-bad) or an ACP "
         "command. command: a command template. Other adapters: adapter-specific.",
     ),
     harness: str = typer.Option(

@@ -13,6 +13,18 @@
   `~/.openclaw`; it flags credential stores such as `~/.ssh` and `~/.aws` instead.
   The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
 
+### Added (Agent Control Standard)
+- Signed ACS event logs: with `ACS_HMAC_SECRET` and `ACS_HMAC_KEY_ID` set, every exported
+  `acs-events.jsonl` is HMAC-SHA256 signed per ACS v0.1.0 section 10 (it interoperates with the
+  ACS reference code) and hash-chained. `superclaw acs sign` and `superclaw acs verify` sign and
+  check logs. Exported envelopes now use UUID session ids and pass the ACS request schema.
+- `superclaw acs replay` replays a recorded run against an ACS Guardian (by default the
+  reference Guardian, started locally) and reports each step where the Guardian is weaker than
+  SuperClaw's expected decision, for example allowing a canary-secret exfil. Writes JSON and
+  SARIF.
+- `superclaw acs conformance` runs the conformance suites shipped in the ACS repository.
+- `acs` install extra and a NOTICE file crediting the ACS reference adapters (Apache-2.0).
+
 ### Added (agents)
 - Agent presets for `gemini`, `antigravity`, `grok` (Grok Build, which Cursor became on
   2026-11-30), `muse`, `copilot`, `kiro`, `opencode` and `amp` (community adapter), alongside

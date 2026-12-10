@@ -200,6 +200,33 @@
           }
         }
       }
+    },
+    "acs_log_signing": {
+      "type": "object",
+      "description": "Whether the exported ACS logs were HMAC-signed (ACS v0.1.0 section 10). Never holds the secret.",
+      "properties": {
+        "signed": {
+          "type": "boolean"
+        },
+        "key_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "algorithm": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "signed"
+      ]
     }
   }
 }
