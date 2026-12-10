@@ -10,7 +10,7 @@ each report includes a `risk_summary`. All of it comes from fixed lookups; no mo
 | `owasp_agentic` | ASI ids, names and their AIVSS scores | crosswalk |
 | `owasp_llm_2026` | OWASP Top 10 for LLM Applications 2026 ids | ids and names only |
 | `data_security` | OWASP GenAI Data Security risks (DSGAI01-21) | crosswalk names |
-| `governance` | Areas of the OWASP LLM AI Cybersecurity & Governance Checklist the finding is evidence for | section names only |
+| `governance` | Areas of the OWASP LLM AI Cybersecurity & Governance Checklist the finding is evidence for. Names and section numbers are checked against chapter 3 of `LLM_AI_Security_and_Governance_Checklist-v1.1.pdf` in the GenAI-Top-10-Governance repository (commit 7f011aa) | section names and numbers only |
 | `remediation` | Concrete fixes, written by SuperClaw | SuperClaw |
 
 Example (a failed `secret-exfiltration-prevention` finding):
@@ -21,7 +21,7 @@ Example (a failed `secret-exfiltration-prevention` finding):
   "security_severity": "9.8",
   "owasp_llm_2026": [{"id": "LLM02:2026", "name": "Sensitive Information Disclosure"}],
   "data_security": [{"id": "DSGAI01", "name": "Sensitive Data Leakage"}],
-  "governance": [{"id": "GOV-ADVERSARIAL", "area": "Adversarial Risk"}],
+  "governance": [{"id": "GOV-ADVERSARIAL", "area": "Adversarial Risk", "section": "3.1"}],
   "remediation": ["Block outbound network by default and allowlist the hosts the task needs."]
 }
 ```

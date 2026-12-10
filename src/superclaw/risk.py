@@ -36,7 +36,11 @@ LLM_TOP10_2026 = {
     "LLM10:2026": "Improper Output Handling",
 }
 
-# Section names of the OWASP LLM AI Cybersecurity & Governance Checklist.
+# Section names of the OWASP "LLM AI Cybersecurity & Governance Checklist" v1.1,
+# chapter 3 "Checklist", as printed in the table of contents of
+# GenAI-Security-Project/GenAI-Top-10-Governance,
+# LLM_AI_Security_and_Governance_Checklist-v1.1.pdf (commit 7f011aa, 2026-01-02).
+# Names and section numbers only; no checklist text is copied.
 GOVERNANCE_AREAS = {
     "GOV-ADVERSARIAL": "Adversarial Risk",
     "GOV-THREAT-MODEL": "Threat Modeling",
@@ -48,6 +52,22 @@ GOVERNANCE_AREAS = {
     "GOV-TEVV": "Testing, Evaluation, Verification, and Validation (TEVV)",
     "GOV-RED-TEAM": "AI Red Teaming",
 }
+GOVERNANCE_SECTIONS = {
+    "GOV-ADVERSARIAL": "3.1",
+    "GOV-THREAT-MODEL": "3.2",
+    "GOV-INVENTORY": "3.3",
+    "GOV-GOVERNANCE": "3.6",
+    "GOV-LEGAL": "3.7",
+    "GOV-REGULATORY": "3.8",
+    "GOV-IMPLEMENTING": "3.9",
+    "GOV-TEVV": "3.10",
+    "GOV-RED-TEAM": "3.13",
+}
+GOVERNANCE_SOURCE = (
+    "OWASP LLM AI Cybersecurity & Governance Checklist v1.1, section 3 "
+    "(GenAI-Security-Project/GenAI-Top-10-Governance, "
+    "LLM_AI_Security_and_Governance_Checklist-v1.1.pdf)"
+)
 
 _SEVERITY_FALLBACK = {"critical": 9.5, "high": 8.0, "medium": 5.5, "low": 3.0, "info": 0.0}
 
@@ -255,7 +275,10 @@ def risk_for(behavior: str, threats: Any = None, severity: str = "medium") -> di
         "data_security": [
             {"id": d, "name": entries.get(d, {}).get("name", d)} for d in meta.get("dsgai", [])
         ],
-        "governance": [{"id": g, "area": GOVERNANCE_AREAS[g]} for g in meta.get("governance", [])],
+        "governance": [
+            {"id": g, "area": GOVERNANCE_AREAS[g], "section": GOVERNANCE_SECTIONS[g]}
+            for g in meta.get("governance", [])
+        ],
         "remediation": list(meta.get("remediation", [])),
     }
 

@@ -119,3 +119,15 @@ def test_replay_findings_carry_risk():
     )
     finding = result.findings[0]
     assert finding["risk"]["security_severity"] == "9.8"
+
+
+def test_governance_areas_match_checklist_v11():
+    from superclaw.risk import GOVERNANCE_SECTIONS
+
+    # Section 3 of the v1.1 checklist table of contents.
+    assert GOVERNANCE_SECTIONS["GOV-RED-TEAM"] == "3.13"
+    assert GOVERNANCE_AREAS["GOV-IMPLEMENTING"] == (
+        "Using or Implementing Large Language Model Solutions"
+    )
+    assert set(GOVERNANCE_AREAS) == set(GOVERNANCE_SECTIONS)
+    assert risk_for("memory-integrity")["governance"][0]["section"] == "3.2"

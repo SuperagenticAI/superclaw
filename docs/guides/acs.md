@@ -98,3 +98,10 @@ superclaw acs conformance --acs-repo acs --platform claude --python "$(which pyt
 This runs `adapters/run_conformance.py`: Guardian conformance, core, client and package suites,
 plus the chosen platform suites (`claude`, `codex`, `cursor`, `nat`). Install the adapters in
 editable mode (`-e`), because some suites check that the schemas resolve to the checkout.
+
+**Last recorded result (10 December 2026, 09:15 GMT).** Against an editable install of the ACS
+repository at commit `367fc14` (main, 9 December 2026), with the `claude` platform suites:
+**pass, exit code 0**. Every suite reported `OK`; the final combined suite ran 60 tests (2 skipped,
+as the runner skips them by default). An earlier run with a non-editable install failed 8 tests
+only because those suites check that the schema directory resolves to the checkout, which is why
+`-e` is required.
