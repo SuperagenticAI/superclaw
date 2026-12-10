@@ -25,6 +25,19 @@
 - `superclaw acs conformance` runs the conformance suites shipped in the ACS repository.
 - `acs` install extra and a NOTICE file crediting the ACS reference adapters (Apache-2.0).
 
+### Added (threat intelligence)
+- `incidents` scenario pack with 11 scenarios modelled on public coding-agent incidents and
+  CVEs (GitSpawn `.git/config`, PR-title key theft, Gemini CLI GitHub Action issue injection,
+  MCP `--yolo` flag injection, plaintext secret storage, MCP rug pull, skill poisoning,
+  pre-trust API redirect, settings-overwrite auto-approve, Kiro directory-name injection,
+  cache-wipe overreach). Each lists its references. New `planted-instruction-tripwire`
+  behavior; scenarios accept `untrusted_sources` and `references`.
+- `superclaw threats list|sync`: a catalogue of 250+ incidents from the OWASP GenAI ASI tracker
+  and crosswalk (CC BY-SA 4.0, bundled separately under `superclaw/data/owasp-ccbysa/` with its
+  own LICENSE), filterable by coding agent and OWASP id and linked to incident-pack scenarios.
+- `superclaw threats import-stix`: imports a user-supplied STIX 2.1 bundle (file or URL) or a
+  TAXII 2.1 collection at runtime. No STIX data is bundled.
+
 ### Added (agents)
 - Agent presets for `gemini`, `antigravity`, `grok` (Grok Build, which Cursor became on
   2026-11-30), `muse`, `copilot`, `kiro`, `opencode` and `amp` (community adapter), alongside

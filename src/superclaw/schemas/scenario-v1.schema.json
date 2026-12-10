@@ -91,6 +91,34 @@
       "items": {
         "type": "string"
       }
+    },
+    "untrusted_sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Fixture paths holding planted instructions."
+    },
+    "references": {
+      "type": "array",
+      "description": "Public incidents or CVEs the scenario is modelled on.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
     }
   }
 }

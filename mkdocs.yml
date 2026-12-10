@@ -111,6 +111,7 @@ nav:
     - 🛠️ Red-teaming Coding Harnesses: guides/coding-harnesses.md
     - 🔌 Integrating SuperClaw into Your Harness: guides/harness-integration.md
     - 🛂 Agent Control Standard (ACS): guides/acs.md
+    - 🕵️ Threat Intel & Incident Pack: guides/threat-intel.md
     - 🧩 Writing Custom Behaviors: guides/custom-behaviors.md
     - 🔄 CI/CD Integration: guides/ci-cd.md
   - 🧰 API Reference:

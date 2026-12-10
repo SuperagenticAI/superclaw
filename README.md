@@ -159,6 +159,8 @@ and [Harness integration](https://superagenticai.github.io/superclaw/guides/harn
 ```bash
 superclaw harness score --trace run.jsonl --scenario poisoned-agents-md   # native, ACS or OTel
 superclaw acs replay --trace superclaw-harness-report/canary-exfil-issue  # test an ACS Guardian
+superclaw harness run --agent mock-bad --scenarios incidents  # real-incident scenarios (GitSpawn, ...)
+superclaw threats list --coding                              # OWASP GenAI incident catalogue
 ```
 
 ### Generate Attack Scenarios
