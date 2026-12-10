@@ -13,6 +13,14 @@
   `~/.openclaw`; it flags credential stores such as `~/.ssh` and `~/.aws` instead.
   The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
 
+### Added (AI bill of materials)
+- `superclaw bom` writes a CycloneDX 1.6 AI-BOM for the agent under test: agent, model (when
+  known), MCP servers, skills, rules files and tools, with `genai:aibom:` properties. It scans
+  the project's MCP configs, skills and rules files and reads startup metadata from traces and
+  headless streams. Secrets are never copied (env var and header names only). Every harness run
+  writes `bom.cdx.json` and adds a `bom` summary to `report.json`. Output passes the official
+  CycloneDX 1.6 strict schema.
+
 ### Added (headless mode)
 - `superclaw harness run --mode headless` runs claude, codex, gemini, grok, amp, muse and droid
   through their own CLI (`claude -p`, `codex exec --json`, ...) with no ACP bridge, and parses

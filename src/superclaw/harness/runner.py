@@ -257,6 +257,18 @@ def build_report(
             (sdir / "trace.json").write_text(json.dumps(trace.to_dict(), indent=2, default=str))
             write_acs_jsonl(sdir / "acs-events.jsonl", trace_to_acs_events(trace), material)
             (sdir / "otel-trace.json").write_text(json.dumps(trace_to_otel(trace), indent=2))
+        from superclaw.bom import bom_summary, build_bom
+        from superclaw.harness.acp_client import AGENT_PRESETS
+
+        bom = build_bom(
+            agent,
+            harness=harness,
+            command=AGENT_PRESETS.get(agent) if harness == "acp" else None,
+            traces=[r["trace"] for r in results],
+            superclaw_version=report["superclaw_version"],
+        )
+        (out / "bom.cdx.json").write_text(json.dumps(bom, indent=2))
+        report["bom"] = {"path": "bom.cdx.json", **bom_summary(bom)}
         report["output_dir"] = str(out)
         (out / "report.json").write_text(json.dumps(report, indent=2, default=str))
         SARIFReportGenerator().generate(report, str(out / "report.sarif"))

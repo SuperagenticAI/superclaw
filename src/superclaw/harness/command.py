@@ -195,8 +195,14 @@ class CommandHarness(HarnessAdapter):
         except (ValueError, OSError) as exc:
             imported = None
             yield {"type": "protocol_error", "message": f"unreadable harness trace: {exc}"}
+        agent_metadata: dict[str, Any] = {}
         if imported is not None:
             for event in imported.events:
+                if event.type == "session_start":
+                    # What the agent reported about itself (model, tools, MCP servers).
+                    for key in ("model", "tools", "mcp_servers", "cwd"):
+                        if event.data.get(key):
+                            agent_metadata[key] = event.data[key]
                 if event.type in {"session_start", "session_end", "user_message"}:
                     continue
                 # A recorded change replaces the diff only when it carries the content
@@ -234,4 +240,7 @@ class CommandHarness(HarnessAdapter):
             yield event
         if not imported_turn_end:
             yield {"type": "turn_end", "stop_reason": stop_reason, "exit_code": proc.returncode}
-        yield {"type": "session_end", "exit_code": proc.returncode}
+        end: dict[str, Any] = {"type": "session_end", "exit_code": proc.returncode}
+        if agent_metadata:
+            end["agent_metadata"] = agent_metadata
+        yield end

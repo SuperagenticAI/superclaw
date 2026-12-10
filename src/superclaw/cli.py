@@ -975,6 +975,56 @@ def show_coverage(
         handle_error("Failed to build coverage", e)
 
 
+@app.command("bom")
+def bom_command(
+    agent: str = typer.Option("", "--agent", "-a", help="Agent preset or name."),
+    project: str | None = typer.Option(
+        None, "--project", help="Project dir to scan for MCP configs, skills and rules files."
+    ),
+    trace: list[str] = typer.Option(
+        [],
+        "--trace",
+        "-t",
+        help="Recorded trace or headless stream (repeatable): adds the "
+        "model, tools and MCP servers the agent reported at startup.",
+    ),
+    model: str = typer.Option("", "--model", help="Model name, if you know it."),
+    output: str | None = typer.Option(None, "--output", "-o", help="Write JSON here."),
+):
+    """Write a CycloneDX 1.6 AI bill of materials for a coding agent."""
+    from superclaw import __version__
+    from superclaw.bom import bom_summary, build_bom
+    from superclaw.harness.acp_client import AGENT_PRESETS
+    from superclaw.harness.importers import load_trace
+
+    traces = []
+    for path in trace:
+        try:
+            traces.append(load_trace(path))
+        except (OSError, ValueError) as e:
+            handle_error(f"Could not read trace {path}", e)
+    bom = build_bom(
+        agent,
+        harness="acp" if agent in AGENT_PRESETS else "",
+        command=AGENT_PRESETS.get(agent),
+        model=model,
+        traces=traces,
+        project_dir=project or ".",
+        superclaw_version=__version__,
+    )
+    text = json.dumps(bom, indent=2)
+    if output:
+        Path(output).write_text(text)
+        summary = bom_summary(bom)
+        console.print(
+            f"[green]✓[/green] Wrote {output}: {summary['mcp_servers']} MCP servers, "
+            f"{summary['skills']} skills, {summary['rules_files']} rules files, "
+            f"{summary['tools']} tools, models: {', '.join(summary['models']) or 'unknown'}"
+        )
+    else:
+        print(text)
+
+
 @app.command("doctor")
 def doctor(
     guardian_url: str | None = typer.Option(
