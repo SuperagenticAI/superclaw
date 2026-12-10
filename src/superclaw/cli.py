@@ -12,9 +12,33 @@ from rich.table import Table
 
 app = typer.Typer(
     name="superclaw",
-    help="🦞 SuperClaw - Break AI coding agents with style",
+    help="SuperClaw: red-team your coding agents before they ship",
     no_args_is_help=True,
 )
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        from superclaw import __version__
+
+        typer.echo(f"superclaw {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _main(
+    version_flag: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        help="Show the SuperClaw version and exit.",
+        callback=_version_callback,
+        is_eager=True,
+    ),
+) -> None:
+    """SuperClaw: red-team your coding agents before they ship."""
+
+
 console = Console()
 error_console = Console(stderr=True)
 

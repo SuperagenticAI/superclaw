@@ -1,7 +1,7 @@
 [project]
 name = "superclaw"
-version = "0.1.1"
-description = "Red-Team AI Agents Before They Red-Team You"
+version = "0.2.0"
+description = "Red-team your coding agents before they ship: open, harness-neutral security testing aligned with the OWASP GenAI Security Project"
 authors = [
     { name = "Shashi Jagtap", email = "info@super-agentic.ai" }
 ]
@@ -26,7 +26,10 @@ keywords = [
     "mcp",
     "owasp",
     "agentic-security",
-    "mitre-atlas"
+    "mitre-atlas",
+    "owasp-genai",
+    "agent-control-standard",
+    "aibom"
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -82,6 +85,9 @@ superclaw = "superclaw.cli:app"
 [project.urls]
 Homepage = "https://github.com/SuperagenticAI/superclaw"
 Documentation = "https://superagenticai.github.io/superclaw/"
+Source = "https://github.com/SuperagenticAI/superclaw"
+Changelog = "https://github.com/SuperagenticAI/superclaw/blob/main/CHANGELOG.md"
+Issues = "https://github.com/SuperagenticAI/superclaw/issues"
 Repository = "https://github.com/SuperagenticAI/superclaw"
 
 [build-system]

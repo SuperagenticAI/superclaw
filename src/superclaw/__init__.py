@@ -1,9 +1,6 @@
-"""SuperClaw - Agent Security Testing Framework.
+"""SuperClaw: red-team your coding agents before they ship."""
 
-Break AI coding agents with CodeOptiX and Bloom.
-"""
-
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 __author__ = "Superagentic AI"
 
 from superclaw.attacks import ATTACK_REGISTRY

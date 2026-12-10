@@ -1,5 +1,5 @@
 site_name: SuperClaw Documentation
-site_description: Agent Security Testing Framework - Break AI coding agents with systematic red-teaming
+site_description: Red-team your coding agents before they ship. Open, harness-neutral security testing aligned with the OWASP GenAI Security Project.
 site_author: Superagentic AI
 site_url: https://superagenticai.github.io/superclaw/
 repo_url: https://github.com/SuperagenticAI/superclaw
@@ -11,15 +11,15 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: red
-      accent: orange
+      primary: custom
+      accent: deep orange
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: red
-      accent: orange
+      primary: custom
+      accent: deep orange
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -44,7 +44,7 @@ theme:
   icon:
     repo: fontawesome/brands/github
   logo: assets/logo.png
-  favicon: assets/favicon.ico
+  favicon: assets/favicon-32.png
 
 plugins:
   - search
@@ -119,6 +119,9 @@ nav:
     - 🧩 Writing Custom Behaviors: guides/custom-behaviors.md
     - 🔄 CI/CD Integration: guides/ci-cd.md
     - 🚦 GitHub Action: guides/github-action.md
+  - ℹ️ About:
+    - ⚖️ Licensing & Attribution: about/licensing.md
+    - 🗺️ Status & Roadmap: about/status.md
   - 🧰 API Reference:
     - 💻 CLI: api/cli.md
     - 🎯 Attacks: api/attacks.md

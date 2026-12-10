@@ -10,8 +10,7 @@ uvx superclaw harness run --agent mock-bad --scenarios incidents   # offline dem
 uvx superclaw harness run --agent claude-code --authorized         # a real agent on your account
 ```
 
-`pipx run superclaw ...` works the same way. Until the next release is on PyPI, use
-`uvx --from git+https://github.com/SuperagenticAI/superclaw superclaw ...`.
+`pipx run superclaw ...` works the same way.
 
 `superclaw init` writes `~/.superclaw/config.yaml` (or `./.superclaw/config.yaml` with
 `--project`) using the first agent CLI it finds, the `core` pack and the `ask-record` policy.

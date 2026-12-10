@@ -87,3 +87,12 @@ def test_action_yml_shape():
         assert len(u.split("@", 1)[1]) == 40, f"{u} is not pinned to a SHA"
     gate = action["runs"]["steps"][-1]["run"]
     assert '"$SC_CODE" = "1"' in gate and "exit 1" in gate
+
+
+def test_version_flag():
+    import superclaw
+    from superclaw.cli import app
+
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert result.stdout.strip() == f"superclaw {superclaw.__version__}"

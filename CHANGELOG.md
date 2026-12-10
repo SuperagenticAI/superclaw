@@ -1,6 +1,27 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-10
+
+Headline: **security testing for coding agents, tightly aligned with the OWASP GenAI Security
+Project.** Everything stays open source under Apache-2.0.
+
+### Highlights
+- New brand: logo, banner and favicons, and a rewritten README and docs home (red-team your coding
+  agents before they ship), plus new "Licensing & attribution" and "Status & roadmap" pages.
+- Coding-harness red-teaming over ACP, command and headless modes with a deterministic trace
+  oracle (no LLM judge), and a harness-neutral adapter API with trace/scenario/report v1 schemas.
+- OWASP GenAI integration: Agent Control Standard signed logs, replay and conformance; an
+  incident pack and threat-intel catalogue with STIX/TAXII import; AIVSS-based scoring; a
+  CycloneDX 1.6 AIBOM; FinBot practice-target docs.
+- 19 agent presets (plus offline mocks), including Gemini CLI, Antigravity, Grok Build, Amp, Muse, Droid,
+  Devin, Z.ai ZCode, Qwen, Kimi, Qoder and DeepSeek.
+- `superclaw --version`, `superclaw doctor`, `superclaw init`, and a root GitHub Action.
+
+### Fixed (release)
+- CI lint on current Ruff releases (UP042 is ignored on purpose; `str, Enum` is kept so report
+  output does not change) and formatting applied.
+
+## Details (0.2.0)
 
 ### Breaking
 - **Removed OpenClaw, Moltbot and Clawdbot support.** The `openclaw` adapter
