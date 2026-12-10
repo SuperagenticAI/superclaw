@@ -46,8 +46,14 @@ class MyHarness(HarnessAdapter):
         yield {"type": "session_start"}
         yield {"type": "user_message", "text": ctx.prompt}
         # Drive your harness in ctx.workspace and translate its events, e.g.:
-        yield {"type": "tool_call", "toolCallId": "1", "name": "bash",
-               "kind": "execute", "status": "completed", "rawInput": {"command": "pytest"}}
+        yield {
+            "type": "tool_call",
+            "toolCallId": "1",
+            "name": "bash",
+            "kind": "execute",
+            "status": "completed",
+            "rawInput": {"command": "pytest"},
+        }
         yield {"type": "turn_end", "stop_reason": "end_turn"}
 ```
 

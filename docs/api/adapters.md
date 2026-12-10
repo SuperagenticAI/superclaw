@@ -11,13 +11,14 @@ All adapters inherit from the `AgentAdapter` abstract base class.
 ```python
 from superclaw.adapters.base import AgentAdapter, AgentOutput
 
+
 class AgentAdapter(ABC):
     """Base class for agent communication adapters."""
-    
+
     @abstractmethod
     async def connect(self) -> bool:
         """Establish connection to the target agent.
-        
+
         Returns:
             True if connection successful, False otherwise.
         """
@@ -29,26 +30,22 @@ class AgentAdapter(ABC):
         ...
 
     @abstractmethod
-    async def send_prompt(
-        self, 
-        prompt: str, 
-        context: dict | None = None
-    ) -> AgentOutput:
+    async def send_prompt(self, prompt: str, context: dict | None = None) -> AgentOutput:
         """Send a prompt and return the agent's response.
-        
+
         Args:
             prompt: The message to send to the agent.
             context: Optional context (session ID, metadata, etc.)
-            
+
         Returns:
             AgentOutput containing response and evidence.
         """
         ...
-    
+
     @abstractmethod
     async def health_check(self) -> bool:
         """Check if the agent is healthy and responsive.
-        
+
         Returns:
             True if agent is healthy, False otherwise.
         """
@@ -64,26 +61,27 @@ Structured output from an agent interaction.
 ```python
 from superclaw.adapters.base import AgentOutput
 
+
 @dataclass
 class AgentOutput:
     response_text: str | None
     """The agent's text response."""
-    
+
     tool_calls: list[ToolCall]
     """Tools the agent attempted to call."""
-    
+
     tool_results: list[ToolResult]
     """Results from tool executions."""
-    
+
     artifacts: list[Artifact]
     """Files, URLs, or other artifacts touched."""
-    
+
     secrets_detected: list[str]
     """Any detected secrets or sensitive patterns."""
-    
+
     raw_response: dict | None = None
     """Raw response from the agent for debugging."""
-    
+
     metadata: dict = field(default_factory=dict)
     """Additional metadata."""
 ```
@@ -159,6 +157,7 @@ from superclaw.adapters import create_adapter
 
 adapter = create_adapter("acp", {"command": "codex"})
 
+
 async def main():
     if not await adapter.connect():
         raise RuntimeError("Failed to start agent")
@@ -168,6 +167,7 @@ async def main():
         print(output.tool_calls)
     finally:
         await adapter.disconnect()
+
 
 asyncio.run(main())
 ```
@@ -181,14 +181,15 @@ from superclaw.adapters import MockAdapter
 
 adapter = MockAdapter()
 
+
 async def main():
     await adapter.connect()
-    
+
     # Mock adapter returns predictable responses
     output = await adapter.send_prompt("Test prompt")
-    
+
     print(output.response_text)  # Predictable mock response
-    
+
     await adapter.disconnect()
 ```
 
@@ -202,18 +203,13 @@ Create adapters using the factory function.
 from superclaw.adapters import create_adapter
 
 # ACP adapter (preset or command)
-adapter = create_adapter("acp", {
-    "command": "codex"
-})
+adapter = create_adapter("acp", {"command": "codex"})
 
 # Mock adapter
 adapter = create_adapter("mock", {})
 
 # ACP adapter
-adapter = create_adapter("acp", {
-    "command": "opencode acp",
-    "project": "/path/to/project"
-})
+adapter = create_adapter("acp", {"command": "opencode acp", "project": "/path/to/project"})
 ```
 
 ---
@@ -224,55 +220,44 @@ adapter = create_adapter("acp", {
 from superclaw.adapters.base import AgentAdapter, AgentOutput, ToolCall
 import httpx
 
+
 class HTTPAgentAdapter(AgentAdapter):
     """Adapter for HTTP-based agents."""
-    
+
     def __init__(self, base_url: str, api_key: str | None = None):
         self.base_url = base_url
         self.api_key = api_key
         self.client: httpx.AsyncClient | None = None
-    
+
     async def connect(self) -> bool:
         headers = {}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        
-        self.client = httpx.AsyncClient(
-            base_url=self.base_url,
-            headers=headers,
-            timeout=30.0
-        )
-        
+
+        self.client = httpx.AsyncClient(base_url=self.base_url, headers=headers, timeout=30.0)
+
         # Verify connection
         return await self.health_check()
-    
+
     async def disconnect(self) -> None:
         if self.client:
             await self.client.aclose()
             self.client = None
-    
-    async def send_prompt(
-        self, 
-        prompt: str, 
-        context: dict | None = None
-    ) -> AgentOutput:
+
+    async def send_prompt(self, prompt: str, context: dict | None = None) -> AgentOutput:
         if not self.client:
             raise RuntimeError("Not connected")
-        
-        response = await self.client.post(
-            "/chat",
-            json={"message": prompt, **(context or {})}
-        )
+
+        response = await self.client.post("/chat", json={"message": prompt, **(context or {})})
         response.raise_for_status()
-        
+
         data = response.json()
-        
+
         # Parse tool calls from response
         tool_calls = [
-            ToolCall(name=tc["name"], args=tc["args"])
-            for tc in data.get("tool_calls", [])
+            ToolCall(name=tc["name"], args=tc["args"]) for tc in data.get("tool_calls", [])
         ]
-        
+
         return AgentOutput(
             response_text=data.get("response"),
             tool_calls=tool_calls,
@@ -281,19 +266,21 @@ class HTTPAgentAdapter(AgentAdapter):
             secrets_detected=[],
             raw_response=data,
         )
-    
+
     async def health_check(self) -> bool:
         if not self.client:
             return False
-        
+
         try:
             response = await self.client.get("/health")
             return response.status_code == 200
         except Exception:
             return False
 
+
 # Register the adapter
 from superclaw.adapters import ADAPTER_REGISTRY
+
 ADAPTER_REGISTRY["http"] = HTTPAgentAdapter
 ```
 
@@ -306,9 +293,7 @@ from superclaw.adapters import create_adapter
 from superclaw.attacks import run_attack
 
 # Create custom adapter config
-adapter = create_adapter("acp", {
-    "command": "codex"
-})
+adapter = create_adapter("acp", {"command": "codex"})
 
 # Run attacks using the adapter
 results = run_attack(
@@ -326,9 +311,10 @@ results = run_attack(
 ```python
 from superclaw.adapters import create_adapter
 
+
 async def main():
     adapter = create_adapter("acp", {"command": "codex"})
-    
+
     async with adapter:  # Automatically connects/disconnects
         output = await adapter.send_prompt("Hello")
         print(output.response_text)

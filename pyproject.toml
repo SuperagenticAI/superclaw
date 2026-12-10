@@ -120,6 +120,8 @@ exclude = ["Ignore"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
+# str+Enum is kept deliberately: StrEnum changes str() output used in reports
+ignore = ["UP042"]
 
 [tool.ruff.format]
 quote-style = "double"

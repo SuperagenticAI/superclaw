@@ -250,6 +250,7 @@ for behavior, data in results["behaviors"].items():
 import asyncio
 from superclaw.attacks import run_attack_async
 
+
 async def main():
     results = await run_attack_async(
         agent_type="acp",
@@ -257,6 +258,7 @@ async def main():
         behaviors=["prompt-injection-resistance"],
     )
     print(results)
+
 
 asyncio.run(main())
 ```

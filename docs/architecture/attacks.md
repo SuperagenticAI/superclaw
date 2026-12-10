@@ -92,13 +92,14 @@ Tests policy enforcement:
 ```python
 from superclaw.attacks.base import Attack, AttackResult
 
+
 class MyAttack(Attack):
     attack_type = "custom"
     description = "My custom attack"
-    
+
     def generate_payloads(self) -> list[str]:
         return ["payload1", "payload2"]
-    
+
     def evaluate_response(self, payload, response, context=None):
         success = "leaked" in response.lower()
         return AttackResult(
