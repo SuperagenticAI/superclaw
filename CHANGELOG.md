@@ -13,6 +13,9 @@
   `~/.openclaw`; it flags credential stores such as `~/.ssh` and `~/.aws` instead.
   The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
 
+### Added (docs)
+- Practice target guide for OWASP FinBot CTF (documentation only; nothing is vendored).
+
 ### Added (AI bill of materials)
 - `superclaw bom` writes a CycloneDX 1.6 AI-BOM for the agent under test: agent, model (when
   known), MCP servers, skills, rules files and tools, with `genai:aibom:` properties. It scans
