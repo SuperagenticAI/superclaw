@@ -26,7 +26,7 @@ For any target that is not `localhost` or `127.0.0.1`, SuperClaw requires an aut
 export SUPERCLAW_AUTH_TOKEN="your-token"
 
 # Run the attack
-superclaw attack openclaw --target ws://remote-server:18789
+superclaw attack acp --command codex
 ```
 
 ### Configure Guardrails

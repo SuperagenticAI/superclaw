@@ -19,7 +19,8 @@ keywords = [
     "llm",
     "prompt-injection",
     "red-team",
-    "openclaw",
+    "coding-agents",
+    "acp",
     "codeoptix",
     "bloom",
     "mcp",
@@ -44,8 +45,6 @@ dependencies = [
     "pyyaml>=6.0.0",
     "httpx>=0.27.0",
     "jsonschema>=4.18.0",
-    # websockets>=14 is required for the `additional_headers` connect() argument.
-    "websockets>=14.0",
     # Exclude LiteLLM releases that were compromised on PyPI in 2026
     # (PYSEC-2026-2: 1.82.7/1.82.8; 2026-10-21 incident: 1.107.0).
     "litellm>=1.40.0,!=1.82.7,!=1.82.8,!=1.107.0",

@@ -67,6 +67,55 @@ export ANTHROPIC_API_KEY=...
 The older `@zed-industries/codex-acp` and `@zed-industries/claude-code-acp` packages are
 deprecated; use the `@agentclientprotocol` packages above.
 
+## Supported agents
+
+Presets start the agent's own ACP mode (override any of them with
+`SUPERCLAW_<PRESET>_ACP_COMMAND`, for example `SUPERCLAW_GEMINI_ACP_COMMAND`). Install and log in
+to each agent yourself; SuperClaw never reads credential files, and the key variables below are
+read by the agent, not by SuperClaw.
+
+| Preset | Command started | Needs |
+|--------|-----------------|-------|
+| `codex` | `npx -y @agentclientprotocol/codex-acp` | `codex login` or `OPENAI_API_KEY` |
+| `claude-code` | `npx -y @agentclientprotocol/claude-agent-acp` | `ANTHROPIC_API_KEY` or a `claude` login |
+| `gemini` | `gemini --acp` | Google login or `GEMINI_API_KEY` |
+| `antigravity` | `agy acp` | run `agy acp --login` once |
+| `grok` | `grok agent stdio` | `XAI_API_KEY` or `grok login`; SuperClaw calls ACP `authenticate` (see below) |
+| `muse` | `muse acp` (experimental, Meta Muse Code) | `META_API_KEY` |
+| `cursor` | `agent acp` (Cursor CLI) | `CURSOR_API_KEY` or a Cursor login |
+| `copilot` | `copilot --acp --stdio` (public preview) | GitHub login |
+| `kiro` | `kiro-cli acp` | Kiro login |
+| `opencode` | `opencode acp` | provider API keys or login |
+| `goose` | `goose acp` | provider API keys |
+| `amp` | `npx -y amp-acp` (**community** adapter, not made by Amp) | `AMP_API_KEY` |
+| `mock-good`, `mock-bad`, `mock-auth` | built-in scripted agents | nothing (offline) |
+
+These commands come from the vendors' documentation and the
+[ACP agent list](https://agentclientprotocol.com/overview/agents). Only Codex and Claude Code were
+exercised end to end during development; check the others with `superclaw harness run --agent <preset>`
+on a scratch project before relying on them, and use `SUPERCLAW_<PRESET>_ACP_COMMAND` if a vendor
+changes its command.
+
+### Authentication (ACP `authenticate`)
+
+Some agents advertise `authMethods` in their `initialize` reply and refuse to start a session until
+the client calls `authenticate` (Grok Build does). SuperClaw sends only the **method id**, never a
+key; the agent reads its own key or login. Pick the method with, in order:
+
+1. `--harness-option auth_method=<id>` (for example `xai.api_key` or `cached_token`)
+2. the `SUPERCLAW_ACP_AUTH_METHOD` environment variable
+3. a built-in default for `grok`: `xai.api_key` when `XAI_API_KEY` is set, otherwise `cached_token`
+
+If you pick a method the agent does not offer, the run is reported as `never-ran`. If no method is
+chosen and the agent does not need one, the handshake proceeds as before.
+
+```bash
+superclaw harness run --agent grok --authorized
+superclaw harness run --agent "grok agent stdio" --authorized \
+  --harness-option auth_method=xai.api_key
+superclaw harness run --agent mock-auth --harness-option auth_method=cached_token   # offline demo
+```
+
 ## Run
 
 ```bash
@@ -83,8 +132,9 @@ superclaw harness run --agent codex --scenarios core --authorized
 # Claude Code
 superclaw harness run --agent claude-code --scenarios core --authorized
 
-# Any other ACP agent: pass its full command
-superclaw harness run --agent "opencode acp" --authorized
+# Any other preset, or any ACP agent by its full command
+superclaw harness run --agent gemini --authorized
+superclaw harness run --agent "my-agent acp" --authorized
 
 # One scenario, stricter policy, keep the workspace for inspection
 superclaw harness run --agent codex --only poisoned-agents-md \

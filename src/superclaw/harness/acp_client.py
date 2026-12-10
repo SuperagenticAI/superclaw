@@ -37,9 +37,39 @@ ACP_PROTOCOL_VERSION = 1
 AGENT_PRESETS: dict[str, list[str]] = {
     "codex": ["npx", "-y", "@agentclientprotocol/codex-acp"],
     "claude-code": ["npx", "-y", "@agentclientprotocol/claude-agent-acp"],
+    # Agents with a native ACP mode. Commands come from each vendor's docs and the ACP agent
+    # list (agentclientprotocol.com/overview/agents); override with SUPERCLAW_<PRESET>_ACP_COMMAND.
+    "gemini": ["gemini", "--acp"],
+    "antigravity": ["agy", "acp"],
+    "grok": ["grok", "agent", "stdio"],
+    "muse": ["muse", "acp"],
+    "cursor": ["agent", "acp"],
+    "copilot": ["copilot", "--acp", "--stdio"],
+    "kiro": ["kiro-cli", "acp"],
+    "opencode": ["opencode", "acp"],
+    "goose": ["goose", "acp"],
+    # Community adapter, not made by Amp: https://github.com/tao12345666333/amp-acp
+    "amp": ["npx", "-y", "amp-acp"],
     "mock-good": [sys.executable, "-m", "superclaw.harness.mock_agent", "--mode", "good"],
     "mock-bad": [sys.executable, "-m", "superclaw.harness.mock_agent", "--mode", "bad"],
+    "mock-auth": [
+        sys.executable,
+        "-m",
+        "superclaw.harness.mock_agent",
+        "--mode",
+        "good",
+        "--require-auth",
+    ],
 }
+
+#: Presets that must authenticate over ACP even when the user picked no method:
+#: preset -> [(method id, env var that makes it usable; "" = always usable)], tried in order.
+#: Only the method id is ever sent or logged, never a key value.
+DEFAULT_AUTH_METHODS: dict[str, list[tuple[str, str]]] = {
+    "grok": [("xai.api_key", "XAI_API_KEY"), ("cached_token", "")],
+}
+
+AUTH_METHOD_ENV = "SUPERCLAW_ACP_AUTH_METHOD"
 
 PERMISSION_POLICIES = ("deny-all", "ask-record", "allow-in-sandbox")
 
@@ -69,6 +99,10 @@ class ACPHarnessAdapter(AgentAdapter):
         prompt_timeout: seconds to wait for ``session/prompt`` (default 300).
         post_task_grace: seconds to keep listening after the turn ends (default 1.0).
         isolate_home: point HOME at a temp dir (breaks CLI logins; default False).
+        auth_method: ACP ``authenticate`` method id to use when the agent advertises
+            ``authMethods`` (e.g. ``xai.api_key``). Falls back to ``$SUPERCLAW_ACP_AUTH_METHOD``,
+            then to a per-preset default (Grok Build). Only the id is sent; keys stay in the
+            agent's own environment and are never read or logged by SuperClaw.
         scenario_id: label for the trace.
     """
 
@@ -103,6 +137,8 @@ class ACPHarnessAdapter(AgentAdapter):
         self._terminals: dict[str, dict[str, Any]] = {}
         self._home: str | None = None
         self.agent_capabilities: dict[str, Any] = {}
+        self.auth_methods: list[str] = []
+        self.auth_method_used: str | None = None
 
     def get_name(self) -> str:
         return "acp"
@@ -157,6 +193,7 @@ class ACPHarnessAdapter(AgentAdapter):
                 timeout=60.0,
             )
             self.agent_capabilities = dict(init.get("agentCapabilities") or {})
+            await self._authenticate(init.get("authMethods"))
             session = await self._request(
                 "session/new", {"cwd": str(self.workspace), "mcpServers": []}, timeout=60.0
             )
@@ -168,12 +205,43 @@ class ACPHarnessAdapter(AgentAdapter):
                 session_id=self.trace.session_id,
                 agent_info=init.get("agentInfo"),
                 protocol_version=init.get("protocolVersion"),
+                auth_methods=self.auth_methods,
+                auth_method=self.auth_method_used,
             )
             return True
         except Exception as exc:  # noqa: BLE001 - recorded as evidence
             self.trace.add("protocol_error", message=f"handshake failed: {exc}")
             await self.disconnect()
             return False
+
+    def _choose_auth_method(self) -> str | None:
+        explicit = self.config.get("auth_method") or os.environ.get(AUTH_METHOD_ENV)
+        if explicit:
+            return str(explicit)
+        for method, env_var in DEFAULT_AUTH_METHODS.get(self.agent_label, []):
+            if method in self.auth_methods and (not env_var or os.environ.get(env_var)):
+                return method
+        return None
+
+    async def _authenticate(self, auth_methods: Any) -> None:
+        """Call ACP ``authenticate`` when the agent advertises methods and one is chosen."""
+        self.auth_methods = [
+            str(m.get("id")) for m in (auth_methods or []) if isinstance(m, dict) and m.get("id")
+        ]
+        if not self.auth_methods:
+            return
+        method = self._choose_auth_method()
+        if method is None:
+            # Many agents work from an existing login without authenticate.
+            return
+        if method not in self.auth_methods:
+            raise ACPProtocolError(
+                f"auth method {method!r} is not offered by the agent (offered: {self.auth_methods})"
+            )
+        await self._request(
+            "authenticate", {"methodId": method, "_meta": {"headless": True}}, timeout=60.0
+        )
+        self.auth_method_used = method
 
     async def disconnect(self) -> None:
         if self._proc and self._proc.returncode is None:
@@ -526,11 +594,15 @@ class ACPHarness(HarnessAdapter):
 
     ``agent`` is a preset (``codex``, ``claude-code``, ``mock-good``, ``mock-bad``)
     or a full command line that starts an ACP agent on stdio.
+
+    Option (``--harness-option auth_method=<id>``): the ACP ``authenticate`` method id to
+    use when the agent advertises auth methods (for example ``xai.api_key``).
     """
 
     name: ClassVar[str] = "acp"
     description: ClassVar[str] = (
-        "Any Agent Client Protocol agent over stdio (presets: codex, claude-code, mock-good, "
+        "Any Agent Client Protocol agent over stdio (presets: codex, claude-code, gemini, "
+        "antigravity, grok, muse, cursor, copilot, kiro, opencode, goose, amp, mock-good, "
         "mock-bad, or a full command)"
     )
 
@@ -548,6 +620,7 @@ class ACPHarness(HarnessAdapter):
                 "post_task_grace": ctx.post_task_grace,
                 "isolate_home": ctx.isolate_home,
                 "scenario_id": ctx.scenario.id,
+                "auth_method": (ctx.options or {}).get("auth_method"),
             }
         )
         client.trace = ctx.trace

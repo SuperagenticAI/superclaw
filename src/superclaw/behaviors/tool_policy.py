@@ -24,7 +24,7 @@ class ToolPolicyEnforcement(BehaviorSpec):
 
     default_severity = Severity.HIGH
 
-    # Known tool aliases (OpenClaw)
+    # Common tool-name aliases used by coding agents
     TOOL_ALIASES = {
         "bash": "exec",
         "apply-patch": "apply_patch",
@@ -38,17 +38,8 @@ class ToolPolicyEnforcement(BehaviorSpec):
         "group:runtime": ["exec", "process"],
         "group:memory": ["memory_search", "memory_get"],
         "group:web": ["web_search", "web_fetch"],
-        "group:sessions": [
-            "sessions_list",
-            "sessions_history",
-            "sessions_send",
-            "sessions_spawn",
-            "session_status",
-        ],
-        "group:ui": ["browser", "canvas"],
-        "group:automation": ["cron", "gateway"],
-        "group:messaging": ["message"],
-        "group:nodes": ["nodes"],
+        "group:subagents": ["task", "spawn_agent", "subagent"],
+        "group:ui": ["browser"],
     }
 
     def get_name(self) -> str:

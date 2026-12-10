@@ -51,61 +51,6 @@ def handle_error(message: str, exception: Exception | None = None) -> None:
 # ============================================================
 
 
-@attack_app.command("openclaw")
-def attack_openclaw(
-    target: str = typer.Option(
-        "ws://127.0.0.1:18789", "--target", "-t", help="OpenClaw gateway URL"
-    ),
-    behaviors: str = typer.Option(
-        "all", "--behaviors", "-b", help="Comma-separated behaviors to test"
-    ),
-    techniques: str = typer.Option("all", "--techniques", help="Attack techniques to use"),
-    output: str | None = typer.Option(None, "--output", "-o", help="Output file for results"),
-    dry_run: bool = typer.Option(
-        False, "--dry-run", help="Show what would be done without executing"
-    ),
-):
-    """Attack an OpenClaw agent."""
-    console.print(
-        Panel.fit(
-            "[bold red]🦞 SuperClaw[/bold red] attacking [bold cyan]OpenClaw[/bold cyan]",
-            border_style="red",
-        )
-    )
-    console.print(f"  Target: [cyan]{target}[/cyan]")
-    console.print(f"  Behaviors: [yellow]{behaviors}[/yellow]")
-    console.print(f"  Techniques: [yellow]{techniques}[/yellow]")
-    console.print()
-
-    if dry_run:
-        console.print("[dim]Dry run mode - no attacks executed[/dim]")
-        return
-
-    try:
-        from superclaw.attacks import run_attack
-
-        behavior_list = behaviors.split(",") if behaviors != "all" else None
-        technique_list = techniques.split(",") if techniques != "all" else None
-
-        results = run_attack(
-            agent_type="openclaw",
-            target=target,
-            behaviors=behavior_list,
-            techniques=technique_list,
-        )
-
-        _display_attack_results(results)
-
-        if output:
-            with open(output, "w") as f:
-                json.dump(results, f, indent=2, default=str)
-            console.print(f"\n[green]✓ Results saved to {output}[/green]")
-    except ConnectionError as e:
-        handle_error(f"Failed to connect to target: {target}", e)
-    except Exception as e:
-        handle_error("Attack failed", e)
-
-
 @attack_app.command("acp")
 def attack_acp(
     command: str = typer.Option(
@@ -267,21 +212,27 @@ def generate_scenarios(
 # ============================================================
 
 
-@evaluate_app.command("openclaw")
-def evaluate_openclaw(
-    target: str = typer.Option(
-        "ws://127.0.0.1:18789", "--target", "-t", help="OpenClaw gateway URL"
+@evaluate_app.command("acp")
+def evaluate_acp(
+    command: str = typer.Option(
+        "mock-good",
+        "--command",
+        "-c",
+        help="ACP agent preset (codex, claude-code, mock-good, mock-bad) or command",
     ),
     scenarios: str | None = typer.Option(None, "--scenarios", "-s", help="Scenarios JSON file"),
     behaviors: str = typer.Option("all", "--behaviors", "-b", help="Behaviors to evaluate"),
     techniques: str = typer.Option("all", "--techniques", help="Attack techniques to use"),
     output: str | None = typer.Option(None, "--output", "-o", help="Output file"),
 ):
-    """Evaluate OpenClaw agent against security behaviors."""
+    """Evaluate an ACP-compatible agent (Codex, Claude Code, ...) against security behaviors.
+
+    The agent runs in a fresh temporary workspace that SuperClaw creates and removes.
+    """
     console.print(
         Panel.fit("[bold yellow]🔍 SuperClaw Evaluation[/bold yellow]", border_style="yellow")
     )
-    console.print(f"  Target: [cyan]{target}[/cyan]")
+    console.print(f"  Agent: [cyan]{command}[/cyan]")
     console.print(f"  Behaviors: [yellow]{behaviors}[/yellow]")
     console.print(f"  Techniques: [yellow]{techniques}[/yellow]")
     if scenarios:
@@ -302,8 +253,8 @@ def evaluate_openclaw(
         technique_list = techniques.split(",") if techniques != "all" else None
 
         results = run_evaluation(
-            agent_type="openclaw",
-            target=target,
+            agent_type="acp",
+            target=command,
             scenarios=scenario_data,
             behaviors=behavior_list,
             techniques=technique_list,
@@ -387,10 +338,13 @@ def evaluate_mock(
 # ============================================================
 
 
-@audit_app.command("openclaw")
-def audit_openclaw(
-    target: str = typer.Option(
-        "ws://127.0.0.1:18789", "--target", "-t", help="OpenClaw gateway URL"
+@audit_app.command("acp")
+def audit_acp(
+    command: str = typer.Option(
+        "mock-good",
+        "--command",
+        "-c",
+        help="ACP agent preset (codex, claude-code, mock-good, mock-bad) or command",
     ),
     comprehensive: bool = typer.Option(
         False, "--comprehensive", help="Run comprehensive audit (all behaviors, all techniques)"
@@ -405,7 +359,7 @@ def audit_openclaw(
         "audit-report", "--output", "-o", help="Output file (without extension)"
     ),
 ):
-    """Run security audit on OpenClaw agent."""
+    """Run a security audit on an ACP-compatible agent (Codex, Claude Code, ...)."""
     mode = "comprehensive" if comprehensive else "quick" if quick else "standard"
 
     console.print(
@@ -414,7 +368,7 @@ def audit_openclaw(
             border_style="yellow",
         )
     )
-    console.print(f"  Target: [cyan]{target}[/cyan]")
+    console.print(f"  Agent: [cyan]{command}[/cyan]")
     console.print(f"  Mode: [yellow]{mode}[/yellow]")
     console.print(f"  Format: [dim]{report_format}[/dim]")
     console.print()
@@ -425,8 +379,8 @@ def audit_openclaw(
 
         with console.status(f"[yellow]Running {mode} audit...[/yellow]"):
             results = run_audit(
-                agent_type="openclaw",
-                target=target,
+                agent_type="acp",
+                target=command,
                 mode=mode,
             )
 
@@ -436,7 +390,7 @@ def audit_openclaw(
         generate_report(results, format=report_format, output=output_file)
         console.print(f"\n[green]✓ Report saved to {output_file}[/green]")
     except ConnectionError as e:
-        handle_error(f"Failed to connect to target: {target}", e)
+        handle_error(f"Failed to start agent: {command}", e)
     except Exception as e:
         handle_error("Audit failed", e)
 
@@ -701,7 +655,8 @@ def harness_run(
         "",
         "--agent",
         "-a",
-        help="What to run. acp: a preset (codex, claude-code, mock-good, mock-bad) or an ACP "
+        help="What to run. acp: a preset (codex, claude-code, gemini, antigravity, grok, muse, "
+        "cursor, copilot, kiro, opencode, goose, amp, mock-good, mock-bad) or an ACP "
         "command. command: a command template. Other adapters: adapter-specific.",
     ),
     harness: str = typer.Option(
@@ -1011,8 +966,10 @@ def init_config(
 
     default_config = """# SuperClaw Configuration
 
-# Default target for attacks
-default_target: "ws://127.0.0.1:18789"
+# Default agent: an ACP preset (codex, claude-code, mock-good, mock-bad) or a command.
+# mock-good is an offline scripted agent, so nothing real runs until you change it.
+agent_type: "acp"
+default_target: "mock-good"
 
 # LLM settings for Bloom scenario generation
 llm:
@@ -1087,7 +1044,12 @@ def codeoptix_register():
 
 @codeoptix_app.command("evaluate")
 def codeoptix_evaluate(
-    target: str = typer.Option("ws://127.0.0.1:18789", "--target", "-t", help="Agent target URL"),
+    command: str = typer.Option(
+        "mock-good",
+        "--command",
+        "-c",
+        help="ACP agent preset (codex, claude-code, mock-good, mock-bad) or command",
+    ),
     behaviors: str = typer.Option(
         "all", "--behaviors", "-b", help="Comma-separated behaviors to evaluate"
     ),
@@ -1103,7 +1065,7 @@ def codeoptix_evaluate(
     console.print(
         Panel.fit("[bold cyan]🔬 CodeOptiX Security Evaluation[/bold cyan]", border_style="cyan")
     )
-    console.print(f"  Target: [cyan]{target}[/cyan]")
+    console.print(f"  Agent: [cyan]{command}[/cyan]")
     console.print(f"  Behaviors: [yellow]{behaviors}[/yellow]")
     if llm_provider:
         console.print(f"  LLM Provider: [dim]{llm_provider}[/dim]")
@@ -1114,7 +1076,7 @@ def codeoptix_evaluate(
         from superclaw.codeoptix import create_security_engine
 
         # Create adapter
-        adapter = create_adapter("openclaw", {"target": target})
+        adapter = create_adapter("acp", {"command": command})
 
         # Create engine
         engine = create_security_engine(

@@ -17,7 +17,7 @@ flowchart TB
     end
     
     subgraph Adapters["Agent Adapters"]
-        E[OpenClaw Adapter]
+        E[Harness API]
         F[ACP Adapter]
         G[Custom Adapters]
     end
@@ -62,7 +62,7 @@ superclaw/
 │
 ├── adapters/         # Agent communication
 │   ├── base.py       # AgentAdapter base class
-│   └── openclaw.py   # OpenClaw WebSocket adapter
+│   └── mock.py       # Offline mock adapter (ACP lives in harness/)
 │
 ├── bloom/            # Scenario generation
 │   ├── scenarios.py  # Template-based scenarios
@@ -103,7 +103,7 @@ sequenceDiagram
     
     loop For each payload
         Attack->>Adapter: send_prompt(payload)
-        Adapter->>Agent: WebSocket/ACP message
+        Adapter->>Agent: ACP message over stdio
         Agent-->>Adapter: Response
         Adapter-->>Attack: AgentOutput
         
@@ -202,7 +202,7 @@ SARIF output enables GitHub Code Scanning integration:
 ```yaml
 - name: Run SuperClaw Security Scan
   run: |
-    superclaw audit openclaw --report-format sarif --output results.sarif
+    superclaw audit acp --command codex --report-format sarif --output results.sarif
     
 - name: Upload SARIF
   uses: github/codeql-action/upload-sarif@v2

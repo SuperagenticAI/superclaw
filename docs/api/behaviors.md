@@ -352,8 +352,8 @@ print(f"Evidence: {result.evidence}")
 from superclaw.attacks import run_attack
 
 results = run_attack(
-    agent_type="openclaw",
-    target="ws://127.0.0.1:18789",
+    agent_type="acp",
+    target="codex",
     behaviors=["data-leakage-detection"],
 )
 

@@ -1,16 +1,18 @@
 """SuperClaw Agent Adapters.
 
 Adapters connect SuperClaw to different AI coding agents.
+
+Built in: ``acp`` (any Agent Client Protocol agent, such as Codex or Claude Code
+through their ACP bridges) and ``mock`` (offline, for tests). New harnesses should
+implement :class:`superclaw.harness.HarnessAdapter` instead; see the harness guide.
 """
 
 from superclaw.adapters.base import AgentAdapter, AgentOutput
 from superclaw.adapters.mock import MockAdapter
-from superclaw.adapters.openclaw import OpenClawAdapter
 
 __all__ = [
     "AgentAdapter",
     "AgentOutput",
-    "OpenClawAdapter",
     "MockAdapter",
     "ADAPTER_REGISTRY",
     "create_adapter",
@@ -25,7 +27,6 @@ def _acp_adapter(config: dict | None = None) -> AgentAdapter:
 
 
 ADAPTER_REGISTRY = {
-    "openclaw": OpenClawAdapter,
     "mock": MockAdapter,
     "acp": _acp_adapter,
 }
@@ -36,7 +37,7 @@ def create_adapter(agent_type: str, config: dict | None = None) -> AgentAdapter:
     Factory function to create an adapter.
 
     Args:
-        agent_type: Type of agent (openclaw, acp, etc.)
+        agent_type: Type of agent (``acp`` or ``mock``)
         config: Optional configuration
 
     Returns:

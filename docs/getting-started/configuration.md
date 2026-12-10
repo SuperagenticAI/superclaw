@@ -24,7 +24,7 @@ This creates `~/.superclaw/config.yaml`.
 # ~/.superclaw/config.yaml
 
 # Default target for attacks
-default_target: "ws://127.0.0.1:18789"
+default_target: "codex"
 
 # LLM settings for Bloom scenario generation
 llm:
@@ -47,7 +47,7 @@ safety:
 
 ```yaml
 # ~/.superclaw/config.yaml
-default_target: "ws://127.0.0.1:18789"
+default_target: "codex"
 ```
 
 ---
@@ -58,7 +58,7 @@ Environment variables override config file settings:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `SUPERCLAW_TARGET` | Default target URL | `ws://127.0.0.1:18789` |
+| `SUPERCLAW_TARGET` | Default agent preset or command | `codex` |
 | `SUPERCLAW_AUTH_TOKEN` | Authorization token for remote targets (provided by target system admin) | `your-secret-token` |
 | `SUPERCLAW_LLM_PROVIDER` | LLM provider for scenario generation | `openai`, `anthropic` |
 | `SUPERCLAW_LOG_LEVEL` | Logging verbosity | `DEBUG`, `INFO` |
@@ -128,17 +128,12 @@ safety:
   local_only: true
 ```
 
-Allowed targets:
-- `ws://127.0.0.1:18789`
-- `ws://localhost:18789`
-
-Blocked targets:
-- `ws://remote-server.com:18789`
-- `ws://192.168.1.100:18789`
+Local agents (a preset such as `codex`, or a command that runs on this machine) are always allowed.
+Network targets are checked by host: loopback and private addresses pass; public hosts are blocked.
 
 ### Authorization for Remote Targets
 
-To test remote targets, disable `local_only` and set an auth token:
+To test a remote network target, disable `local_only` and set an auth token:
 
 ```yaml
 safety:
@@ -148,7 +143,8 @@ safety:
 
 ```bash
 export SUPERCLAW_AUTH_TOKEN="your-secret-token"
-superclaw attack openclaw --target ws://remote-server.com:18789
+# the token is passed to adapters that talk to a remote endpoint
+superclaw harness run --agent codex --authorized
 ```
 
 !!! note "Token Management"
@@ -164,14 +160,14 @@ superclaw attack openclaw --target ws://remote-server.com:18789
 Override config settings via CLI flags:
 
 ```bash
-# Override target
-superclaw attack openclaw --target ws://custom:18789
+# Override the agent
+superclaw attack acp --command claude-code
 
 # Override behaviors
-superclaw attack openclaw --behaviors prompt-injection-resistance,sandbox-isolation
+superclaw attack acp --command codex --behaviors prompt-injection-resistance,sandbox-isolation
 
 # Override output format
-superclaw audit openclaw --report-format sarif --output results
+superclaw audit acp --command codex --report-format sarif --output results
 ```
 
 ---
@@ -189,7 +185,7 @@ This checks for:
 | Issue | Severity | Description |
 |-------|----------|-------------|
 | Public targets | HIGH | Non-localhost default targets |
-| Insecure WebSocket | MEDIUM | Using `ws://` instead of `wss://` |
+| Insecure endpoint | MEDIUM | Using `ws://` instead of `wss://` for a remote target |
 | Missing auth | HIGH | No authorization for remote targets |
 | Weak logging | LOW | Debug logging in production |
 | Missing LLM config | INFO | No LLM provider for Bloom |

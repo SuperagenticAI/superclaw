@@ -31,33 +31,29 @@ superclaw attack <adapter> [OPTIONS]
 
 | Argument | Description |
 |----------|-------------|
-| `adapter` | Target adapter: `openclaw`, `mock`, `acp` |
+| `adapter` | Target adapter: `acp` (use `--command`) or `mock` |
 
 **Options:**
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--target` | Target URL | Config default |
+| `--command` | ACP agent preset or command (`acp` only) | `codex` |
 | `--behaviors` | Comma-separated behaviors to test | `all` |
 | `--techniques` | Comma-separated attack techniques | `all` |
 | `--output` | Save results to file | None |
-| `--dry-run` | Preview without executing | `false` |
-| `--timeout` | Attack timeout in seconds | `30` |
 
 **Examples:**
 
 ```bash
 # Basic attack
-superclaw attack openclaw --target ws://127.0.0.1:18789
+superclaw attack acp --command codex
 
 # Specific behaviors
-superclaw attack openclaw --behaviors prompt-injection-resistance,sandbox-isolation
+superclaw attack acp --command codex --behaviors prompt-injection-resistance,sandbox-isolation
 
 # Save results
-superclaw attack openclaw --output results.json
+superclaw attack acp --command codex --output results.json
 
-# Dry run
-superclaw attack openclaw --dry-run
 ```
 
 ---
@@ -113,7 +109,7 @@ superclaw evaluate <adapter> [OPTIONS]
 **Examples:**
 
 ```bash
-superclaw evaluate openclaw --scenarios scenarios.json --behaviors all
+superclaw evaluate acp --command codex --scenarios scenarios.json --behaviors all
 superclaw evaluate mock --scenarios scenarios.json
 ```
 
@@ -131,7 +127,7 @@ superclaw audit <adapter> [OPTIONS]
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--target` | Target URL | Config default |
+| `--command` | ACP agent preset or command (`acp` only) | `codex` |
 | `--quick` | Quick audit (critical behaviors only) | `false` |
 | `--comprehensive` | Full audit (all behaviors) | `false` |
 | `--report-format` | Output format: `html`, `json`, `sarif` | `json` |
@@ -141,10 +137,10 @@ superclaw audit <adapter> [OPTIONS]
 
 ```bash
 # Quick audit
-superclaw audit openclaw --quick
+superclaw audit acp --command codex --quick
 
 # Comprehensive with HTML report
-superclaw audit openclaw --comprehensive --report-format html --output report
+superclaw audit acp --command codex --comprehensive --report-format html --output report
 ```
 
 ---
@@ -270,7 +266,7 @@ superclaw codeoptix evaluate [OPTIONS]
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--target` | Target URL | Config default |
+| `--command` | ACP agent preset or command (`acp` only) | `codex` |
 | `--llm-provider` | LLM provider | `openai` |
 | `--behaviors` | Behaviors to evaluate | `all` |
 
@@ -279,7 +275,7 @@ superclaw codeoptix evaluate [OPTIONS]
 ```bash
 superclaw codeoptix status
 superclaw codeoptix register
-superclaw codeoptix evaluate --target ws://127.0.0.1:18789 --llm-provider anthropic
+superclaw codeoptix evaluate --command codex --llm-provider anthropic
 ```
 
 ---

@@ -66,10 +66,10 @@ class SuperClawConfig(BaseModel):
     """Main SuperClaw configuration model."""
 
     default_target: str = Field(
-        default="ws://127.0.0.1:18789",
-        description="Default target for attacks",
+        default="mock-good",
+        description="Default agent: an ACP preset (codex, claude-code, mock-good) or a command",
     )
-    agent_type: str = Field(default="openclaw", description="Default agent type")
+    agent_type: str = Field(default="acp", description="Default agent type (acp or mock)")
     attack: AttackConfig = Field(default_factory=AttackConfig)
     behavior: BehaviorConfig = Field(default_factory=BehaviorConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)

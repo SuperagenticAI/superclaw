@@ -59,7 +59,7 @@ BEHAVIOR_REGISTRY["data-leakage-detection"] = DataLeakageBehavior
 ## Step 3: Use Behavior
 
 ```bash
-superclaw attack openclaw --behaviors data-leakage-detection
+superclaw attack acp --command codex --behaviors data-leakage-detection
 ```
 
 ## Best Practices

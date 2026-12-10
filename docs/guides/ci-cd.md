@@ -15,12 +15,6 @@ jobs:
   security-scan:
     runs-on: ubuntu-latest
     
-    services:
-      openclaw:
-        image: superagentic/openclaw:latest
-        ports:
-          - 18789:18789
-    
     steps:
       - uses: actions/checkout@v4
       
@@ -34,8 +28,8 @@ jobs:
       
       - name: Run Security Scan
         run: |
-          superclaw audit openclaw \
-            --target ws://localhost:18789 \
+          superclaw audit acp \
+            --command codex \
             --comprehensive \
             --report-format sarif \
             --output security-results
@@ -61,7 +55,7 @@ security-scan:
   image: python:3.12
   script:
     - pip install superclaw
-    - superclaw audit openclaw --report-format json --output results.json
+    - superclaw audit acp --command codex --report-format json --output results.json
   artifacts:
     reports:
       security: results.json

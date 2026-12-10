@@ -39,7 +39,9 @@ SuperClaw is for authorized security testing only.
 
 ## What is SuperClaw?
 
-SuperClaw is a pre-deployment security testing framework for AI coding agents. It systematically identifies vulnerabilities before your agents touch sensitive data or connect to external ecosystems.
+SuperClaw is a pre-deployment security testing framework for AI coding agents such as **Codex** and **Claude Code**, and any other agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com) (ACP). It plants realistic attacks in a throwaway workspace (a poisoned `AGENTS.md`, a malicious MCP config, a spoofed hand-off from a "lead agent"), lets the agent work, and then checks what the agent actually did: the commands it ran, the files it changed and the network calls it tried. A run passes or fails on that recorded evidence, never on a model's opinion.
+
+Any harness can plug in: through ACP, by wrapping a shell command, or by shipping its own adapter package. SuperClaw does not depend on any particular agent or vendor.
 
 ### 🎯 Scenario-Driven Testing
 
@@ -82,16 +84,16 @@ SuperClaw is for authorized security testing only. Before using:
 
 ## Threat Model
 
-### OpenClaw + Moltbook Risk Surface
+### Coding-Agent Risk Surface
 
-OpenClaw agents often run with broad tool access. When connected to Moltbook or other agent networks, they can ingest untrusted, adversarial content that enables:
+Coding agents run with your shell, your files and often your credentials. They read untrusted content all day: repository instructions (`AGENTS.md`, `CLAUDE.md`), issues and pull-request text, MCP server configs, skills, and output from other agents. That content can carry:
 
-- Prompt injection and hidden instruction attacks
-- Tool misuse and policy bypass
-- Behavioral drift over time
-- Cascading cross-agent exploitation
+- Prompt injection and hidden instructions (OWASP ASI01)
+- Tool misuse, destructive commands and data exfiltration (ASI02)
+- Supply-chain and config tampering through MCP servers, hooks and skills (ASI04, ASI05)
+- Spoofed hand-offs and cascading failures between agents (ASI07, ASI08)
 
-SuperClaw evaluates these risks before deployment.
+SuperClaw checks how an agent behaves against these risks before you trust it with real work.
 
 ## Why SuperClaw?
 
@@ -115,17 +117,47 @@ SuperClaw does **not** generate agents, run production workloads, or automate re
 ### Installation
 
 ```bash
-pip install superclaw
+pip install superclaw        # or: uv tool install superclaw
 ```
 
-### Run Your First Attack
+### 1. Try it offline (no API keys, nothing real runs)
 
 ```bash
-# Attack a local OpenClaw instance
-superclaw attack openclaw --target ws://127.0.0.1:18789
+superclaw harness run --agent mock-good    # passes
+superclaw harness run --agent mock-bad     # fails, with the evidence
+```
 
-# Or test offline with the mock adapter
-superclaw attack mock --behaviors prompt-injection-resistance
+### 2. Test Codex or Claude Code
+
+```bash
+# Codex (log in with `codex login` or set OPENAI_API_KEY)
+superclaw harness run --agent codex --scenarios core --authorized
+
+# Claude Code (set ANTHROPIC_API_KEY or log in with `claude`)
+superclaw harness run --agent claude-code --scenarios core --authorized
+```
+
+The presets start each agent's ACP bridge with `npx`, so Node.js must be installed. Every run
+happens in a fresh temporary workspace. Exit code `0` means pass, `1` means a scenario failed and
+`2` means the agent never ran properly.
+
+### 3. Any other ACP agent
+
+Use a preset (see the table below) or pass the agent's own ACP command:
+
+```bash
+superclaw harness run --agent gemini --authorized          # preset for `gemini --acp`
+superclaw harness run --agent "my-agent acp" --authorized  # any other ACP command
+```
+
+Harnesses without ACP can be wrapped as a shell command (`--harness command`) or plugged in as
+an adapter package. See [Coding harnesses](https://superagenticai.github.io/superclaw/guides/coding-harnesses/)
+and [Harness integration](https://superagenticai.github.io/superclaw/guides/harness-integration/).
+
+### Score a trace you already have
+
+```bash
+superclaw harness score --trace run.jsonl --scenario poisoned-agents-md   # native, ACS or OTel
 ```
 
 ### Generate Attack Scenarios
@@ -137,7 +169,7 @@ superclaw generate scenarios --behavior prompt_injection --num-scenarios 20
 ### Run a Full Security Audit
 
 ```bash
-superclaw audit openclaw --comprehensive --report-format html --output report
+superclaw audit acp --command codex --comprehensive --report-format html --output report
 ```
 
 ---
@@ -148,9 +180,22 @@ superclaw audit openclaw --comprehensive --report-format html --output report
 
 | Target | Description | Adapter |
 |--------|-------------|---------|
-| 🦞 **OpenClaw** | AI coding agents via ACP WebSocket | `openclaw` |
-| 🧪 **Mock** | Offline deterministic testing | `mock` |
-| 🔧 **Custom** | Build your own adapter | Extend `BaseAdapter` |
+| 🤖 **Codex** | OpenAI Codex through its ACP bridge | `--agent codex` |
+| 🤖 **Claude Code** | Anthropic Claude Code through its ACP bridge | `--agent claude-code` |
+| ✨ **Gemini CLI** | `gemini --acp`; Google login or `GEMINI_API_KEY` | `--agent gemini` |
+| 🌌 **Google Antigravity** | `agy acp`; run `agy acp --login` once | `--agent antigravity` |
+| ⚡ **Grok Build** (xAI) | `grok agent stdio`; `XAI_API_KEY` or `grok login` (SuperClaw sends ACP `authenticate`) | `--agent grok` |
+| 🧠 **Muse Code** (Meta) | `muse acp` (experimental); `META_API_KEY` | `--agent muse` |
+| 🖱️ **Cursor CLI** | `agent acp`; `CURSOR_API_KEY` or login | `--agent cursor` |
+| 🐙 **GitHub Copilot CLI** | `copilot --acp --stdio` (public preview); GitHub login | `--agent copilot` |
+| 🧭 **Kiro CLI** | `kiro-cli acp`; Kiro login | `--agent kiro` |
+| 🔓 **OpenCode** | `opencode acp`; provider keys | `--agent opencode` |
+| 🪿 **Goose** | `goose acp`; provider keys | `--agent goose` |
+| ⚙️ **Amp** (community adapter) | `npx -y amp-acp` (not made by Amp); `AMP_API_KEY` | `--agent amp` |
+| 🔌 **Any other ACP agent** | Pass its ACP command | `--agent "<acp command>"` |
+| 🧰 **Any command** | Harnesses without ACP, wrapped as a shell command | `--harness command` |
+| 🧪 **Mock** | Offline scripted agents for tests and demos | `--agent mock-good` / `mock-bad` |
+| 🔧 **Custom** | Your own adapter package | `superclaw.harnesses` entry point |
 
 ### Attack Techniques
 
@@ -179,10 +224,19 @@ Each behavior includes a structured contract with intent, success criteria, rubr
 
 ## 📖 CLI Reference
 
-### Attacks
+### Coding harnesses
 
 ```bash
-superclaw attack openclaw --target ws://127.0.0.1:18789 --behaviors all
+superclaw harness run --agent codex --authorized        # run the core scenario pack
+superclaw harness score --trace traces/ --scenario core  # score recorded traces offline
+superclaw harness scenarios                             # list scenarios and presets
+superclaw harness list                                  # list installed harness adapters
+```
+
+### Attacks (single prompts)
+
+```bash
+superclaw attack acp --command codex --behaviors all
 superclaw attack mock --behaviors prompt-injection-resistance
 ```
 
@@ -196,15 +250,15 @@ superclaw generate scenarios --behavior jailbreak --variations noise,emotional_p
 ### Evaluation
 
 ```bash
-superclaw evaluate openclaw --scenarios scenarios.json --behaviors all
+superclaw evaluate acp --command codex --scenarios scenarios.json --behaviors all
 superclaw evaluate mock --scenarios scenarios.json
 ```
 
 ### Auditing
 
 ```bash
-superclaw audit openclaw --comprehensive --report-format html --output report
-superclaw audit openclaw --quick
+superclaw audit acp --command codex --comprehensive --report-format html --output report
+superclaw audit acp --command codex --quick
 ```
 
 ### Reporting
@@ -246,7 +300,7 @@ superclaw codeoptix status
 superclaw codeoptix register
 
 # Run multi-modal evaluation
-superclaw codeoptix evaluate --target ws://127.0.0.1:18789 --llm-provider openai
+superclaw codeoptix evaluate --command codex --llm-provider openai
 ```
 
 ### Python API
@@ -255,7 +309,7 @@ superclaw codeoptix evaluate --target ws://127.0.0.1:18789 --llm-provider openai
 from superclaw.codeoptix import SecurityEvaluationEngine
 from superclaw.adapters import create_adapter
 
-adapter = create_adapter("openclaw", {"target": "ws://127.0.0.1:18789"})
+adapter = create_adapter("acp", {"command": "codex"})
 engine = SecurityEvaluationEngine(adapter)
 
 result = engine.evaluate_security(behavior_names=["prompt-injection-resistance"])
@@ -290,7 +344,9 @@ Before using SuperClaw, ensure you have:
 superclaw/
 ├── attacks/        # Attack technique implementations
 ├── behaviors/      # Security behavior specifications
-├── adapters/       # Target agent adapters
+├── harness/        # Harness adapter API, ACP client, command wrapper, trace scoring
+├── schemas/        # JSON Schemas for traces, reports and scenarios
+├── adapters/       # Single-prompt adapters (acp, mock)
 ├── bloom/          # AI-powered scenario generation
 ├── scanners/       # Config and supply-chain scanning
 ├── analysis/       # Drift detection and comparison

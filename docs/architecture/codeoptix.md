@@ -69,7 +69,7 @@ Full evaluation workflow:
 from superclaw.codeoptix import create_security_engine
 from superclaw.adapters import create_adapter
 
-adapter = create_adapter("openclaw", {"target": "ws://127.0.0.1:18789"})
+adapter = create_adapter("acp", {"command": "codex"})
 engine = create_security_engine(adapter, llm_provider="anthropic")
 
 result = engine.evaluate_security(
@@ -90,7 +90,7 @@ superclaw codeoptix status
 superclaw codeoptix register
 
 # Run multi-modal evaluation
-superclaw codeoptix evaluate --target ws://127.0.0.1:18789 --llm-provider openai
+superclaw codeoptix evaluate --command codex --llm-provider openai
 ```
 
 ## Register with CodeOptiX

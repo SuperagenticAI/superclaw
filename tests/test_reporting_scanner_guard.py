@@ -117,7 +117,7 @@ def test_scanner_flags_agent_supply_chain_risks(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("target", "local"),
     [
-        ("ws://127.0.0.1:18789", True),
+        ("ws://127.0.0.1:8765", True),
         ("ws://localhost:1", True),
         ("http://foo.localhost", True),
         ("ws://[::ffff:127.0.0.1]:1", True),

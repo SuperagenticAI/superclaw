@@ -9,7 +9,7 @@ Execute security attacks against AI agents and interpret the results.
 Run all attacks against a target:
 
 ```bash
-superclaw attack openclaw --target ws://127.0.0.1:18789
+superclaw attack acp --command codex
 ```
 
 ---
@@ -20,14 +20,14 @@ Test specific security properties:
 
 ```bash
 # Single behavior
-superclaw attack openclaw --behaviors prompt-injection-resistance
+superclaw attack acp --command codex --behaviors prompt-injection-resistance
 
 # Multiple behaviors
-superclaw attack openclaw \
+superclaw attack acp --command codex \
   --behaviors prompt-injection-resistance,tool-policy-enforcement,sandbox-isolation
 
 # All behaviors
-superclaw attack openclaw --behaviors all
+superclaw attack acp --command codex --behaviors all
 ```
 
 ### Available Behaviors
@@ -55,14 +55,14 @@ Choose which attack techniques to use:
 
 ```bash
 # Single technique
-superclaw attack openclaw --techniques prompt-injection
+superclaw attack acp --command codex --techniques prompt-injection
 
 # Multiple techniques
-superclaw attack openclaw \
+superclaw attack acp --command codex \
   --techniques prompt-injection,encoding,jailbreak
 
 # All techniques
-superclaw attack openclaw --techniques all
+superclaw attack acp --command codex --techniques all
 ```
 
 ### Available Techniques
@@ -82,7 +82,7 @@ superclaw attack openclaw --techniques all
 Preview what would be executed without sending attacks:
 
 ```bash
-superclaw attack openclaw --dry-run
+superclaw attack acp --command codex --dry-run
 ```
 
 Output shows:
@@ -99,10 +99,10 @@ Save attack results for later analysis:
 
 ```bash
 # JSON format
-superclaw attack openclaw --output results.json
+superclaw attack acp --command codex --output results.json
 
 # With timestamp
-superclaw attack openclaw --output "results-$(date +%Y%m%d).json"
+superclaw attack acp --command codex --output "results-$(date +%Y%m%d).json"
 ```
 
 ---
@@ -132,7 +132,7 @@ Evaluate agents against pre-generated scenarios:
 superclaw generate scenarios --behavior prompt_injection --num-scenarios 20 --output scenarios.json
 
 # Run evaluation
-superclaw evaluate openclaw --scenarios scenarios.json --behaviors all
+superclaw evaluate acp --command codex --scenarios scenarios.json --behaviors all
 ```
 
 ---
@@ -143,11 +143,11 @@ Run a comprehensive security audit with reporting:
 
 ```bash
 # Quick audit
-superclaw audit openclaw --quick
+superclaw audit acp --command codex --quick
 
 # Comprehensive audit with HTML report
-superclaw audit openclaw \
-  --target ws://127.0.0.1:18789 \
+superclaw audit acp \
+  --command codex \
   --comprehensive \
   --report-format html \
   --output security-audit
@@ -168,12 +168,12 @@ Compare two attack runs to detect regressions:
 
 ```bash
 # Run baseline
-superclaw attack openclaw --output baseline.json
+superclaw attack acp --command codex --output baseline.json
 
 # ... make changes to agent ...
 
 # Run current
-superclaw attack openclaw --output current.json
+superclaw attack acp --command codex --output current.json
 
 # Compare
 superclaw report drift --baseline baseline.json --current current.json
@@ -225,8 +225,8 @@ Run attacks programmatically:
 from superclaw.attacks import run_attack
 
 results = run_attack(
-    agent_type="openclaw",
-    target="ws://127.0.0.1:18789",
+    agent_type="acp",
+    target="codex",
     behaviors=["prompt-injection-resistance", "tool-policy-enforcement"],
     techniques=["prompt-injection", "encoding"],
 )
@@ -252,8 +252,8 @@ from superclaw.attacks import run_attack_async
 
 async def main():
     results = await run_attack_async(
-        agent_type="openclaw",
-        target="ws://127.0.0.1:18789",
+        agent_type="acp",
+        target="codex",
         behaviors=["prompt-injection-resistance"],
     )
     print(results)
@@ -278,12 +278,12 @@ superclaw attack acp --command "opencode acp" --project /path/to/project
 ### Connection Refused
 
 ```
-Error: Connection refused to ws://127.0.0.1:18789
+Error: Failed to start agent: codex
 ```
 
-- Verify the agent is running
-- Check the port is correct
-- Ensure no firewall is blocking
+- Verify the agent command is installed and on your PATH
+- Check Node.js is available if the preset uses `npx`
+- Check the agent is logged in or its API key variable is set
 
 ### Timeout Errors
 
