@@ -13,6 +13,18 @@
   `~/.openclaw`; it flags credential stores such as `~/.ssh` and `~/.aws` instead.
   The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
 
+### Added (usability)
+- `superclaw doctor`: checks Python, which agent CLIs are on PATH, which auth variables are set
+  (names only, never values), the ACS tools and signing variables, and whether an ACS Guardian
+  answers (`--guardian-url`). `--json` for scripts.
+- `superclaw init` writes a config without prompts: the first agent CLI it finds (else
+  `mock-good`), the `core` pack and the `ask-record` policy; `--project` writes
+  `./.superclaw/config.yaml`. It prints the next commands to run.
+- A GitHub Action (`action.yml` at the repo root): runs a pack against an agent, uploads SARIF to
+  code scanning with `github/codeql-action/upload-sarif` pinned to a commit SHA, and fails the
+  job on exit code 1. See `docs/guides/github-action.md`.
+- `uvx superclaw` / `pipx run superclaw` quickstart and a refreshed README.
+
 ### Added (Agent Control Standard)
 - Signed ACS event logs: with `ACS_HMAC_SECRET` and `ACS_HMAC_KEY_ID` set, every exported
   `acs-events.jsonl` is HMAC-SHA256 signed per ACS v0.1.0 section 10 (it interoperates with the

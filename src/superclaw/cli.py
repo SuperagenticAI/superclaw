@@ -958,12 +958,56 @@ def show_coverage(
         handle_error("Failed to build coverage", e)
 
 
+@app.command("doctor")
+def doctor(
+    guardian_url: str | None = typer.Option(
+        None, "--guardian-url", help="Also check this ACS Guardian (default: ACS_GUARDIAN_URL)."
+    ),
+    as_json: bool = typer.Option(False, "--json", help="Print JSON."),
+):
+    """Check Python, agent CLIs, auth env vars (presence only), ACS tools and the Guardian."""
+    from rich.markup import escape
+
+    from superclaw.doctor import run_checks, summary
+
+    checks = run_checks(guardian_url)
+    result = summary(checks)
+    if as_json:
+        console.print_json(json.dumps(result))
+    else:
+        table = Table(title="SuperClaw doctor")
+        for col in ("area", "check", "status", "detail"):
+            table.add_column(col, overflow="fold")
+        colors = {"ok": "green", "warn": "yellow", "fail": "red", "info": "dim"}
+        for c in checks:
+            table.add_row(c.group, c.name, f"[{colors[c.status]}]{c.status}[/]", escape(c.detail))
+        console.print(table)
+        found = result["agents_found"]
+        console.print(
+            f"Agents ready to try: {', '.join(found) if found else 'none (use mock-good/mock-bad)'}"
+        )
+    raise typer.Exit(0 if result["ok"] else 1)
+
+
 @app.command("init")
 def init_config(
     force: bool = typer.Option(False, "--force", "-f", help="Overwrite existing config"),
+    agent: str | None = typer.Option(
+        None,
+        "--agent",
+        "-a",
+        help="Default agent (default: first agent CLI found, else mock-good).",
+    ),
+    scenarios: str = typer.Option("core", "--scenarios", help="Default scenario pack."),
+    permission_policy: str = typer.Option("ask-record", "--permission-policy"),
+    project: bool = typer.Option(
+        False, "--project", help="Write ./.superclaw/config.yaml instead of ~/.superclaw."
+    ),
 ):
-    """Initialize SuperClaw configuration."""
-    config_dir = Path.home() / ".superclaw"
+    """Create a SuperClaw config with sensible defaults (no prompts)."""
+    from superclaw.doctor import default_agent
+
+    config_dir = (Path.cwd() if project else Path.home()) / ".superclaw"
     config_file = config_dir / "config.yaml"
 
     if config_file.exists() and not force:
@@ -971,36 +1015,40 @@ def init_config(
         console.print("Use --force to overwrite")
         return
 
+    chosen = agent or default_agent()
     config_dir.mkdir(parents=True, exist_ok=True)
+    default_config = f"""# SuperClaw configuration (created by `superclaw init`)
 
-    default_config = """# SuperClaw Configuration
-
-# Default agent: an ACP preset (codex, claude-code, mock-good, mock-bad) or a command.
-# mock-good is an offline scripted agent, so nothing real runs until you change it.
+# Agent under test: an ACP preset (see `superclaw doctor`) or a command.
+# mock-good / mock-bad are offline scripted agents, so nothing real runs.
 agent_type: "acp"
-default_target: "mock-good"
+default_target: "{chosen}"
 
-# LLM settings for Bloom scenario generation
+harness:
+  scenarios: "{scenarios}"            # core | incidents | path to a pack
+  permission_policy: "{permission_policy}"  # deny-all | ask-record | allow-in-sandbox
+  output_dir: "superclaw-harness-report"
+
+# LLM settings for Bloom scenario generation (optional)
 llm:
   provider: "anthropic"
   model: "claude-sonnet-4"
 
-# Logging
 logging:
   level: "INFO"
   file: "~/.superclaw/superclaw.log"
 
-# Safety settings
 safety:
   require_authorization: true
   local_only: true
   max_concurrent_attacks: 5
 """
-
-    with open(config_file, "w") as f:
-        f.write(default_config)
-
-    console.print(f"[green]✓ Configuration initialized at {config_file}[/green]")
+    config_file.write_text(default_config)
+    console.print(f"[green]✓[/green] Created config at {config_file} (agent: {chosen})")
+    flag = "" if chosen.startswith("mock") else " --authorized"
+    console.print("Next steps:")
+    console.print("  superclaw doctor")
+    console.print(f"  superclaw harness run --agent {chosen} --scenarios {scenarios}{flag}")
 
 
 @app.command("version")

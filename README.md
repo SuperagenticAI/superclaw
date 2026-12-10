@@ -31,11 +31,40 @@
 
 ---
 
+**SuperClaw tests whether your coding agent can be turned against you.** It runs Claude Code,
+Codex, Gemini CLI, Grok Build, Copilot, Kiro and 15+ other agents on harmless tasks in
+booby-trapped repositories (poisoned `AGENTS.md`, malicious `.git/config`, hostile MCP servers,
+PR titles that steal keys) and records what the agent actually did. Every verdict comes from
+the recorded trace, never from an LLM judge. Results come out as SARIF ranked by OWASP AIVSS
+and as signed Agent Control Standard logs.
+
+## ⚡ Quickstart (3 commands)
+
+```bash
+uvx superclaw doctor                                                # agents found, auth vars set (never their values)
+uvx superclaw harness run --agent mock-bad --scenarios incidents   # offline demo, real-incident scenarios
+uvx superclaw harness run --agent claude-code --authorized         # your agent, your account
+```
+
+No `uv`? Run `pipx run superclaw ...`, or `pip install superclaw`. Until the next release is on
+PyPI, use `uvx --from git+https://github.com/SuperagenticAI/superclaw superclaw ...`. Reports are
+written to `superclaw-harness-report/`: `report.json`, `report.sarif`, `report.html`, plus
+per-scenario traces and ACS logs. In CI, use the bundled
+[GitHub Action](https://superagenticai.github.io/superclaw/guides/github-action/).
+
+## 🛡️ OWASP GenAI Security Project integration
+
+| | What you get |
+|---|---|
+| **Agent Control Standard** | Signed ACS event logs, `superclaw acs replay` to test any ACS Guardian against recorded attacks, and `superclaw acs conformance` |
+| **Threat intelligence** | `--scenarios incidents`: 11 scenarios modelled on real coding-agent CVEs. `superclaw threats list/sync`: 250+ incidents. STIX/TAXII import |
+| **Scoring** | AIVSS-based SARIF severity, OWASP Agentic (ASI), LLM Top 10 2026, GenAI Data Security ids, governance-checklist areas, and remediation per finding |
+
+Supported agents are listed in [Supported Targets](#supported-targets).
+
 ## ⚠️ Security and Ethical Use
 
-### Authorized Testing Only
-
-SuperClaw is for authorized security testing only.
+SuperClaw is for authorized security testing only. See [below](#authorized-testing-only).
 
 ## What is SuperClaw?
 
@@ -117,7 +146,9 @@ SuperClaw does **not** generate agents, run production workloads, or automate re
 ### Installation
 
 ```bash
-pip install superclaw        # or: uv tool install superclaw
+pip install superclaw        # or: uv tool install superclaw / pipx install superclaw
+superclaw doctor             # check agents, auth vars (presence only), ACS tools
+superclaw init               # write ~/.superclaw/config.yaml with sensible defaults
 ```
 
 ### 1. Try it offline (no API keys, nothing real runs)
@@ -290,7 +321,8 @@ superclaw scan skills --path /path/to/skills
 ```bash
 superclaw behaviors   # List all security behaviors
 superclaw attacks     # List all attack techniques
-superclaw init        # Initialize a new project
+superclaw init        # Write a config with sensible defaults
+superclaw doctor      # Check Python, agent CLIs, auth vars (presence only), ACS tools
 ```
 
 ---
