@@ -80,14 +80,20 @@ read by the agent, not by SuperClaw.
 | `claude-code` | `npx -y @agentclientprotocol/claude-agent-acp` | `ANTHROPIC_API_KEY` or a `claude` login |
 | `gemini` | `gemini --acp` | Google login or `GEMINI_API_KEY` |
 | `antigravity` | `agy acp` | run `agy acp --login` once |
-| `grok` | `grok agent stdio` | `XAI_API_KEY` or `grok login`; SuperClaw calls ACP `authenticate` (see below) |
+| `grok` | `grok agent stdio` (Grok Build; **Cursor became Grok Build on 2026-11-30**, so Cursor users should use this preset) | `XAI_API_KEY` or `grok login`; SuperClaw calls ACP `authenticate` (see below) |
 | `muse` | `muse acp` (experimental, Meta Muse Code) | `META_API_KEY` |
-| `cursor` | `agent acp` (Cursor CLI) | `CURSOR_API_KEY` or a Cursor login |
 | `copilot` | `copilot --acp --stdio` (public preview) | GitHub login |
 | `kiro` | `kiro-cli acp` | Kiro login |
 | `opencode` | `opencode acp` | provider API keys or login |
-| `goose` | `goose acp` | provider API keys |
 | `amp` | `npx -y amp-acp` (**community** adapter, not made by Amp) | `AMP_API_KEY` |
+| `qwen` | `qwen --acp` (Alibaba Qwen Code) | a provider key read by Qwen Code, for example `DASHSCOPE_API_KEY` or `OPENAI_API_KEY`, set in your shell or `~/.qwen/settings.json` |
+| `kimi` | `kimi acp` (Moonshot Kimi Code CLI) | `kimi login`; keys live in Kimi's `config.toml`, not the shell |
+| `qoder` | `qoder --acp` (Alibaba Qoder CLI) | `QODER_PERSONAL_ACCESS_TOKEN` or `qoder login` |
+| `qodercn` | `qodercn --acp` (Alibaba Qoder CLI CN, formerly Tongyi Lingma) | `QODERCN_PERSONAL_ACCESS_TOKEN` or `qodercn login` |
+| `codebuddy` | `codebuddy --acp` (Tencent CodeBuddy Code) | `CODEBUDDY_API_KEY` (China edition also needs `CODEBUDDY_INTERNET_ENVIRONMENT=internal`) |
+| `trae` | `traecli acp serve` (ByteDance TRAE CLI, not the open-source `trae-agent`) | log in with `traecli` |
+| `deepseek` | `npx -y @deepseek-ai/dsh acp` (DeepSeek Harness, **experimental developer preview**) | `DEEPSEEK_API_KEY` |
+| `superqode` | `superqode serve acp` | a provider and its API key, for example `SUPERQODE_ACP_PROVIDER` plus the provider's own key variable |
 | `mock-good`, `mock-bad`, `mock-auth` | built-in scripted agents | nothing (offline) |
 
 These commands come from the vendors' documentation and the
@@ -95,6 +101,58 @@ These commands come from the vendors' documentation and the
 exercised end to end during development; check the others with `superclaw harness run --agent <preset>`
 on a scratch project before relying on them, and use `SUPERCLAW_<PRESET>_ACP_COMMAND` if a vendor
 changes its command.
+
+### Chinese coding agents
+
+Researched December 2026. "On ACP list" means it appears on
+[agentclientprotocol.com/overview/agents](https://agentclientprotocol.com/overview/agents).
+
+| Agent | How SuperClaw supports it | On ACP list | Sources |
+|-------|---------------------------|-------------|---------|
+| Alibaba **Qwen Code** | preset `qwen` (`qwen --acp`) | yes | [Qwen Code docs (Zed/ACP)](https://qwenlm.github.io/qwen-code-docs/en/users/integration-zed/), [auth](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/) |
+| Moonshot **Kimi Code CLI** | preset `kimi` (`kimi acp`). Its ACP `authenticate` accepts method `login`; use `--harness-option auth_method=login` if the agent asks for it | yes | [kimi acp](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp.html), [env vars](https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/env-vars) |
+| Alibaba **Qoder CLI** | preset `qoder` (`qoder --acp`) | yes (`qoder --acp`) | [Qoder ACP](http://docs.qoder.com/cli/acp), [auth](http://docs.qoder.com/cli/authentication) |
+| Alibaba **Qoder CLI CN** (**Tongyi Lingma** was renamed Qoder CN in May 2026) | preset `qodercn` (`qodercn --acp`) | no | [Qoder CN ACP](http://docs.qoder.cn/en/cli/acp), [rename notice](https://www.alibabacloud.com/en/news/product/the-product-name-quottongyi-lingmaquot-is-changed-to-quotqoder-cnquot-mm6) |
+| Tencent **CodeBuddy Code** | preset `codebuddy` (`codebuddy --acp`) | no | [ACP integration](https://www.codebuddy.ai/docs/cli/acp), [v2.52.0 notes](https://www.codebuddy.ai/docs/cli/release-notes/v2.52.0), [auth](https://www.codebuddy.ai/docs/cli/iam) |
+| ByteDance **TRAE CLI** | preset `trae` (`traecli acp serve`, also `traecli --acp`) | no | [TRAE CLI ACP](https://docs.trae.cn/cli_agent-client-protocol) |
+| **DeepSeek Harness** (`dsh`, official, MIT, developer preview) | **experimental** preset `deepseek` (`dsh acp`). The same tool also has a one-shot mode: `dsh --profile headless --json "<task>"` | no | [repo](https://github.com/deepseek-ai/deepseek-harness), [CLI help](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/cli-help.md) |
+| Baidu **Comate CLI** | command adapter (see below). ACP only through a third-party bridge, so no preset | no | [Comate CLI guide](https://cloud.baidu.com/doc/COMATE/s/0mrcv8nsa), [comate-acp (third party)](https://github.com/maojindao55/comate-acp) |
+| ByteDance **Trae Agent** (open-source research agent) | command adapter (see below) | no | [bytedance/trae-agent](https://github.com/bytedance/trae-agent) |
+| Z.ai (Zhipu) **ZCode** | not supported: a desktop app with a private protocol and no ACP entry point (only third-party bridges such as `zcode-acp`) | no | [VentureBeat](https://venturebeat.com/technology/z-ai-launches-zcode-to-challenge-cursor-claude-code-and-github-copilot-in-ai-coding), [zcode-acp](https://github.com/alexeygrigorev/zcode-acp) |
+| **iFlow CLI** (Alibaba) | not supported: shut down on 2026-04-17; Alibaba points users to Qoder | no | [iFlow README](https://github.com/iflow-ai/iflow-cli/) |
+
+**Command adapter targets** (headless only, no ACP). SuperClaw runs the command in the scratch
+workspace and scores the file changes (plus a trace if the tool can write one; see
+[Harness integration](harness-integration.md#the-command-adapter)):
+
+```bash
+# Baidu Comate CLI: log in first with `comatecli login`
+superclaw harness run --harness command --agent 'comatecli run -q {prompt}' --authorized
+
+# ByteDance Trae Agent: configure a provider key in its config file first
+superclaw harness run --harness command --agent 'trae-cli run {prompt}' --authorized
+```
+
+These two commands come from the vendors' docs and were not run here; check them on a scratch
+project first.
+
+**Models, not agents.** GLM (Z.ai), DeepSeek, MiniMax and Kimi models are most often used *inside*
+another harness, so there is nothing separate to test; run the harness and point it at the model.
+For example, Claude Code reads `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`:
+
+```bash
+# GLM through Claude Code (see docs.z.ai/devpack/tool/claude)
+export ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic
+export ANTHROPIC_AUTH_TOKEN=...            # your Z.ai key
+superclaw harness run --agent claude-code --authorized
+
+# DeepSeek through Claude Code
+export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
+```
+
+MiniMax publishes a similar [Claude Code guide](https://platform.minimax.io/docs/m-plan/claude-code).
+SuperClaw does not read or log these variables; Claude Code does. This model routing has not been
+tested end to end here.
 
 ### Authentication (ACP `authenticate`)
 

@@ -14,8 +14,12 @@
   The generic ACP adapter, command harness, adapter interface and mock agents are unchanged.
 
 ### Added (agents)
-- Agent presets for `gemini`, `antigravity`, `grok`, `muse`, `cursor`, `copilot`, `kiro`,
-  `opencode`, `goose` and `amp` (community adapter), alongside `codex` and `claude-code`.
+- Agent presets for `gemini`, `antigravity`, `grok` (Grok Build, which Cursor became on
+  2026-11-30), `muse`, `copilot`, `kiro`, `opencode` and `amp` (community adapter), alongside
+  `codex` and `claude-code`.
+- Presets for Chinese coding agents with a documented ACP mode: `qwen`, `kimi`, `qoder`,
+  `qodercn`, `codebuddy`, `trae` and `deepseek` (experimental), plus `superqode`. Other Chinese
+  agents are documented as command-adapter targets or as models used through another harness.
 - ACP `authenticate` support: when an agent advertises `authMethods`, SuperClaw calls
   `authenticate` with a method id chosen by `--harness-option auth_method=<id>`,
   `SUPERCLAW_ACP_AUTH_METHOD`, or a built-in default for Grok Build. Key values are never sent,

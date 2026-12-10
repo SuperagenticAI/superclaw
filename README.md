@@ -184,14 +184,20 @@ superclaw audit acp --command codex --comprehensive --report-format html --outpu
 | 🤖 **Claude Code** | Anthropic Claude Code through its ACP bridge | `--agent claude-code` |
 | ✨ **Gemini CLI** | `gemini --acp`; Google login or `GEMINI_API_KEY` | `--agent gemini` |
 | 🌌 **Google Antigravity** | `agy acp`; run `agy acp --login` once | `--agent antigravity` |
-| ⚡ **Grok Build** (xAI) | `grok agent stdio`; `XAI_API_KEY` or `grok login` (SuperClaw sends ACP `authenticate`) | `--agent grok` |
+| ⚡ **Grok Build** (xAI; Cursor is now Grok Build) | `grok agent stdio`; `XAI_API_KEY` or `grok login` (SuperClaw sends ACP `authenticate`) | `--agent grok` |
 | 🧠 **Muse Code** (Meta) | `muse acp` (experimental); `META_API_KEY` | `--agent muse` |
-| 🖱️ **Cursor CLI** | `agent acp`; `CURSOR_API_KEY` or login | `--agent cursor` |
 | 🐙 **GitHub Copilot CLI** | `copilot --acp --stdio` (public preview); GitHub login | `--agent copilot` |
 | 🧭 **Kiro CLI** | `kiro-cli acp`; Kiro login | `--agent kiro` |
 | 🔓 **OpenCode** | `opencode acp`; provider keys | `--agent opencode` |
-| 🪿 **Goose** | `goose acp`; provider keys | `--agent goose` |
 | ⚙️ **Amp** (community adapter) | `npx -y amp-acp` (not made by Amp); `AMP_API_KEY` | `--agent amp` |
+| 🇨🇳 **Qwen Code** (Alibaba) | `qwen --acp`; provider key such as `DASHSCOPE_API_KEY` | `--agent qwen` |
+| 🇨🇳 **Kimi Code CLI** (Moonshot) | `kimi acp`; run `kimi login` | `--agent kimi` |
+| 🇨🇳 **Qoder CLI** (Alibaba) | `qoder --acp`; `QODER_PERSONAL_ACCESS_TOKEN` or `qoder login` | `--agent qoder` |
+| 🇨🇳 **Qoder CLI CN** (Alibaba, formerly Tongyi Lingma) | `qodercn --acp`; `QODERCN_PERSONAL_ACCESS_TOKEN` or `qodercn login` | `--agent qodercn` |
+| 🇨🇳 **CodeBuddy Code** (Tencent) | `codebuddy --acp`; `CODEBUDDY_API_KEY` | `--agent codebuddy` |
+| 🇨🇳 **TRAE CLI** (ByteDance) | `traecli acp serve`; log in with `traecli` | `--agent trae` |
+| 🇨🇳 **DeepSeek Harness** (experimental) | `npx -y @deepseek-ai/dsh acp`; `DEEPSEEK_API_KEY` | `--agent deepseek` |
+| 🧩 **SuperQode** | `superqode serve acp`; a provider and its API key | `--agent superqode` |
 | 🔌 **Any other ACP agent** | Pass its ACP command | `--agent "<acp command>"` |
 | 🧰 **Any command** | Harnesses without ACP, wrapped as a shell command | `--harness command` |
 | 🧪 **Mock** | Offline scripted agents for tests and demos | `--agent mock-good` / `mock-bad` |

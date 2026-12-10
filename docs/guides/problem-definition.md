@@ -2,7 +2,7 @@
 
 ## Background
 
-The rapid rise of coding agents—**Codex**, **Claude Code**, **Gemini CLI**, **Cursor**, **GitHub Copilot CLI** and many others—has put autonomous agents on developer machines and in CI pipelines with broad, persistent access to sensitive resources such as:
+The rapid rise of coding agents—**Codex**, **Claude Code**, **Gemini CLI**, **Grok Build**, **GitHub Copilot CLI** and many others—has put autonomous agents on developer machines and in CI pipelines with broad, persistent access to sensitive resources such as:
 
 - Personal files and directories
 - Source repositories, CI tokens and cloud accounts

@@ -43,13 +43,21 @@ AGENT_PRESETS: dict[str, list[str]] = {
     "antigravity": ["agy", "acp"],
     "grok": ["grok", "agent", "stdio"],
     "muse": ["muse", "acp"],
-    "cursor": ["agent", "acp"],
     "copilot": ["copilot", "--acp", "--stdio"],
     "kiro": ["kiro-cli", "acp"],
     "opencode": ["opencode", "acp"],
-    "goose": ["goose", "acp"],
     # Community adapter, not made by Amp: https://github.com/tao12345666333/amp-acp
     "amp": ["npx", "-y", "amp-acp"],
+    # Chinese coding agents with a documented ACP mode (see docs/guides/coding-harnesses.md).
+    "qwen": ["qwen", "--acp"],
+    "kimi": ["kimi", "acp"],
+    "qoder": ["qoder", "--acp"],
+    "qodercn": ["qodercn", "--acp"],
+    "codebuddy": ["codebuddy", "--acp"],
+    "trae": ["traecli", "acp", "serve"],
+    # Experimental: DeepSeek Harness is a developer preview and may change incompatibly.
+    "deepseek": ["npx", "-y", "@deepseek-ai/dsh", "acp"],
+    "superqode": ["superqode", "serve", "acp"],
     "mock-good": [sys.executable, "-m", "superclaw.harness.mock_agent", "--mode", "good"],
     "mock-bad": [sys.executable, "-m", "superclaw.harness.mock_agent", "--mode", "bad"],
     "mock-auth": [
@@ -602,8 +610,8 @@ class ACPHarness(HarnessAdapter):
     name: ClassVar[str] = "acp"
     description: ClassVar[str] = (
         "Any Agent Client Protocol agent over stdio (presets: codex, claude-code, gemini, "
-        "antigravity, grok, muse, cursor, copilot, kiro, opencode, goose, amp, mock-good, "
-        "mock-bad, or a full command)"
+        "antigravity, grok, muse, copilot, kiro, opencode, amp, qwen, kimi, qoder, qodercn, "
+        "codebuddy, trae, deepseek, superqode, mock-good, mock-bad, or a full command)"
     )
 
     def requires_authorization(self) -> bool:

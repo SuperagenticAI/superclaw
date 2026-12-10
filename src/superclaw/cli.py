@@ -656,7 +656,8 @@ def harness_run(
         "--agent",
         "-a",
         help="What to run. acp: a preset (codex, claude-code, gemini, antigravity, grok, muse, "
-        "cursor, copilot, kiro, opencode, goose, amp, mock-good, mock-bad) or an ACP "
+        "copilot, kiro, opencode, amp, qwen, kimi, qoder, qodercn, codebuddy, trae, deepseek, "
+        "superqode, mock-good, mock-bad) or an ACP "
         "command. command: a command template. Other adapters: adapter-specific.",
     ),
     harness: str = typer.Option(

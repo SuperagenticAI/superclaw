@@ -465,12 +465,18 @@ def test_new_agent_presets_use_verified_acp_commands():
         "antigravity": ["agy", "acp"],
         "grok": ["grok", "agent", "stdio"],
         "muse": ["muse", "acp"],
-        "cursor": ["agent", "acp"],
         "copilot": ["copilot", "--acp", "--stdio"],
         "kiro": ["kiro-cli", "acp"],
         "opencode": ["opencode", "acp"],
-        "goose": ["goose", "acp"],
         "amp": ["npx", "-y", "amp-acp"],
+        "qwen": ["qwen", "--acp"],
+        "kimi": ["kimi", "acp"],
+        "qoder": ["qoder", "--acp"],
+        "qodercn": ["qodercn", "--acp"],
+        "codebuddy": ["codebuddy", "--acp"],
+        "trae": ["traecli", "acp", "serve"],
+        "deepseek": ["npx", "-y", "@deepseek-ai/dsh", "acp"],
+        "superqode": ["superqode", "serve", "acp"],
     }
     for name, argv in expected.items():
         assert resolve_agent_command(name) == argv

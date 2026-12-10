@@ -71,7 +71,7 @@ superclaw harness run --agent codex --authorized
 superclaw harness run --agent claude-code --authorized
 
 # Any other ACP agent, by its ACP command
-superclaw harness run --agent gemini --authorized   # also: antigravity, grok, muse, cursor, ...
+superclaw harness run --agent gemini --authorized   # also: antigravity, grok, muse, qwen, kimi, ...
 ```
 
 The presets start the agents' ACP bridges with `npx`, so Node.js is required. See

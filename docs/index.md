@@ -156,7 +156,7 @@ See [Coding harnesses](guides/coding-harnesses.md) for setup and [Harness integr
 |--------|---------|-------------|
 | 🤖 **Codex** | `--agent codex` | OpenAI Codex through its ACP bridge |
 | 🤖 **Claude Code** | `--agent claude-code` | Claude Code through its ACP bridge |
-| ✨ **More agents** | `--agent gemini` / `antigravity` / `grok` / `muse` / `cursor` / `copilot` / `kiro` / `opencode` / `goose` / `amp` | See [Coding harnesses](guides/coding-harnesses.md#supported-agents) |
+| ✨ **More agents** | `--agent gemini` / `antigravity` / `grok` / `muse` / `copilot` / `kiro` / `opencode` / `amp` / `qwen` / `kimi` / `qoder` / `qodercn` / `codebuddy` / `trae` / `deepseek` / `superqode` | See [Coding harnesses](guides/coding-harnesses.md#supported-agents) |
 | 🔌 **Any ACP agent** | `--agent "<acp command>"` | Anything that speaks ACP |
 | 🧰 **Any command** | `--harness command` | Harnesses without ACP, wrapped as a shell command |
 | 🧪 **Mock** | `--agent mock-good` / `mock-bad` | Offline scripted agents |
