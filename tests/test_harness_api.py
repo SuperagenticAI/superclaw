@@ -473,10 +473,11 @@ def test_new_agent_presets_use_verified_acp_commands():
         "kimi": ["kimi", "acp"],
         "qoder": ["qoder", "--acp"],
         "qodercn": ["qodercn", "--acp"],
-        "codebuddy": ["codebuddy", "--acp"],
-        "trae": ["traecli", "acp", "serve"],
         "deepseek": ["npx", "-y", "@deepseek-ai/dsh", "acp"],
         "superqode": ["superqode", "serve", "acp"],
+        "droid": ["droid", "exec", "--output-format", "acp"],
+        "devin": ["devin", "acp"],
+        "zcode": ["zcode-acp-server"],
     }
     for name, argv in expected.items():
         assert resolve_agent_command(name) == argv

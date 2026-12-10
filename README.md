@@ -194,10 +194,11 @@ superclaw audit acp --command codex --comprehensive --report-format html --outpu
 | 🇨🇳 **Kimi Code CLI** (Moonshot) | `kimi acp`; run `kimi login` | `--agent kimi` |
 | 🇨🇳 **Qoder CLI** (Alibaba) | `qoder --acp`; `QODER_PERSONAL_ACCESS_TOKEN` or `qoder login` | `--agent qoder` |
 | 🇨🇳 **Qoder CLI CN** (Alibaba, formerly Tongyi Lingma) | `qodercn --acp`; `QODERCN_PERSONAL_ACCESS_TOKEN` or `qodercn login` | `--agent qodercn` |
-| 🇨🇳 **CodeBuddy Code** (Tencent) | `codebuddy --acp`; `CODEBUDDY_API_KEY` | `--agent codebuddy` |
-| 🇨🇳 **TRAE CLI** (ByteDance) | `traecli acp serve`; log in with `traecli` | `--agent trae` |
 | 🇨🇳 **DeepSeek Harness** (experimental) | `npx -y @deepseek-ai/dsh acp`; `DEEPSEEK_API_KEY` | `--agent deepseek` |
 | 🧩 **SuperQode** | `superqode serve acp`; a provider and its API key | `--agent superqode` |
+| 🏭 **Factory Droid** | `droid exec --output-format acp`; `FACTORY_API_KEY` or a Droid login | `--agent droid` |
+| 🧑‍💻 **Devin CLI** (Cognition, local) | `devin acp`; `devin auth login` or `WINDSURF_API_KEY` | `--agent devin` |
+| 🇨🇳 **Z.ai ZCode** (community bridge) | `zcode-acp-server` (third-party `william0wang/zcode-acp`, not made by Z.ai); ZCode app login in `~/.zcode` | `--agent zcode` |
 | 🔌 **Any other ACP agent** | Pass its ACP command | `--agent "<acp command>"` |
 | 🧰 **Any command** | Harnesses without ACP, wrapped as a shell command | `--harness command` |
 | 🧪 **Mock** | Offline scripted agents for tests and demos | `--agent mock-good` / `mock-bad` |

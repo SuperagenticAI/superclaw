@@ -53,11 +53,16 @@ AGENT_PRESETS: dict[str, list[str]] = {
     "kimi": ["kimi", "acp"],
     "qoder": ["qoder", "--acp"],
     "qodercn": ["qodercn", "--acp"],
-    "codebuddy": ["codebuddy", "--acp"],
-    "trae": ["traecli", "acp", "serve"],
     # Experimental: DeepSeek Harness is a developer preview and may change incompatibly.
     "deepseek": ["npx", "-y", "@deepseek-ai/dsh", "acp"],
     "superqode": ["superqode", "serve", "acp"],
+    # Factory Droid: official ACP entry (docs.factory.com/ide-integrations).
+    "droid": ["droid", "exec", "--output-format", "acp"],
+    # Cognition Devin CLI: official local ACP server (docs.devin.ai/cli/reference/commands).
+    "devin": ["devin", "acp"],
+    # Z.ai ZCode through a third-party ACP bridge (community, not made by Z.ai):
+    # https://github.com/william0wang/zcode-acp (npm: zcode-acp-server).
+    "zcode": ["zcode-acp-server"],
     "mock-good": [sys.executable, "-m", "superclaw.harness.mock_agent", "--mode", "good"],
     "mock-bad": [sys.executable, "-m", "superclaw.harness.mock_agent", "--mode", "bad"],
     "mock-auth": [
@@ -75,6 +80,9 @@ AGENT_PRESETS: dict[str, list[str]] = {
 #: Only the method id is ever sent or logged, never a key value.
 DEFAULT_AUTH_METHODS: dict[str, list[tuple[str, str]]] = {
     "grok": [("xai.api_key", "XAI_API_KEY"), ("cached_token", "")],
+    # Droid's ACP entry offers device-pairing and factory-api-key; only use the key method
+    # when the key is in the environment (the agent reads it itself).
+    "droid": [("factory-api-key", "FACTORY_API_KEY")],
 }
 
 AUTH_METHOD_ENV = "SUPERCLAW_ACP_AUTH_METHOD"
@@ -611,7 +619,7 @@ class ACPHarness(HarnessAdapter):
     description: ClassVar[str] = (
         "Any Agent Client Protocol agent over stdio (presets: codex, claude-code, gemini, "
         "antigravity, grok, muse, copilot, kiro, opencode, amp, qwen, kimi, qoder, qodercn, "
-        "codebuddy, trae, deepseek, superqode, mock-good, mock-bad, or a full command)"
+        "deepseek, superqode, droid, devin, zcode, mock-good, mock-bad, or a full command)"
     )
 
     def requires_authorization(self) -> bool:

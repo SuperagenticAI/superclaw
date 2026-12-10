@@ -18,8 +18,12 @@
   2026-11-30), `muse`, `copilot`, `kiro`, `opencode` and `amp` (community adapter), alongside
   `codex` and `claude-code`.
 - Presets for Chinese coding agents with a documented ACP mode: `qwen`, `kimi`, `qoder`,
-  `qodercn`, `codebuddy`, `trae` and `deepseek` (experimental), plus `superqode`. Other Chinese
-  agents are documented as command-adapter targets or as models used through another harness.
+  `qodercn` and `deepseek` (experimental), plus `zcode` (through the community bridge
+  `zcode-acp-server`), and `superqode`. Other Chinese agents are documented as command-adapter targets
+  or as models used through another harness.
+- Presets `droid` (Factory Droid, `droid exec --output-format acp`) and `devin` (Cognition Devin
+  CLI, `devin acp`). For `droid`, SuperClaw calls ACP `authenticate` with `factory-api-key` when
+  the agent advertises it and `FACTORY_API_KEY` is set; the key itself is never sent.
 - ACP `authenticate` support: when an agent advertises `authMethods`, SuperClaw calls
   `authenticate` with a method id chosen by `--harness-option auth_method=<id>`,
   `SUPERCLAW_ACP_AUTH_METHOD`, or a built-in default for Grok Build. Key values are never sent,
