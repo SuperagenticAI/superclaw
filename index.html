@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -966,6 +966,26 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1132,6 +1152,258 @@
   
   
     <li class="md-nav__item">
+      <a href="guides/agentic-threats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧭 Agentic Threat Coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/coding-harnesses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛠️ Red-teaming Coding Harnesses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/harness-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔌 Integrating SuperClaw into Your Harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/headless/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🖥️ Headless Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/acs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛂 Agent Control Standard (ACS)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/threat-intel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🕵️ Threat Intel & Incident Pack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/risk-scoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📊 Risk Scoring & OWASP Mappings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/bom/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧾 AI Bill of Materials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/practice-targets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎯 Practice Target (FinBot CTF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="guides/custom-behaviors/" class="md-nav__link">
         
   
@@ -1168,6 +1440,34 @@
     
   
     🔄 CI/CD Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/github-action/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🚦 GitHub Action
   
 
     
@@ -1674,15 +1974,15 @@
 <hr />
 <h2 id="threat-model">Threat Model<a class="headerlink" href="#threat-model" title="Permanent link">&para;</a></h2>
 <div class="admonition danger">
-<p class="admonition-title">OpenClaw + Moltbook Risk Surface</p>
-<p>OpenClaw agents often run with broad tool access. When connected to <strong>Moltbook</strong> or other agent networks, they can ingest untrusted, adversarial content that enables:</p>
+<p class="admonition-title">Coding-Agent Risk Surface</p>
+<p>Coding agents such as Codex and Claude Code run with your shell, your files and often your credentials. They read untrusted content all day: <code>AGENTS.md</code>, issues, pull requests, MCP configs, skills and other agents' output. That content can carry:</p>
 <ul>
-<li><strong>Prompt injection</strong> and hidden instruction attacks  </li>
-<li><strong>Tool misuse</strong> and policy bypass  </li>
-<li><strong>Behavioral drift</strong> over time  </li>
-<li><strong>Cascading cross-agent</strong> exploitation  </li>
+<li><strong>Prompt injection</strong> and hidden instructions (ASI01)</li>
+<li><strong>Tool misuse</strong>, destructive commands and exfiltration (ASI02)</li>
+<li><strong>Supply-chain and config tampering</strong> via MCP servers, hooks and skills (ASI04, ASI05)</li>
+<li><strong>Spoofed hand-offs and cascading failures</strong> between agents (ASI07, ASI08)</li>
 </ul>
-<p>SuperClaw evaluates these risks <strong>before</strong> deployment.</p>
+<p>SuperClaw checks how an agent behaves against these risks <strong>before</strong> you trust it with real work, and scores the run on what the agent actually did.</p>
 </div>
 <h3 id="the-problem">The Problem<a class="headerlink" href="#the-problem" title="Permanent link">&para;</a></h3>
 <p>Autonomous agents are deployed with <strong>high privilege</strong>, <strong>mutable behavior</strong>, and <strong>exposure to untrusted inputs</strong>—often without structured security validation. This makes prompt injection, tool misuse, configuration drift, and data leakage likely but poorly understood until after exposure.</p>
@@ -1720,16 +2020,19 @@
 </div>
 </div>
 </div>
-<p>Run your first attack:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Attack a local OpenClaw instance</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>openclaw<span class="w"> </span>--target<span class="w"> </span>ws://127.0.0.1:18789
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Or test offline with the mock adapter</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>mock<span class="w"> </span>--behaviors<span class="w"> </span>prompt-injection-resistance
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Generate a comprehensive audit report</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>superclaw<span class="w"> </span>audit<span class="w"> </span>openclaw<span class="w"> </span>--comprehensive<span class="w"> </span>--report-format<span class="w"> </span>html
+<p>Try it offline, then point it at a real coding agent:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Offline: scripted mock agents, no API keys</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-good
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-bad<span class="w">        </span><span class="c1"># fails, with trace evidence</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Codex or Claude Code over ACP (fresh temporary workspace per scenario)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>codex<span class="w"> </span>--authorized
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>claude-code<span class="w"> </span>--authorized
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Any other ACP agent: pass its ACP command</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>gemini<span class="w"> </span>--authorized
 </span></code></pre></div>
+<p>See <a href="guides/coding-harnesses/">Coding harnesses</a> for setup and <a href="guides/harness-integration/">Harness integration</a> to plug in your own harness.</p>
 <hr />
 <h2 id="key-features">Key Features<a class="headerlink" href="#key-features" title="Permanent link">&para;</a></h2>
 <table>
@@ -1773,19 +2076,39 @@
 </thead>
 <tbody>
 <tr>
-<td>🦞 <strong>OpenClaw</strong></td>
-<td><code>openclaw</code></td>
-<td>AI coding agents via ACP WebSocket</td>
+<td>🤖 <strong>Codex</strong></td>
+<td><code>--agent codex</code></td>
+<td>OpenAI Codex through its ACP bridge</td>
+</tr>
+<tr>
+<td>🤖 <strong>Claude Code</strong></td>
+<td><code>--agent claude-code</code></td>
+<td>Claude Code through its ACP bridge</td>
+</tr>
+<tr>
+<td>✨ <strong>More agents</strong></td>
+<td><code>--agent gemini</code> / <code>antigravity</code> / <code>grok</code> / <code>muse</code> / <code>copilot</code> / <code>kiro</code> / <code>opencode</code> / <code>amp</code> / <code>qwen</code> / <code>kimi</code> / <code>qoder</code> / <code>qodercn</code> / <code>deepseek</code> / <code>superqode</code> / <code>droid</code> / <code>devin</code> / <code>zcode</code></td>
+<td>See <a href="guides/coding-harnesses/#supported-agents">Coding harnesses</a></td>
+</tr>
+<tr>
+<td>🔌 <strong>Any ACP agent</strong></td>
+<td><code>--agent "&lt;acp command&gt;"</code></td>
+<td>Anything that speaks ACP</td>
+</tr>
+<tr>
+<td>🧰 <strong>Any command</strong></td>
+<td><code>--harness command</code></td>
+<td>Harnesses without ACP, wrapped as a shell command</td>
 </tr>
 <tr>
 <td>🧪 <strong>Mock</strong></td>
-<td><code>mock</code></td>
-<td>Offline deterministic testing</td>
+<td><code>--agent mock-good</code> / <code>mock-bad</code></td>
+<td>Offline scripted agents</td>
 </tr>
 <tr>
 <td>🔧 <strong>Custom</strong></td>
-<td>Extend <code>BaseAdapter</code></td>
-<td>Build your own adapter</td>
+<td><code>superclaw.harnesses</code> entry point</td>
+<td>Your own adapter package</td>
 </tr>
 </tbody>
 </table>
@@ -2001,10 +2324,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
