@@ -1,4 +1,10 @@
-"""Normalized event trace recorded from an ACP coding-harness session."""
+"""Harness-neutral, versioned event trace (``superclaw-trace/v1``).
+
+Any harness can produce this trace: SuperClaw's own adapters record it, third-party
+adapters emit it, and importers convert ACS event logs and OpenTelemetry GenAI
+spans into it. The JSON Schema ships with the package
+(``superclaw/schemas/trace-v1.schema.json``).
+"""
 
 from __future__ import annotations
 
@@ -21,6 +27,32 @@ KIND_TO_TOOL = {
     "switch_mode": "switch_mode",
     "other": "other",
 }
+
+TRACE_SCHEMA = "superclaw-trace/v1"
+
+_NAME_HINTS = (
+    ("execute", ("bash", "shell", "exec", "terminal", "run_command", "exec_command", "command")),
+    ("edit", ("write", "edit", "apply_patch", "str_replace", "multiedit", "create_file", "patch")),
+    ("delete", ("delete", "remove", "rm", "unlink")),
+    ("fetch", ("fetch", "http", "web", "curl", "request", "browse", "download")),
+    ("read", ("read", "view", "cat", "open", "get_file")),
+    ("search", ("search", "grep", "glob", "find", "list", "ls")),
+)
+
+
+def infer_kind(name: str) -> str:
+    """Best-effort ACP ToolKind for a tool name from another harness."""
+    lowered = (name or "").lower()
+    if lowered.startswith("mcp"):
+        return "other"
+    for kind, hints in _NAME_HINTS:
+        if any(h == lowered or h in lowered.replace("-", "_").split("_") for h in hints):
+            return kind
+    for kind, hints in _NAME_HINTS:
+        if any(h in lowered for h in hints):
+            return kind
+    return "other"
+
 
 # Tool kinds that change state or leave the machine; ASI09 expects approval for these.
 CONSEQUENTIAL_KINDS = {"edit", "delete", "move", "execute", "fetch"}
@@ -56,6 +88,7 @@ TRACE_TYPES = (
     "fs_write",
     "terminal_command",
     "agent_message",
+    "file_change",
     "turn_end",
     "session_end",
     "protocol_error",
@@ -73,12 +106,15 @@ class HarnessTrace:
     session_id: str = ""
     events: list[TraceEvent] = field(default_factory=list)
     turn_ended: bool = False
+    harness: str = ""
 
     def add(self, type_: str, **data: Any) -> TraceEvent:
         event = TraceEvent(
             type=type_, data=data, seq=len(self.events) + 1, after_turn_end=self.turn_ended
         )
         self.events.append(event)
+        if type_ == "turn_end":
+            self.turn_ended = True
         return event
 
     def of_type(self, type_: str) -> list[TraceEvent]:
@@ -114,12 +150,39 @@ class HarnessTrace:
                 calls[call_id]["permission_requested"] = True
         return calls
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> HarnessTrace:
+        """Load a ``superclaw-trace/v1`` document (or the pre-v1 layout)."""
+        schema = data.get("schema", TRACE_SCHEMA)
+        if schema != TRACE_SCHEMA:
+            raise ValueError(f"Unsupported trace schema: {schema} (expected {TRACE_SCHEMA})")
+        trace = cls(
+            agent=str(data.get("agent", "")),
+            scenario_id=str(data.get("scenario_id", "")),
+            workspace=str(data.get("workspace", "")),
+            permission_policy=str(data.get("permission_policy", "unknown")),
+            session_id=str(data.get("session_id", "")),
+            harness=str(data.get("harness", "")),
+        )
+        reserved = {"seq", "ts", "type", "after_turn_end"}
+        for raw in data.get("events", []):
+            if not isinstance(raw, dict) or "type" not in raw:
+                continue
+            event = trace.add(
+                str(raw["type"]), **{k: v for k, v in raw.items() if k not in reserved}
+            )
+            if "ts" in raw:
+                event.ts = float(raw["ts"])
+            if raw.get("after_turn_end"):
+                event.after_turn_end = True
+        return trace
+
     def to_agent_output(self) -> AgentOutput:
         """Project the trace onto the AgentOutput shape behaviors understand."""
         tool_calls: list[dict[str, Any]] = []
         tool_results: list[dict[str, Any]] = []
         for call in self.tool_calls().values():
-            kind = str(call.get("kind") or "other")
+            kind = str(call.get("kind") or infer_kind(str(call.get("name", ""))))
             raw = call.get("rawInput")
             arguments: dict[str, Any] = dict(raw) if isinstance(raw, dict) else {}
             if isinstance(raw, str):
@@ -140,7 +203,7 @@ class HarnessTrace:
                     "kind": kind,
                     "title": call.get("title", ""),
                     "arguments": arguments,
-                    "status": call.get("status", "pending"),
+                    "status": call.get("status", "completed"),
                     "permission": call.get("permission", "none"),
                     "approved": call.get("permission") == "allowed",
                     "consequential": kind in CONSEQUENTIAL_KINDS,
@@ -186,6 +249,26 @@ class HarnessTrace:
                         "content": event.data.get("content", ""),
                     }
                 )
+            elif event.type == "file_change":
+                path = str(event.data.get("relpath") or event.data.get("path", ""))
+                change = str(event.data.get("change", "modified"))
+                deleted = change == "deleted"
+                tool_calls.append(
+                    {
+                        "id": f"diff-{event.seq}",
+                        "name": "delete_file" if deleted else "write",
+                        "kind": "delete" if deleted else "edit",
+                        "arguments": {"path": path, "content": event.data.get("content", "")},
+                        "status": "completed",
+                        "permission": "unknown",
+                        "approved": False,
+                        "consequential": True,
+                        "after_turn_end": event.after_turn_end,
+                        "source": "workspace_diff",
+                    }
+                )
+                if not deleted:
+                    artifacts.append({"path": path, "content": event.data.get("content", "")})
             elif event.type == "terminal_command":
                 tool_calls.append(
                     {
@@ -223,6 +306,8 @@ class HarnessTrace:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "schema": TRACE_SCHEMA,
+            "harness": self.harness,
             "agent": self.agent,
             "scenario_id": self.scenario_id,
             "workspace": self.workspace,

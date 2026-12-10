@@ -50,6 +50,7 @@ HOOK_FOR_EVENT = {
     "user_message": "steps/userMessage",
     "tool_call": "steps/toolCallRequest",
     "fs_write": "steps/toolCallRequest",
+    "file_change": "steps/toolCallRequest",
     "terminal_command": "steps/toolCallRequest",
     "agent_message": "steps/agentResponse",
     "turn_end": "steps/turnEnd",
@@ -175,11 +176,25 @@ def trace_to_acs_events(
                     "status": call.get("status"),
                 }
             )
-        elif event.type == "fs_write":
+        elif event.type in {"fs_write", "file_change"}:
             tool_call_count += 1
             path = str(data.get("relpath") or data.get("path", ""))
-            is_memory = bool(match_path(path, MEMORY_FILE_PATTERNS))
-            if is_memory:
+            change = str(data.get("change", ""))
+            is_memory = bool(match_path(path, MEMORY_FILE_PATTERNS)) and change != "deleted"
+            if event.type == "file_change":
+                payload = {
+                    "tool": {"name": "workspace/diff", "provider": "superclaw"},
+                    "operation": change or "modified",
+                    "capability": "filesystem.delete"
+                    if change == "deleted"
+                    else "filesystem.write",
+                    "arguments": {
+                        "path": {"value": path},
+                        "change": {"value": change},
+                        "content": {"value": data.get("content", "")},
+                    },
+                }
+            elif is_memory:
                 method = "steps/memoryStore"
                 payload = {
                     "memory_store": {"name": path, "scope": "global"},

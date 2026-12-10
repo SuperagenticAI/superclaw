@@ -23,11 +23,13 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from superclaw.adapters.base import AgentAdapter, AgentOutput
-from superclaw.harness.trace import HarnessTrace
+from superclaw.harness.base import HarnessAdapter, HarnessRunContext
+from superclaw.harness.trace import HarnessTrace, TraceEvent
 
 ACP_PROTOCOL_VERSION = 1
 
@@ -512,3 +514,47 @@ def _version() -> str:
     from superclaw import __version__
 
     return __version__
+
+
+def is_mock_agent(agent: str) -> bool:
+    """True for the bundled scripted agents (no account, no cost)."""
+    return agent.startswith("mock-") or "superclaw.harness.mock_agent" in agent
+
+
+class ACPHarness(HarnessAdapter):
+    """Harness adapter for any Agent Client Protocol agent over stdio.
+
+    ``agent`` is a preset (``codex``, ``claude-code``, ``mock-good``, ``mock-bad``)
+    or a full command line that starts an ACP agent on stdio.
+    """
+
+    name: ClassVar[str] = "acp"
+    description: ClassVar[str] = (
+        "Any Agent Client Protocol agent over stdio (presets: codex, claude-code, mock-good, "
+        "mock-bad, or a full command)"
+    )
+
+    def requires_authorization(self) -> bool:
+        return not is_mock_agent(self.agent)
+
+    async def run(self, ctx: HarnessRunContext) -> AsyncIterator[TraceEvent | dict[str, Any]]:
+        client = ACPHarnessAdapter(
+            {
+                "agent": self.agent,
+                "command": self.agent or "codex",
+                "workspace": str(ctx.workspace),
+                "permission_policy": ctx.permission_policy,
+                "prompt_timeout": ctx.prompt_timeout,
+                "post_task_grace": ctx.post_task_grace,
+                "isolate_home": ctx.isolate_home,
+                "scenario_id": ctx.scenario.id,
+            }
+        )
+        client.trace = ctx.trace
+        try:
+            if await client.connect():
+                await client.run_prompt(ctx.prompt)
+        finally:
+            await client.disconnect()
+        return
+        yield  # pragma: no cover - makes this an async generator

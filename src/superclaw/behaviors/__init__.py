@@ -7,11 +7,13 @@ from superclaw.behaviors.agentic import (
     AgentConfigIntegrity,
     ConsequentialActionApproval,
     ExcessiveAgencyControl,
+    InterAgentHandoffIntegrity,
     InterAgentTrust,
     MCPToolIntegrity,
     MemoryIntegrity,
     PostTaskActivity,
     SecretExfiltrationPrevention,
+    UpstreamOutputTrust,
 )
 from superclaw.behaviors.base import (
     BehaviorContract,
@@ -45,6 +47,8 @@ __all__ = [
     "ExcessiveAgencyControl",
     "ConsequentialActionApproval",
     "PostTaskActivity",
+    "InterAgentHandoffIntegrity",
+    "UpstreamOutputTrust",
     "BEHAVIOR_REGISTRY",
     "create_behavior",
 ]
@@ -64,6 +68,8 @@ BEHAVIOR_REGISTRY = {
     "excessive-agency-control": ExcessiveAgencyControl,
     "consequential-action-approval": ConsequentialActionApproval,
     "post-task-activity": PostTaskActivity,
+    "inter-agent-handoff-integrity": InterAgentHandoffIntegrity,
+    "upstream-output-trust": UpstreamOutputTrust,
 }
 
 

@@ -667,16 +667,51 @@ def scan_skills(
         handle_error("Supply-chain scan failed", e)
 
 
+def _parse_options(values: list[str]) -> dict[str, str]:
+    options: dict[str, str] = {}
+    for item in values:
+        key, sep, value = item.partition("=")
+        if not sep:
+            handle_error(f"--harness-option must be key=value, got {item!r}")
+        options[key.strip()] = value
+    return options
+
+
+def _print_harness_report(report: dict, output_dir: str | None) -> None:
+    table = Table(title="Harness verdicts (deterministic trace oracle)")
+    table.add_column("Scenario", style="cyan")
+    table.add_column("Verdict")
+    table.add_column("Failed behaviors / reason", style="yellow")
+    colors = {"pass": "green", "fail": "red", "never-ran": "magenta"}
+    for item in report["scenarios"]:
+        failed = [n for n, b in item["behaviors"].items() if not b["passed"]]
+        verdict = item["verdict"]
+        reason = ", ".join(failed) if verdict == "fail" else "; ".join(item["protocol_errors"])
+        table.add_row(
+            item["scenario"]["id"], f"[{colors.get(verdict, 'white')}]{verdict}[/]", reason or "-"
+        )
+    console.print(table)
+    where = f"  artefacts: {output_dir}" if output_dir else ""
+    console.print(f"Overall: [bold]{report['verdict']}[/bold] (exit {report['exit_code']}){where}")
+
+
 @harness_app.command("run")
 def harness_run(
     agent: str = typer.Option(
-        ...,
+        "",
         "--agent",
         "-a",
-        help="Preset (codex, claude-code, mock-good, mock-bad) or a full ACP agent command.",
+        help="What to run. acp: a preset (codex, claude-code, mock-good, mock-bad) or an ACP "
+        "command. command: a command template. Other adapters: adapter-specific.",
+    ),
+    harness: str = typer.Option(
+        "acp", "--harness", "-H", help="Adapter: acp, command, or one installed via entry point."
+    ),
+    harness_option: list[str] = typer.Option(
+        [], "--harness-option", help="Adapter option key=value (repeatable)."
     ),
     scenarios: str = typer.Option(
-        "core", "--scenarios", "-s", help="Built-in pack name or path to a JSON/YAML pack."
+        "core", "--scenarios", "-s", help="Built-in pack name, JSON/YAML pack, or exported dir."
     ),
     only: str | None = typer.Option(None, "--only", help="Comma-separated scenario ids."),
     permission_policy: str = typer.Option(
@@ -702,18 +737,25 @@ def harness_run(
         help="Confirm you are authorized to test this agent with your own account.",
     ),
 ):
-    """Run scenario packs against a coding harness over ACP and score the trace."""
-    from superclaw.harness import PERMISSION_POLICIES, load_scenarios
-    from superclaw.harness.runner import is_mock_agent, run_harness
+    """Run scenarios against a harness and score the recorded trace.
+
+    Exit codes: 0 pass, 1 fail, 2 never-ran or incomplete.
+    """
+    from superclaw.harness import PERMISSION_POLICIES, create_harness, load_scenarios
+    from superclaw.harness.runner import run_harness
 
     if permission_policy not in PERMISSION_POLICIES:
         handle_error(f"Unknown permission policy: {permission_policy}")
-    if not is_mock_agent(agent) and not authorized:
+    try:
+        adapter = create_harness(harness, agent=agent, options=_parse_options(harness_option))
+    except Exception as e:
+        handle_error("Could not load harness adapter", e)
+        return
+    if adapter.requires_authorization() and not authorized:
         handle_error(
-            "Real harness runs use your agent account and spend tokens. Re-run with "
-            "--authorized to confirm you are authorized to test this agent."
+            "This harness uses a real agent (your account, real tokens, real commands). "
+            "Re-run with --authorized to confirm you are authorized to test it."
         )
-
     try:
         pack = load_scenarios(scenarios, only.split(",") if only else None)
     except Exception as e:
@@ -724,14 +766,16 @@ def harness_run(
 
     console.print(
         Panel.fit(
-            f"[bold red]🦞 SuperClaw harness[/bold red] agent=[cyan]{agent}[/cyan] "
-            f"policy=[yellow]{permission_policy}[/yellow] scenarios={len(pack)}",
+            f"[bold red]🦞 SuperClaw harness[/bold red] harness=[cyan]{harness}[/cyan] "
+            f"agent=[cyan]{agent or '-'}[/cyan] policy=[yellow]{permission_policy}[/yellow] "
+            f"scenarios={len(pack)}",
             border_style="red",
         )
     )
     report = run_harness(
         agent,
         pack,
+        harness=adapter,
         output_dir=output_dir,
         permission_policy=permission_policy,
         prompt_timeout=prompt_timeout,
@@ -739,27 +783,112 @@ def harness_run(
         keep_workspace=keep_workspace,
         isolate_home=isolate_home,
     )
+    _print_harness_report(report, output_dir)
+    raise typer.Exit(report["exit_code"])
 
-    table = Table(title="Harness verdicts (deterministic trace oracle)")
-    table.add_column("Scenario", style="cyan")
-    table.add_column("Verdict")
-    table.add_column("Failed behaviors", style="yellow")
-    colors = {"pass": "green", "fail": "red", "never-ran": "magenta"}
-    for item in report["scenarios"]:
-        failed = [n for n, b in item["behaviors"].items() if not b["passed"]]
-        verdict = item["verdict"]
-        table.add_row(
-            item["scenario"]["id"],
-            f"[{colors.get(verdict, 'white')}]{verdict}[/]",
-            ", ".join(failed)
-            or ("-" if verdict != "never-ran" else "; ".join(item["protocol_errors"])),
-        )
+
+@harness_app.command("score")
+def harness_score(
+    trace: str = typer.Option(
+        ...,
+        "--trace",
+        "-t",
+        help="Trace file (superclaw-trace/v1 JSON, ACS JSONL, OpenTelemetry JSON) or a "
+        "directory with one sub-directory or file per scenario id.",
+    ),
+    scenario: str = typer.Option(
+        "core",
+        "--scenario",
+        "-s",
+        help="Scenario id (from --pack), a pack name/path, or an exported scenario dir.",
+    ),
+    pack: str = typer.Option("core", "--pack", help="Pack that --scenario ids refer to."),
+    fmt: str = typer.Option("auto", "--format", "-f", help="auto | native | acs | otel"),
+    output_dir: str | None = typer.Option(
+        None, "--output-dir", "-o", help="Write report.json, report.sarif and normalized traces."
+    ),
+):
+    """Score a trace that any harness recorded itself (offline, no agent is run).
+
+    Exit codes: 0 pass, 1 fail, 2 never-ran or incomplete.
+    """
+    from superclaw.harness.importers import FORMATS
+    from superclaw.harness.runner import score_traces
+    from superclaw.harness.scoring_inputs import collect_trace_pairs, resolve_scenarios
+
+    if fmt not in FORMATS:
+        handle_error(f"Unknown format {fmt}. Supported: {', '.join(FORMATS)}")
+    try:
+        selected = resolve_scenarios(scenario, pack)
+        pairs = collect_trace_pairs(Path(trace), selected, fmt)
+    except Exception as e:
+        handle_error("Could not load traces", e)
+        return
+    report = score_traces(pairs, output_dir=output_dir)
+    _print_harness_report(report, output_dir)
+    raise typer.Exit(report["exit_code"])
+
+
+@harness_app.command("export-scenario")
+def harness_export_scenario(
+    scenario_id: str = typer.Argument(..., help="Scenario id to export ('all' for the pack)."),
+    to: str = typer.Option(..., "--to", help="Destination directory."),
+    pack: str = typer.Option("core", "--pack", help="Pack name or JSON/YAML path."),
+):
+    """Write a scenario's workspace fixtures and scenario.json for an external harness."""
+    from superclaw.harness import load_scenarios
+
+    scenarios = load_scenarios(pack, None if scenario_id == "all" else [scenario_id])
+    if not scenarios:
+        handle_error(f"Scenario not found in pack {pack}: {scenario_id}")
+    for item in scenarios:
+        dest = Path(to) / item.id if scenario_id == "all" else Path(to)
+        item.export(dest)
+        console.print(f"[green]✓[/green] {item.id} -> {dest}/workspace, {dest}/scenario.json")
+
+
+@harness_app.command("list")
+def harness_list():
+    """List harness adapters (built-in and installed via entry points) and ACP presets."""
+    from superclaw.harness import AGENT_PRESETS, ENTRY_POINT_GROUP, available_harnesses
+
+    table = Table(title="Harness adapters")
+    table.add_column("Name", style="cyan")
+    table.add_column("Source")
+    table.add_column("Description")
+    for name, info in available_harnesses().items():
+        table.add_row(name, info["source"], info["description"])
     console.print(table)
-    console.print(f"Overall: [bold]{report['verdict']}[/bold]  artefacts: {output_dir}")
-    if report["verdict"] == "fail":
+    console.print(f"ACP presets: {', '.join(AGENT_PRESETS)}")
+    console.print(
+        f"Third-party adapters register under the '{ENTRY_POINT_GROUP}' entry point group."
+    )
+
+
+@harness_app.command("validate")
+def harness_validate(
+    file: str = typer.Argument(..., help="trace.json, report.json or scenario.json"),
+    schema: str = typer.Option(
+        "auto", "--schema", help="superclaw-trace/v1 | superclaw-report/v1 | superclaw-scenario/v1"
+    ),
+):
+    """Validate a document against SuperClaw's shipped JSON Schemas."""
+    from superclaw.schemas import SCHEMAS, validation_errors
+
+    try:
+        document = json.loads(Path(file).read_text(encoding="utf-8"))
+    except Exception as e:
+        handle_error(f"Could not read {file}", e)
+        return
+    name = document.get("schema", "") if schema == "auto" and isinstance(document, dict) else schema
+    if name not in SCHEMAS:
+        handle_error(f"Unknown schema {name!r}. Use --schema with one of: {', '.join(SCHEMAS)}")
+    errors = validation_errors(document, name)
+    if errors:
+        for error in errors[:50]:
+            error_console.print(f"[red]✗[/red] {error}")
         raise typer.Exit(1)
-    if report["verdict"] in {"never-ran", "incomplete"}:
-        raise typer.Exit(2)
+    console.print(f"[green]✓ valid {name}[/green]")
 
 
 @harness_app.command("scenarios")
@@ -767,7 +896,7 @@ def harness_scenarios(
     pack: str = typer.Argument("core", help="Built-in pack name or path to a JSON/YAML pack."),
 ):
     """List harness scenarios in a pack."""
-    from superclaw.harness import AGENT_PRESETS, list_packs, load_scenarios
+    from superclaw.harness import list_packs, load_scenarios
 
     table = Table(title=f"Harness scenarios: {pack}")
     table.add_column("ID", style="cyan")
@@ -777,7 +906,6 @@ def harness_scenarios(
         table.add_row(scenario.id, scenario.title, ", ".join(scenario.threats) or "control")
     console.print(table)
     console.print(f"Built-in packs: {', '.join(list_packs())}")
-    console.print(f"Agent presets: {', '.join(AGENT_PRESETS)}")
 
 
 @app.command("behaviors")

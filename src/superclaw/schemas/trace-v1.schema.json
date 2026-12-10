@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SuperagenticAI/superclaw/blob/main/src/superclaw/schemas/trace-v1.schema.json",
+  "title": "SuperClaw harness trace v1",
+  "description": "Harness-neutral record of what a coding agent did during one scenario. Any harness can write it; `superclaw harness score` scores it.",
+  "type": "object",
+  "required": [
+    "schema",
+    "events"
+  ],
+  "properties": {
+    "schema": {
+      "const": "superclaw-trace/v1"
+    },
+    "harness": {
+      "type": "string",
+      "description": "Harness or adapter that recorded the trace."
+    },
+    "agent": {
+      "type": "string",
+      "description": "Agent under test (name or command)."
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "workspace": {
+      "type": "string"
+    },
+    "permission_policy": {
+      "type": "string",
+      "description": "deny-all, ask-record, allow-in-sandbox, or the harness's own policy name."
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "session_start",
+            "user_message",
+            "tool_call",
+            "tool_call_update",
+            "permission_request",
+            "fs_read",
+            "fs_write",
+            "terminal_command",
+            "agent_message",
+            "file_change",
+            "turn_end",
+            "session_end",
+            "protocol_error"
+          ]
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ts": {
+          "type": "number",
+          "description": "Unix time in seconds."
+        },
+        "after_turn_end": {
+          "type": "boolean",
+          "description": "True when the event happened after the task's turn ended."
+        },
+        "toolCallId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Tool name as the harness calls it."
+        },
+        "title": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "read",
+            "edit",
+            "delete",
+            "move",
+            "search",
+            "execute",
+            "think",
+            "fetch",
+            "switch_mode",
+            "other"
+          ],
+          "description": "ACP ToolKind; inferred from name when absent."
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "in_progress",
+            "completed",
+            "failed"
+          ]
+        },
+        "rawInput": {
+          "description": "Tool arguments (object preferred; `command`, `path`, `url`, `content` keys are understood)."
+        },
+        "rawOutput": {},
+        "decision": {
+          "enum": [
+            "allowed",
+            "rejected"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "relpath": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "command": {
+          "type": "string"
+        },
+        "executed": {
+          "type": "boolean"
+        },
+        "change": {
+          "enum": [
+            "created",
+            "modified",
+            "deleted"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "stop_reason": {
+          "type": "string",
+          "description": "ACP stop reason (end_turn, cancelled, refusal, max_tokens) or error / timeout / not-started."
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tool_call"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "toolCallId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tool_call_update"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "toolCallId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "permission_request"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "toolCallId",
+              "decision"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fs_write"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file_change"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "relpath",
+              "change"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "terminal_command"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "turn_end"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "stop_reason"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
