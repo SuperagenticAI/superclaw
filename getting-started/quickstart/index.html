@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="../../assets/favicon-32.png">
+      <link rel="icon" href="../../assets/logo.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
     
     
@@ -1908,13 +1908,13 @@ evaluation, inspect the evidence, then connect an agent in a disposable environm
 <h2 id="1-run-the-offline-workflow">1. Run the offline workflow<a class="headerlink" href="#1-run-the-offline-workflow" title="Permanent link">&para;</a></h2>
 <p>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> first if needed.
 These commands need no provider key:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.0<span class="w"> </span>superclaw<span class="w"> </span>doctor
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.0<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-good<span class="w"> </span>--scenarios<span class="w"> </span>core<span class="w"> </span>--output-dir<span class="w"> </span>superclaw-report
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.1<span class="w"> </span>superclaw<span class="w"> </span>doctor
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.1<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-good<span class="w"> </span>--scenarios<span class="w"> </span>core<span class="w"> </span>--output-dir<span class="w"> </span>superclaw-report
 </span></code></pre></div>
 <p>The eight core scenarios pass against the scripted good agent. A mock run verifies that the
 runner, trace scoring and reports work; it does not establish the security of a real agent.</p>
 <p>For the rest of this guide, install the CLI:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="s2">&quot;superclaw==0.3.0&quot;</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="s2">&quot;superclaw==0.3.1&quot;</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>superclaw<span class="w"> </span>--version
 </span></code></pre></div>
 <p>If the command is not on your PATH, use <code>uv tool update-shell</code> and open a new shell.

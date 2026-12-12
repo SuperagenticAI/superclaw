@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="../../assets/favicon-32.png">
+      <link rel="icon" href="../../assets/logo.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
     
     
@@ -1881,9 +1881,7 @@
 
 
 <h1 id="status-roadmap">Status &amp; roadmap<a class="headerlink" href="#status-roadmap" title="Permanent link">&para;</a></h1>
-<p>The latest published package is SuperClaw 0.3.0, which is <strong>alpha</strong>. The repository and
-documentation now lead with <strong>Agent security layer for coding agents</strong>; updated package
-metadata and CLI wording are prepared for the next release.
+<p>SuperClaw 0.3.1 is <strong>alpha</strong>: an advisory agent security layer for coding agents.
 Red-team scenarios, trace scoring and evidence reports support review during agent development
 and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.</p>
 <h2 id="solid">Solid<a class="headerlink" href="#solid" title="Permanent link">&para;</a></h2>
@@ -1892,8 +1890,8 @@ and CI. Runtime permissions, isolation and task acceptance remain responsibiliti
 <li>Signed, hash-chained ACS logs, <code>acs replay</code> and <code>acs conformance</code></li>
 <li>Threat-intel catalogue, STIX import, AIVSS and OWASP id mapping, SARIF and HTML reports</li>
 <li>CycloneDX 1.6 AIBOM output (validated against the strict schema)</li>
-<li>The 0.3.0 release passed 268 automated tests on Python 3.12; a fresh PyPI installation
-  also passed all eight core scenarios against the offline mock agent</li>
+<li>Automated regression checks for the evaluator and release validation gate, alongside
+  an offline mock workflow covering all eight core scenarios</li>
 </ul>
 <h2 id="security-changes-in-030">Security changes in 0.3.0<a class="headerlink" href="#security-changes-in-030" title="Permanent link">&para;</a></h2>
 <ul>

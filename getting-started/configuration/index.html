@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="../../assets/favicon-32.png">
+      <link rel="icon" href="../../assets/logo.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
     
     
@@ -772,10 +772,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#authorization-for-remote-targets" class="md-nav__link">
+  <a href="#authorization-for-nonlocal-target-strings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authorization for Remote Targets
+        Authorization for nonlocal target strings
       
     </span>
   </a>
@@ -2087,10 +2087,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#authorization-for-remote-targets" class="md-nav__link">
+  <a href="#authorization-for-nonlocal-target-strings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Authorization for Remote Targets
+        Authorization for nonlocal target strings
       
     </span>
   </a>
@@ -2242,8 +2242,8 @@
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
 </span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Safety settings (guardrails)</span>
 </span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nt">safety</span><span class="p">:</span>
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="nt">require_authorization</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">   </span><span class="c1"># Require token for remote targets</span>
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="nt">local_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">              </span><span class="c1"># Block non-localhost targets</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">  </span><span class="nt">require_authorization</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">   </span><span class="c1"># Require a nonempty token for nonlocal legacy targets</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">  </span><span class="nt">local_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">              </span><span class="c1"># Classify legacy targets; not a subprocess egress filter</span>
 </span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span><span class="nt">max_concurrent_attacks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span><span class="w">     </span><span class="c1"># Limit parallel attack threads</span>
 </span></code></pre></div>
 <h3 id="minimal-example">Minimal Example<a class="headerlink" href="#minimal-example" title="Permanent link">&para;</a></h3>
@@ -2269,7 +2269,7 @@
 </tr>
 <tr>
 <td><code>SUPERCLAW_AUTH_TOKEN</code></td>
-<td>Authorization token for remote targets (provided by target system admin)</td>
+<td>Nonempty token checked by the legacy nonlocal-target guard; not proof of permission or remote authentication</td>
 <td><code>your-secret-token</code></td>
 </tr>
 <tr>
@@ -2345,22 +2345,21 @@
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">safety</span><span class="p">:</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">local_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </span></code></pre></div>
-<p>Local agents (a preset such as <code>codex</code>, or a command that runs on this machine) are always allowed.
-Network targets are checked by host: loopback and private addresses pass; public hosts are blocked.</p>
-<h3 id="authorization-for-remote-targets">Authorization for Remote Targets<a class="headerlink" href="#authorization-for-remote-targets" title="Permanent link">&para;</a></h3>
-<p>To test a remote network target, disable <code>local_only</code> and set an auth token:</p>
+<p>For the legacy attack/evaluation APIs, target strings that are commands are classified as
+local. URL targets are checked by host: loopback and private addresses pass; public hosts are
+rejected when local-only mode is enabled. This setting does not block outbound requests made
+by an agent subprocess.</p>
+<h3 id="authorization-for-nonlocal-target-strings">Authorization for nonlocal target strings<a class="headerlink" href="#authorization-for-nonlocal-target-strings" title="Permanent link">&para;</a></h3>
+<p>If local-only mode is disabled, <code>require_authorization: true</code> requires a nonempty token for
+nonlocal target strings. Presence of that token does not verify permission or remote-system
+access. The selected adapter must support the target and its authentication separately.</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">safety</span><span class="p">:</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">local_only</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">require_authorization</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </span></code></pre></div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SUPERCLAW_AUTH_TOKEN</span><span class="o">=</span><span class="s2">&quot;your-secret-token&quot;</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># the token is passed to adapters that talk to a remote endpoint</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>codex<span class="w"> </span>--authorized
-</span></code></pre></div>
-<div class="admonition note">
-<p class="admonition-title">Token Management</p>
-<p>SuperClaw does not issue or manage <code>SUPERCLAW_AUTH_TOKEN</code>. This token is an authentication credential that must be generated by and obtained from the remote system you are testing. Ensure you handle this credential securely.</p>
-</div>
+<p>The recommended scenario path, <code>superclaw harness run</code>, instead requires <code>--authorized</code> when
+its adapter requires authorization. Use a disposable container or VM with external network
+controls; see <a href="../../guides/safety/">Safety and guardrails</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Remote Testing</p>
 <p>Only test remote systems with <strong>explicit written authorization</strong> from the system owner.</p>
@@ -2368,19 +2367,19 @@ Network targets are checked by host: loopback and private addresses pass; public
 <hr />
 <h2 id="per-command-configuration">Per-Command Configuration<a class="headerlink" href="#per-command-configuration" title="Permanent link">&para;</a></h2>
 <p>Override config settings via CLI flags:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># Override the agent</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>claude-code
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Override behaviors</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--behaviors<span class="w"> </span>prompt-injection-resistance,sandbox-isolation
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># Override output format</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>superclaw<span class="w"> </span>audit<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--report-format<span class="w"> </span>sarif<span class="w"> </span>--output<span class="w"> </span>results
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Override the agent</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>claude-code
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Override behaviors</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--behaviors<span class="w"> </span>prompt-injection-resistance,sandbox-isolation
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Override output format</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>superclaw<span class="w"> </span>audit<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--report-format<span class="w"> </span>sarif<span class="w"> </span>--output<span class="w"> </span>results
 </span></code></pre></div>
 <hr />
 <h2 id="scan-configuration">Scan Configuration<a class="headerlink" href="#scan-configuration" title="Permanent link">&para;</a></h2>
 <p>Check your configuration for security issues:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>config
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>config
 </span></code></pre></div>
 <p>This checks for:</p>
 <table>

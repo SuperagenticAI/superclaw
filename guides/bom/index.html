@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="../../assets/favicon-32.png">
+      <link rel="icon" href="../../assets/logo.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
     
     
@@ -1868,6 +1868,8 @@ headers. Command argument values are omitted, including positional arguments and
 bodies. URL user information, paths, query parameters and fragments are omitted because any
 of them may carry credentials. This also applies to the agent launch command and custom
 command used as an agent label.</p>
+<p>These are specific omissions, not a guarantee that every retained name or metadata field is
+free of sensitive information. Review the generated inventory before sharing it.</p>
 <p>Each entry carries <code>genai:aibom:</code> properties: <code>genai:aibom:component</code> (<code>agent</code>, <code>model</code>,
 <code>mcp-server</code>, <code>skill</code>, <code>rules-file</code>, <code>tool</code>), <code>genai:aibom:source</code> (<code>project</code>,
 <code>agent-reported</code>, <code>superclaw</code>), and per-type fields such as <code>genai:aibom:transport</code>,
