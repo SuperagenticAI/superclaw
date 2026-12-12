@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      contents: read
+      contents: write # Attach the built distributions to the GitHub release.
       id-token: write
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -61,9 +61,41 @@ jobs:
       - name: Build distributions
         run: uv build --no-sources
 
+      - name: Attach GitHub release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          uv run --no-project --python 3.12 python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          repo, tag = os.environ["GITHUB_REPOSITORY"], os.environ["RELEASE_TAG"]
+          files = sorted([*Path("dist").glob("*.whl"), *Path("dist").glob("*.tar.gz")])
+          checksum = Path("dist/SHA256SUMS")
+          checksum.write_text("".join(
+              f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files
+          ))
+          release = json.loads(subprocess.check_output(
+              ["gh", "api", f"repos/{repo}/releases/tags/{tag}"], text=True
+          ))
+          existing = {asset["name"]: asset for asset in release["assets"]}
+          for path in [*files, checksum]:
+              if path.name in existing:
+                  digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+                  if existing[path.name].get("digest") != digest:
+                      raise SystemExit(f"Existing release asset differs: {path.name}")
+                  continue
+              subprocess.run(
+                  ["gh", "release", "upload", tag, str(path), "--repo", repo], check=True
+              )
+          PY
+
       - name: Publish distributions
         env:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
         run: |
           if [ -z "$UV_PUBLISH_TOKEN" ]; then unset UV_PUBLISH_TOKEN; fi
-          uv publish --trusted-publishing automatic --check-url https://pypi.org/simple/ dist/*
+          uv publish --trusted-publishing automatic --check-url https://pypi.org/simple/ dist/*.whl dist/*.tar.gz
