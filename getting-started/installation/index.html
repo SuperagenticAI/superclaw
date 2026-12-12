@@ -2028,13 +2028,13 @@
 <p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to run or install SuperClaw.
 SuperClaw requires Python 3.12 or later; uv can download a compatible interpreter for you.</p>
 <h2 id="run-without-a-permanent-installation">Run without a permanent installation<a class="headerlink" href="#run-without-a-permanent-installation" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.1<span class="w"> </span>superclaw<span class="w"> </span>--version
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.1<span class="w"> </span>superclaw<span class="w"> </span>doctor
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.0<span class="w"> </span>superclaw<span class="w"> </span>--version
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.0<span class="w"> </span>superclaw<span class="w"> </span>doctor
 </span></code></pre></div>
-<p>The version command prints <code>superclaw 0.3.1</code>. The doctor checks installed agent commands and
+<p>The version command prints <code>superclaw 0.3.0</code>. The doctor checks installed agent commands and
 whether authentication variables are set; it does not print their values.</p>
 <h2 id="install-the-cli">Install the CLI<a class="headerlink" href="#install-the-cli" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="s2">&quot;superclaw==0.3.1&quot;</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="s2">&quot;superclaw==0.3.0&quot;</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>superclaw<span class="w"> </span>--version
 </span></code></pre></div>
 <p>This creates an isolated tool environment. If <code>superclaw</code> is not on your PATH, run
@@ -2046,7 +2046,7 @@ whether authentication variables are set; it does not print their values.</p>
 checks the evaluation workflow, rather than the security of a real agent.</p>
 <h2 id="use-the-python-api-in-a-project">Use the Python API in a project<a class="headerlink" href="#use-the-python-api-in-a-project" title="Permanent link">&para;</a></h2>
 <p>From an existing uv project:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;superclaw==0.3.1&quot;</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;superclaw==0.3.0&quot;</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import superclaw; print(superclaw.__version__)&quot;</span>
 </span></code></pre></div>
 <p>Create a project with <code>uv init</code> first if needed. Keep optional libraries and harness adapters
@@ -2062,16 +2062,16 @@ in the same project environment as SuperClaw so they can be imported and discove
 <tbody>
 <tr>
 <td>Exact RFC 8785 JSON for ACS signing</td>
-<td><code>uv add "superclaw[acs]==0.3.1"</code></td>
+<td><code>uv add "superclaw[acs]==0.3.0"</code></td>
 </tr>
 <tr>
 <td>Optional CodeOptiX integration</td>
-<td><code>uv add "superclaw[codeoptix]==0.3.1"</code></td>
+<td><code>uv add "superclaw[codeoptix]==0.3.0"</code></td>
 </tr>
 </tbody>
 </table>
 <p>For a tool installation, add an extra by reinstalling the tool, for example
-<code>uv tool install --reinstall --python 3.12 "superclaw[acs]==0.3.1"</code>.
+<code>uv tool install --reinstall --python 3.12 "superclaw[acs]==0.3.0"</code>.
 The separate ACS Guardian and client need a shared environment; follow the
 <a href="../../guides/acs/#install-the-acs-tools">ACS installation guide</a>.</p>
 <h2 id="develop-from-source">Develop from source<a class="headerlink" href="#develop-from-source" title="Permanent link">&para;</a></h2>
@@ -2097,7 +2097,7 @@ Run commands through <code>uv run</code> to use that environment:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>superclaw
 </span></code></pre></div>
 <p>Reinstall the documented release:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--reinstall<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="s2">&quot;superclaw==0.3.1&quot;</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--reinstall<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span><span class="s2">&quot;superclaw==0.3.0&quot;</span>
 </span></code></pre></div>
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <h3 id="python-version">Python version<a class="headerlink" href="#python-version" title="Permanent link">&para;</a></h3>
