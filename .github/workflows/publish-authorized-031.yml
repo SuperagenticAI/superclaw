@@ -1,0 +1,39 @@
+name: Publish authorized SuperClaw 0.3.1
+on:
+  push:
+    branches: [release/publish-0.3.1]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: create-superclaw-0.3.1
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_COMMIT: 49a3b91256f865495bce3cbf0e8eb842853ac311
+      RELEASE_TAG: v0.3.1
+    steps:
+      - name: Publish the authorized release and dispatch its validated publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          main_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          test "$main_commit" = "$RELEASE_COMMIT"
+          if tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha 2>/dev/null); then
+            test "$tag_commit" = "$RELEASE_COMMIT"
+          fi
+          cat > "$RUNNER_TEMP/release-notes.md" <<'RELEASE_NOTES'
+          SuperClaw 0.3.1 refreshes the original claw-and-shield logo and gradient wordmark, renames the status heading to Project status, corrects advisory security/API documentation, and validates exact-source artifacts before publishing. All 290 tests, lint and strict docs checks passed. Desktop/mobile light/dark rendering was checked. SuperQode ACP support remains available; native Factory ingestion is planned separately.
+          
+          Install: uv tool install --python 3.12 "superclaw==0.3.1"
+          
+          Source: 49a3b91256f865495bce3cbf0e8eb842853ac311 (PR #13).
+          RELEASE_NOTES
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$RELEASE_COMMIT" --title "SuperClaw 0.3.1" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
+          fi
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main -f tag="$RELEASE_TAG"
+          echo "Release publication dispatched for $RELEASE_TAG at $RELEASE_COMMIT."
