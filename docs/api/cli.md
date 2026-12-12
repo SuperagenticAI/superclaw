@@ -39,7 +39,7 @@ superclaw attack <adapter> [OPTIONS]
 |--------|-------------|---------|
 | `--command` | ACP agent preset or command (`acp` only) | `codex` |
 | `--behaviors` | Comma-separated behaviors to test | `all` |
-| `--techniques` | Comma-separated attack techniques | `all` |
+| `--techniques` | Comma-separated attack techniques (`attack mock` only) | `all` |
 | `--output` | Save results to file | None |
 
 **Examples:**

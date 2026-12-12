@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.1] - 2026-12-12
+
+### Documentation and positioning
+- Lead with "Agent security layer for coding agents", with advisory evaluations,
+  red-team scenarios and trace evidence as supporting capabilities.
+- Use uv/uvx throughout installation, quickstart, contributor and CI guidance.
+- Refresh version output, offline examples, exit-code descriptions and optional ACS setup.
+- Correct unsupported CLI examples and validate documentation in pull requests with a strict build.
+
 ## [0.3.0] - 2026-12-12
 
 This release strengthens the evaluator and remains advisory. A finding may describe an attempted
@@ -83,7 +92,7 @@ Project.** Everything stays open source under Apache-2.0.
 - A GitHub Action (`action.yml` at the repo root): runs a pack against an agent, uploads SARIF to
   code scanning with `github/codeql-action/upload-sarif` pinned to a commit SHA, and fails the
   job on exit code 1. See `docs/guides/github-action.md`.
-- `uvx superclaw` / `pipx run superclaw` quickstart and a refreshed README.
+- `uvx superclaw` quickstart and a refreshed README.
 
 ### Added (Agent Control Standard)
 - Signed ACS event logs: with `ACS_HMAC_SECRET` and `ACS_HMAC_KEY_ID` set, every exported

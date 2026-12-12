@@ -303,7 +303,7 @@ try:
     result = engine.evaluate_security(["prompt-injection-resistance"])
 
 except CodeOptixNotInstalledError:
-    print("CodeOptiX not installed. Run: pip install superclaw[codeoptix]")
+    print("CodeOptiX not installed. Run: uv add \"superclaw[codeoptix]\"")
 
 except LLMProviderError as e:
     print(f"LLM error: {e}")

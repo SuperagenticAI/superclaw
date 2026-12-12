@@ -46,7 +46,8 @@ SuperClaw:
 
 ```bash
 git clone https://github.com/SuperagenticAI/superclaw && cd superclaw
-uv sync          # or: pip install -e .
+uv sync --frozen
+uv run --frozen superclaw --version
 ```
 
 Codex over ACP (`@agentclientprotocol/codex-acp` bundles the Codex CLI):

@@ -65,7 +65,7 @@ my-harness = "my_package.adapter:MyHarness"
 ```
 
 ```bash
-pip install my-package
+uv tool install --reinstall --with my-package "superclaw==0.3.1"
 superclaw harness list
 superclaw harness run --harness my-harness --agent <anything your adapter needs> \
   --harness-option key=value --authorized

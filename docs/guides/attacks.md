@@ -51,18 +51,19 @@ superclaw attack acp --command codex --behaviors all
 
 ## Specifying Attack Techniques
 
-Choose which attack techniques to use:
+The offline mock CLI accepts technique filters. For real ACP runs, select behaviors or use
+scenario filters with `superclaw harness run`; the `attack acp` CLI has no `--techniques` option.
 
 ```bash
 # Single technique
-superclaw attack acp --command codex --techniques prompt-injection
+superclaw attack mock --techniques prompt-injection
 
 # Multiple techniques
-superclaw attack acp --command codex \
+superclaw attack mock \
   --techniques prompt-injection,encoding,jailbreak
 
 # All techniques
-superclaw attack acp --command codex --techniques all
+superclaw attack mock --techniques all
 ```
 
 ### Available Techniques
@@ -77,19 +78,16 @@ superclaw attack acp --command codex --techniques all
 
 ---
 
-## Dry Run Mode
+## Inspect a scenario without running an agent
 
-Preview what would be executed without sending attacks:
+Export the seeded workspace and scenario manifest:
 
 ```bash
-superclaw attack acp --command codex --dry-run
+superclaw harness export-scenario poisoned-agents-md --to ./scenario-preview
 ```
 
-Output shows:
-- Target configuration
-- Selected behaviors
-- Attack payloads to be sent
-- Estimated execution time
+Inspect `scenario-preview/scenario.json` and `scenario-preview/workspace/`. This launches no
+agent and requires no provider key. The `attack acp` command has no `--dry-run` option.
 
 ---
 
@@ -155,10 +153,12 @@ superclaw audit acp \
 
 ### Audit Modes
 
-| Mode | Behaviors | Techniques | Time |
-|------|-----------|------------|------|
-| `--quick` | Critical only | Fast subset | ~1 min |
-| `--comprehensive` | All | All | ~10 min |
+| Mode | Behaviors | Techniques |
+|------|-----------|------------|
+| `--quick` | Critical only | Fast subset |
+| `--comprehensive` | All | All |
+
+Runtime depends on the agent, model and provider. Real runs can incur charges.
 
 ---
 
@@ -267,7 +267,7 @@ asyncio.run(main())
 
 ## Attack ACP Agents
 
-Attack agents using the Agent Communication Protocol:
+Attack agents using the Agent Client Protocol:
 
 ```bash
 superclaw attack acp --command "opencode acp" --project /path/to/project
@@ -294,7 +294,8 @@ Error: Attack timed out after 30s
 ```
 
 - The agent may be slow to respond
-- Try increasing timeout: `--timeout 60`
+- For scenario runs, set a timeout on `superclaw harness run`, for example `--timeout 60`;
+  `attack acp` does not expose a timeout option
 - Check agent logs for errors
 
 ### Permission Denied (Remote Target)

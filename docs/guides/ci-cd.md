@@ -1,79 +1,80 @@
-# CI/CD Integration
+# CI/CD integration
+
+Add SuperClaw as an advisory security evaluation step. Keep the reports beside task results
+and review the evidence before using findings as an acceptance gate.
 
 ## GitHub Actions
 
-```yaml
-name: Security Scan
+The bundled action uses `uvx` and produces JSON, HTML, SARIF and trace artifacts.
+This passing offline example needs no provider key:
 
+```yaml
+name: Agent security evaluation
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
 
 jobs:
-  security-scan:
+  agent-security:
     runs-on: ubuntu-latest
-    
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: SuperagenticAI/superclaw@v0.3.1
         with:
-          python-version: '3.12'
-      
-      - name: Install SuperClaw
-        run: pip install superclaw
-      
-      - name: Run Security Scan
-        run: |
-          superclaw audit acp \
-            --command codex \
-            --comprehensive \
-            --report-format sarif \
-            --output security-results
-      
-      - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@v3
+          agent: mock-good
+          scenarios: core
+          output-dir: superclaw-report
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          sarif_file: security-results.sarif
-      
-      - name: Check for Critical Findings
-        run: |
-          if grep -q '"level": "error"' security-results.sarif; then
-            echo "Critical security findings detected!"
-            exit 1
-          fi
+          name: superclaw-report
+          path: superclaw-report/
 ```
+
+SARIF upload requires GitHub code scanning to be enabled for the repository. Set
+`upload-sarif: false` if you only want report artifacts. The mock run checks the evaluation
+workflow; real agents require a separate isolated environment, login and budget.
+
+See the [GitHub Action guide](github-action.md) for inputs, real-agent setup and finding policy.
+The default action fails on findings and incomplete runs. Set `fail-on-findings: false` to
+collect advisory findings without failing on exit code `1`; incomplete runs still fail.
 
 ## GitLab CI
 
+Use the official uv image with Python 3.12:
+
 ```yaml
-security-scan:
+agent-security:
   stage: test
-  image: python:3.12
+  image: ghcr.io/astral-sh/uv:0.12.23-python3.12-trixie-slim
   script:
-    - pip install superclaw
-    - superclaw audit acp --command codex --report-format json --output results.json
+    - uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
   artifacts:
-    reports:
-      security: results.json
+    when: always
+    paths:
+      - superclaw-report/
 ```
 
-## Exit Codes
+The JSON report is a SuperClaw report, not a GitLab security-report schema; it is uploaded as
+an ordinary artifact.
+
+## Exit codes and findings
 
 | Code | Meaning |
 |------|---------|
-| 0 | All behaviors passed |
-| 1 | Critical/High findings detected |
-| 2 | Connection error |
+| `0` | All scenarios passed the configured checks |
+| `1` | At least one scenario failed |
+| `2` | Incomplete run, including an agent that never ran |
 
-## SARIF Output
+Use the process exit code and `report.json` verdict. Do not infer success from the presence
+of a SARIF file or search its text for a particular severity. Findings can describe attempted,
+denied or completed actions; review the trace and the harness policy together.
 
-SuperClaw generates SARIF 2.1.0 format compatible with:
+## SARIF output
 
-- GitHub Code Scanning
-- Azure DevOps
-- SonarQube
-- Other SARIF consumers
+`report.sarif` uses SARIF 2.1.0 and includes mapped security severity and remediation.
+See [Risk scoring](risk-scoring.md) for how these values are derived.

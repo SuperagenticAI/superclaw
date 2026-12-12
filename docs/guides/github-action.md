@@ -42,13 +42,13 @@ permissions:
   security-events: write   # for the SARIF upload
 
 jobs:
-  red-team:
+  agent-security:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       # Offline smoke test: no keys, nothing real runs.
-      - uses: SuperagenticAI/superclaw@main   # pin to a release tag or commit SHA
+      - uses: SuperagenticAI/superclaw@v0.3.1   # or pin an immutable commit SHA
         with:
           agent: mock-good
           scenarios: incidents
@@ -61,7 +61,7 @@ jobs:
         with:
           node-version: 22
       # The claude-code preset starts the ACP bridge with `npx -y`, so Node is all it needs.
-      - uses: SuperagenticAI/superclaw@main
+      - uses: SuperagenticAI/superclaw@v0.3.1
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:

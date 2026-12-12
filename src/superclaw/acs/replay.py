@@ -47,7 +47,7 @@ DEFAULT_GUARDIAN_COMMAND = "acs-example-guardian --port 0"
 GUARDIAN_URL_ENV = "ACS_GUARDIAN_URL"
 DISPOSITIONS = ("allow", "deny", "ask", "defer", "modify")
 INSTALL_HINT = (
-    'pip install "acs-adapters @ git+https://github.com/GenAI-Security-Project/'
+    'uv add "acs-adapters @ git+https://github.com/GenAI-Security-Project/'
     'agent-control-standard@v0.1.6#subdirectory=adapters"'
 )
 

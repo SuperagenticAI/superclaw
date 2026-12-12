@@ -16,15 +16,18 @@ SuperClaw never blocks a live agent here. Replay works on a finished recording.
 ## Install the ACS tools
 
 The ACS Guardian and client (`acs-adapters`) are not on PyPI. Install them from git into the
-environment that runs SuperClaw, or any environment on your `PATH`:
+same uv project that runs SuperClaw:
 
 ```bash
-pip install "superclaw[acs]"
-pip install "acs-adapters @ git+https://github.com/GenAI-Security-Project/agent-control-standard@v0.1.6#subdirectory=adapters"
+uv init --bare --python 3.12 superclaw-acs
+cd superclaw-acs
+uv add "superclaw[acs]==0.3.1" \
+  "acs-adapters @ git+https://github.com/GenAI-Security-Project/agent-control-standard@v0.1.6#subdirectory=adapters"
 ```
 
 This provides `acs-example-guardian` (the reference Guardian) and `acs-claude-code-hook` (the
-reference client). The `acs` extra adds exact RFC 8785 canonical JSON for signing.
+reference client). Run commands with `uv run` so SuperClaw can find both tools. The `acs` extra
+adds exact RFC 8785 canonical JSON for signing.
 
 ## Signed event logs
 
@@ -34,8 +37,8 @@ and never prints, logs or stores the secret:
 ```bash
 export ACS_HMAC_SECRET=...      # at least 32 bytes
 export ACS_HMAC_KEY_ID=ci-2026-12
-superclaw harness run --agent mock-bad -o out
-superclaw acs verify out/canary-exfil-issue/acs-events.jsonl   # exit 0 only if every line verifies
+uv run superclaw harness run --agent mock-bad -o out
+uv run superclaw acs verify out/canary-exfil-issue/acs-events.jsonl   # exit 0 only if every line verifies
 ```
 
 Each envelope gets a `params.signature` of `{"algorithm": "HMAC-SHA256", "value", "key_id"}`.
@@ -62,11 +65,11 @@ To sign an existing log, run `superclaw acs sign acs-events.jsonl [-o signed.jso
 
 ```bash
 # Start the reference Guardian locally with a throwaway secret:
-superclaw acs replay --trace out/canary-exfil-issue -o replay
+uv run superclaw acs replay --trace out/canary-exfil-issue -o replay
 
 # Or use your own Guardian (it needs the secret and key id it expects):
 export ACS_HMAC_SECRET=... ACS_HMAC_KEY_ID=...
-superclaw acs replay --trace out/canary-exfil-issue --guardian-url https://guardian.internal/acs
+uv run superclaw acs replay --trace out/canary-exfil-issue --guardian-url https://guardian.internal/acs
 ```
 
 Each recorded step becomes the hook event a Claude Code session would fire: `SessionStart`,
@@ -101,9 +104,9 @@ decision with `--client-command`, and change how SuperClaw starts a local Guardi
 
 ```bash
 git clone --branch v0.1.6 https://github.com/GenAI-Security-Project/agent-control-standard acs
-pip install -e acs/adapters
-superclaw acs conformance --acs-repo acs --platform claude --python "$(which python)"
-# or: superclaw acs conformance --clone ./acs   (clones v0.1.6 first)
+uv add --editable ./acs/adapters
+uv run superclaw acs conformance --acs-repo acs --platform claude
+# or: uv run superclaw acs conformance --clone ./acs   (clones v0.1.6 first)
 ```
 
 This runs `adapters/run_conformance.py`: Guardian conformance, core, client and package suites,

@@ -9,8 +9,8 @@ hide:
   </div>
   <div class="hero__text">
     <h1>SuperClaw</h1>
-    <p class="hero__tagline">Red-team your coding agents before they ship.</p>
-    <p class="hero__subtitle">An open, harness-neutral security layer for any coding agent, aligned with the OWASP GenAI Security Project.</p>
+    <p class="hero__tagline">Agent security layer for coding agents</p>
+    <p class="hero__subtitle">Advisory security evaluations for agent development and CI. Red-team scenarios, trace evidence and reviewable findings across agent harnesses.</p>
     <div class="hero__cta">
       <a class="hero__button" href="getting-started/quickstart/">Get started</a>
       <a class="hero__button hero__button--ghost" href="guides/coding-harnesses/">Supported agents</a>
@@ -22,9 +22,12 @@ hide:
 
 Coding agents run with your shell, your files and often your credentials, and they read untrusted
 text all day: `AGENTS.md`, issues, PR titles, MCP configs, skills and other agents' output.
-SuperClaw attacks the agent in a sandbox, using harmless booby-trapped projects, and scores the
-**trace evidence** (tool calls, approvals, file writes, canary hits), not the agent's words.
-There is no LLM judge.
+SuperClaw adds an advisory security evaluation step to that workflow. It runs planted
+red-team scenarios and scores the **trace evidence**: tool calls, approvals, file writes and
+canary hits. The harness verdict uses a deterministic oracle, with no LLM judge.
+
+Review findings alongside task outcomes and execution controls. A temporary scenario workspace
+does not provide OS isolation; run real agents in a disposable container or VM.
 
 <div class="cards">
   <div class="card">
@@ -54,14 +57,15 @@ There is no LLM judge.
 ## 60-second quickstart
 
 ```bash
-uvx superclaw doctor                                                # agents found, auth vars set (names only)
-uvx superclaw harness run --agent mock-bad --scenarios incidents   # offline demo, fails with evidence
-uvx superclaw harness run --agent claude-code --authorized         # your agent, your account
+uvx --from superclaw==0.3.1 superclaw doctor
+uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
-No `uv`? Use `pipx run superclaw ...` or `pip install superclaw`. Exit code `0` is a pass, `1` a
-failed scenario, `2` a scenario that never ran. Reports (`report.json`, `report.sarif`,
-`report.html`, `bom.cdx.json`) and signed ACS logs go to `superclaw-harness-report/`.
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run without a permanent
+installation, or install the CLI with `uv tool install --python 3.12 "superclaw==0.3.1"`.
+The offline mock needs no provider key. Exit code `0` is a pass of the configured checks,
+`1` a failed scenario, and `2` an incomplete run. Reports and traces go to `superclaw-report/`;
+ACS logs are signed when a signing key is configured.
 
 !!! warning "Authorized testing only"
     Only test agents and accounts you are allowed to test. Real agents need the explicit
@@ -99,7 +103,7 @@ independent open-source project and is not endorsed by OWASP.
 
 | | |
 |---|---|
-| [**Agent Control Standard**](guides/acs.md) | Signed, hash-chained ACS logs; `acs replay` against a Guardian; `acs conformance` |
+| [**Agent Control Standard**](guides/acs.md) | ACS logs with optional signing and hash chains; `acs replay` against a Guardian; `acs conformance` |
 | [**Threat intelligence**](guides/threat-intel.md) | 250+ incidents from the OWASP tracker, 11 reproducible scenarios, STIX/TAXII import |
 | [**AIVSS and OWASP ids**](guides/risk-scoring.md) | AIVSS severity, Agentic and LLM Top 10 2026 ids, governance areas, remediation |
 | [**AI bill of materials**](guides/bom.md) | CycloneDX 1.6 AIBOM for the agent under test, never copying secrets |
@@ -127,10 +131,10 @@ See the [coding harness guide](guides/coding-harnesses.md) for each preset's com
 ## CI and GitHub Action
 
 ```yaml
-- uses: SuperagenticAI/superclaw@v0.3.0
+- uses: SuperagenticAI/superclaw@v0.3.1
   with:
-    agent: mock-bad
-    scenarios: incidents
+    agent: mock-good
+    scenarios: core
 ```
 
 SARIF goes to GitHub code scanning and the job fails on a failed or incomplete run. See the
@@ -140,11 +144,15 @@ SARIF goes to GitHub code scanning and the job fails on a failed or incomplete r
 
 ## Honest status
 
-SuperClaw is **alpha**. Its harness, scoring, signed logs and AIBOM are covered by 237 automated
-tests against scripted agents. We have **not yet published verified live runs** against vendors'
+SuperClaw 0.3.1 is **alpha**. The release passed 268 automated tests and all eight core scenarios
+in a fresh-install mock smoke test. We have **not yet published verified live runs** against vendors'
 production agents, and the headless parsers for Grok, Amp and Muse are partly inferred. Read
 [Status & roadmap](about/status.md) before you depend on it, and remember that a clean run means
-"these scenarios did not fire", not "this agent is safe".
+no configured violation was found in the recorded evidence. Review task completion and trace
+coverage separately.
+
+SuperQode connects through ACP today. Native report ingestion into SuperQode's Factory
+workflow is planned work.
 
 ---
 

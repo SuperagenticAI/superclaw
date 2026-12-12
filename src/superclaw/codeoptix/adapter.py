@@ -147,7 +147,7 @@ def register_superclaw_behaviors() -> dict[str, type]:
         RuntimeError: If CodeOptiX is not installed
     """
     if not _codeoptix_available():
-        raise RuntimeError("CodeOptiX not installed. Install with: pip install codeoptix")
+        raise RuntimeError("CodeOptiX not installed. Install with: uv add 'superclaw[codeoptix]'")
 
     from codeoptix.behaviors import BEHAVIOR_REGISTRY as CODEOPTIX_REGISTRY
 

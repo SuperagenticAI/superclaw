@@ -1,4 +1,4 @@
-"""SuperClaw CLI - Agent Security Testing Framework."""
+"""SuperClaw CLI - Agent security layer for coding agents."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from rich.table import Table
 
 app = typer.Typer(
     name="superclaw",
-    help="SuperClaw: red-team your coding agents before they ship",
+    help="SuperClaw: agent security layer for coding agents",
     no_args_is_help=True,
 )
 
@@ -36,7 +36,7 @@ def _main(
         is_eager=True,
     ),
 ) -> None:
-    """SuperClaw: red-team your coding agents before they ship."""
+    """SuperClaw: agent security layer for coding agents."""
 
 
 console = Console()
@@ -1274,7 +1274,7 @@ def codeoptix_status():
         console.print(f"  • {len(BEHAVIOR_REGISTRY)} behaviors available")
     except ImportError:
         console.print("[yellow]✗ CodeOptiX not installed[/yellow]")
-        console.print("  Install with: pip install codeoptix")
+        console.print("  Install with: uv tool install --reinstall 'superclaw[codeoptix]'")
 
     # Check SuperClaw integration
     try:

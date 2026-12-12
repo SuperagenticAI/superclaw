@@ -50,12 +50,15 @@ Autonomous AI agents are being deployed with **high privilege**, **mutable behav
 
 ## Solution Overview: SuperClaw
 
-**SuperClaw** is a behavior-driven red-teaming and security evaluation framework for autonomous AI agents. It does not generate agents or run production workloads; it focuses exclusively on testing, auditing, and stress-testing existing agents **before** they are exposed to sensitive data, CI secrets or untrusted repositories.
+**SuperClaw** is an **agent security layer for coding agents**. It adds advisory evaluations,
+trace evidence and reviewable findings to agent development and CI. Red-teaming supplies
+controlled scenarios that exercise the boundaries of an agent and its harness.
 
 ### Core Principles
 
-- **Read-only, non-destructive testing**  
-  SuperClaw performs controlled simulations and evaluations. It does not modify production agents, execute real exploits, or introduce live malware.
+- **Controlled evaluation environments**
+  Scenarios use disposable workspaces and synthetic secrets. Real agents can still request or
+  execute commands, so use container or VM isolation, scoped credentials and network controls.
 
 - **Scenario-driven risk evaluation**  
   Known and emerging risk patterns (prompt injection, tool misuse, drift) are modeled as explicit test scenarios and executed against target agents.
@@ -83,7 +86,8 @@ SuperClaw does **not**:
 - Automate real-world exploitation
 - Replace runtime monitoring or enforcement systems
 
-It is a **pre-deployment and pre-exposure** red-teaming tool, not an agent framework.
+It is an advisory evaluation layer. Review findings alongside task outcomes, approval decisions
+and runtime controls before making an acceptance decision.
 
 ---
 

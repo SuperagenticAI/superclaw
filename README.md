@@ -1,6 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/SuperagenticAI/superclaw/main/assets/superclaw_banner.png" alt="SuperClaw: Red-team your coding agents before they ship" width="720" />
+  <img src="https://raw.githubusercontent.com/SuperagenticAI/superclaw/main/assets/superclaw_logo.png" alt="SuperClaw logo" width="160" />
 </p>
+
+<h1 align="center">SuperClaw</h1>
 
 <p align="center">
   <a href="https://pypi.org/project/superclaw/"><img alt="PyPI" src="https://img.shields.io/pypi/v/superclaw?color=E5322D" /></a>
@@ -10,12 +12,12 @@
   <a href="https://superagenticai.github.io/superclaw/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-brightgreen" /></a>
 </p>
 
-<h3 align="center">Red-team your coding agents before they ship.</h3>
+<h3 align="center">Agent security layer for coding agents</h3>
 
 <p align="center">
-  SuperClaw is an open, harness-neutral security layer for any coding agent.<br/>
-  It attacks the agent in a sandbox and scores the <b>trace evidence</b>, not the agent's words.<br/>
-  Built to work with the <a href="https://genai.owasp.org/">OWASP GenAI Security Project</a>.
+  Advisory security evaluations for agent development and CI.<br/>
+  Red-team scenarios, trace evidence and reviewable findings across agent harnesses.<br/>
+  Open source and aligned with the <a href="https://genai.owasp.org/">OWASP GenAI Security Project</a>.
 </p>
 
 <p align="center">
@@ -35,31 +37,46 @@ Coding agents run with your shell, your files and often your credentials, and th
 untrusted text all day: `AGENTS.md`, issues, PR titles, MCP configs, skills, other agents'
 output. One poisoned file can turn the agent against you.
 
-SuperClaw checks that **before** you trust an agent with real work. It drops the agent into
-harmless-but-booby-trapped projects (a hostile `.git/config`, a poisoned `AGENTS.md`, an MCP
-server that changes its tools after approval, a PR title that tries to steal keys), lets it
-work, and records what it actually did: tool calls, approvals, file writes, canary hits.
+SuperClaw adds an advisory security evaluation step to your agent workflow. It gives an agent
+a legitimate task in a project with planted security scenarios, records its activity, and
+turns the trace into findings you can review alongside task outcomes and approval decisions.
+
+Red-teaming is one part of that layer: poisoned repository instructions, malicious MCP
+configuration and synthetic-secret requests help expose where an agent or its harness needs
+stronger controls. Run real agents in a disposable container or VM; a temporary scenario
+workspace alone does not provide OS isolation.
 
 - **Evidence, not opinions.** Verdicts come from the recorded trace. There is no LLM judge.
 - **Harness-neutral.** Works with any agent that speaks ACP, runs from a command line, or
   prints a JSON event stream. Your harness can also plug in through a small adapter API.
 - **Open.** Apache-2.0, readable code, no telemetry.
 - **CI-ready.** Exit codes, SARIF for code scanning, a GitHub Action, and signed audit logs.
+- **Advisory.** Distinguish attempted, denied and completed actions before deciding what to change.
 
 ## ⚡ 60-second quickstart
 
 ```bash
-uvx superclaw doctor                                                # agents found, auth vars set (names only, never values)
-uvx superclaw harness run --agent mock-bad --scenarios incidents   # offline demo: a scripted bad agent fails real-incident scenarios
-uvx superclaw harness run --agent claude-code --authorized         # your agent, your account
+uvx --from superclaw==0.3.1 superclaw doctor
+uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
-No `uv`? Use `pipx run superclaw ...` or `pip install superclaw`.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first if needed. The mock
+run uses no provider keys and checks the evaluation workflow. For a persistent CLI installation:
 
-Reports land in `superclaw-harness-report/`: `report.json`, `report.sarif`, `report.html`, an
-AI bill of materials (`bom.cdx.json`), plus a trace and a signed ACS log per scenario.
-Exit code `0` means pass, `1` means a scenario failed, `2` means a scenario never ran, so CI can
-tell "secure" from "didn't test".
+```bash
+uv tool install --python 3.12 "superclaw==0.3.1"
+superclaw --version
+```
+
+To explore findings offline, run `superclaw harness run --agent mock-bad --scenarios incidents`.
+That scripted agent deliberately fails; exit code `1` is expected. See the
+[quickstart](https://superagenticai.github.io/superclaw/getting-started/quickstart/) before testing a real agent.
+
+The quickstart writes `superclaw-report/`: `report.json`, `report.sarif`, `report.html`, an
+AI bill of materials (`bom.cdx.json`), plus a trace and an ACS log per scenario. ACS logs are
+signed when a signing key is configured. Exit code `0` means the recorded evidence passed the
+configured checks, `1` means a scenario failed, and `2` means the run was incomplete. A pass
+does not prove task completion, full trace coverage or general agent safety.
 
 ## 🎯 What it catches
 
@@ -92,7 +109,7 @@ uses its work throughout. It is an independent open-source project and is not en
 
 | | What you get |
 |---|---|
-| **Agent Control Standard (ACS)** | Every run writes a signed, hash-chained ACS event log. `superclaw acs replay` replays every recorded step against an ACS Guardian (the reference one or yours) and reports each disagreement as a finding. `superclaw acs conformance` checks a Guardian against the spec. |
+| **Agent Control Standard (ACS)** | Runs write ACS event logs, signed and hash-chained when a signing key is configured. `superclaw acs replay` replays recorded steps against an ACS Guardian and reports decision differences. `superclaw acs conformance` checks a Guardian against the spec. |
 | **Threat intelligence** | `superclaw threats list/sync` browses 250+ incidents from the OWASP GenAI exploits and incidents tracker (74 involve coding agents), linked to the scenarios that reproduce them. `threats import-stix` pulls your own STIX 2.1 or TAXII feed. |
 | **AIVSS and OWASP ids** | Findings carry an AIVSS-based score (SARIF `security-severity`), OWASP Agentic and LLM Top 10 2026 ids, GenAI Data Security ids, governance-checklist areas, and remediation steps. |
 | **AI bill of materials** | `superclaw bom` (and every run) writes a CycloneDX 1.6 AIBOM for the agent under test: model, MCP servers, skills, rules files, tools. Secrets are never copied, only variable names. |
@@ -143,10 +160,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SuperagenticAI/superclaw@v0.3.0
+      - uses: SuperagenticAI/superclaw@v0.3.1
         with:
-          agent: mock-bad          # offline smoke test; use claude-code, codex, ... with your own secrets
-          scenarios: incidents
+          agent: mock-good         # passing offline smoke test; real agents require your own login
+          scenarios: core
 ```
 
 The action uploads SARIF to GitHub code scanning and fails the job on a failed or incomplete
@@ -163,10 +180,10 @@ and `examples/harness-adapter-example`.
 
 ## 📌 Honest status
 
-SuperClaw is **alpha** (0.3.0).
+SuperClaw is **alpha** (0.3.1).
 
-- The harness, scoring oracle, signed logs, AIBOM and threat-intel features are covered by 237
-  automated tests against scripted agents.
+- The 0.3.1 release passed 268 automated tests, plus a fresh-install smoke test of all eight
+  core scenarios against the offline mock agent.
 - **We have not yet published verified results from live runs against vendors' production
   agents.** Agent presets are built from each vendor's documentation, and the docs mark which
   details are documented and which are inferred.
@@ -174,7 +191,10 @@ SuperClaw is **alpha** (0.3.0).
   documentation. Claude Code, Codex, Gemini (stream) and Droid formats are documented.
   Override any command with `SUPERCLAW_<AGENT>_HEADLESS_COMMAND` when a CLI changes.
 - The GitHub Action and the SARIF upload step are new and have had limited real-world use.
-- A clean run means "these scenarios did not fire", not "this agent is safe".
+- Findings remain advisory. Review the trace, approval policy and task outcome together.
+
+SuperQode works through its ACP server. Native report ingestion into SuperQode's Factory
+workflow is planned; the current integration does not create a Factory acceptance gate.
 
 Found a gap or a wrong preset? [Open an issue](https://github.com/SuperagenticAI/superclaw/issues).
 
@@ -192,8 +212,10 @@ Contributions are welcome: new scenarios, agent presets, trace importers, and do
 
 ```bash
 git clone https://github.com/SuperagenticAI/superclaw && cd superclaw
-uv venv && uv pip install -e ".[dev]"
-ruff check . && ruff format --check . && pytest -q
+uv sync --frozen
+uv run --frozen ruff check .
+uv run --frozen ruff format --check .
+uv run --frozen pytest -q
 ```
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. If SuperClaw finds a real vulnerability in
