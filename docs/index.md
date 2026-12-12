@@ -5,7 +5,7 @@ hide:
 
 <div class="hero">
   <div class="hero__logo">
-    <img src="assets/logo.png" alt="SuperClaw logo" />
+    <img src="assets/superclaw-logo.png" alt="SuperClaw logo" />
   </div>
   <div class="hero__text">
     <h1>SuperClaw</h1>
