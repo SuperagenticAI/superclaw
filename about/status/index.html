@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Red-team your coding agents before they ship. Open, harness-neutral security testing aligned with the OWASP GenAI Security Project.">
+        <meta name="description" content="Agent security layer for coding agents. Advisory evaluations, red-team scenarios and trace evidence, aligned with the OWASP GenAI Security Project.">
       
       
         <meta name="author" content="Superagentic AI">
@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon-32.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -1481,6 +1481,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#security-changes-in-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security changes in 0.3.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-proven" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1769,6 +1780,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#security-changes-in-030" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security changes in 0.3.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-proven" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1859,15 +1881,27 @@
 
 
 <h1 id="status-roadmap">Status &amp; roadmap<a class="headerlink" href="#status-roadmap" title="Permanent link">&para;</a></h1>
-<p>SuperClaw 0.2.0 is <strong>alpha</strong>. Here is what to rely on and what to double-check.</p>
+<p>SuperClaw 0.3.1 is <strong>alpha</strong>: an advisory agent security layer for coding agents.
+Red-team scenarios, trace scoring and evidence reports support review during agent development
+and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.</p>
 <h2 id="solid">Solid<a class="headerlink" href="#solid" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The harness runner, trace format, deterministic scoring oracle and exit codes</li>
 <li>Signed, hash-chained ACS logs, <code>acs replay</code> and <code>acs conformance</code></li>
 <li>Threat-intel catalogue, STIX import, AIVSS and OWASP id mapping, SARIF and HTML reports</li>
 <li>CycloneDX 1.6 AIBOM output (validated against the strict schema)</li>
-<li>237 automated tests against scripted agents, on Python 3.12 and 3.13</li>
+<li>The 0.3.1 release passed 268 automated tests on Python 3.12; a fresh PyPI installation
+  also passed all eight core scenarios against the offline mock agent</li>
 </ul>
+<h2 id="security-changes-in-030">Security changes in 0.3.0<a class="headerlink" href="#security-changes-in-030" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Failed processes, protocol errors and lifecycle-only traces cannot receive passing harness verdicts.</li>
+<li>Signed-log v2 authenticates complete ACS records, their order and expected record count.</li>
+<li>Target environments exclude evaluator signing configuration and TAXII credentials.</li>
+<li>AI-BOM output omits command arguments and credential-bearing URL components.</li>
+</ul>
+<p>Older envelope-only signed logs fail verification. Re-export or re-sign a trusted original;
+see the <a href="../../guides/acs/#signed-event-logs">ACS migration guidance</a>.</p>
 <h2 id="not-yet-proven">Not yet proven<a class="headerlink" href="#not-yet-proven" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Live runs.</strong> No verified results have been published from runs against vendors' production
@@ -1882,6 +1916,8 @@
 <li>Published live-run results for the major agents, with raw traces</li>
 <li>More incident scenarios as the OWASP tracker grows</li>
 <li>More trace importers and harness adapters contributed by the community</li>
+<li>Native advisory report ingestion into SuperQode's Factory workflow; SuperQode already
+  connects through the ACP preset, but Factory ingestion and acceptance gating have not shipped</li>
 </ul>
 <p>Have a request? <a href="https://github.com/SuperagenticAI/superclaw/issues">Open an issue</a>.</p>
 
@@ -1996,10 +2032,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
       
     
   </body>

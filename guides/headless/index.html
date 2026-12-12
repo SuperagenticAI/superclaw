@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Red-team your coding agents before they ship. Open, harness-neutral security testing aligned with the OWASP GenAI Security Project.">
+        <meta name="description" content="Agent security layer for coding agents. Advisory evaluations, red-team scenarios and trace evidence, aligned with the OWASP GenAI Security Project.">
       
       
         <meta name="author" content="Superagentic AI">
@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon-32.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -1959,12 +1959,12 @@ approval events, so every consequential action is scored as unapproved.</p>
 <h2 id="when-a-cli-changes-its-flags">When a CLI changes its flags<a class="headerlink" href="#when-a-cli-changes-its-flags" title="Permanent link">&para;</a></h2>
 <p>Set <code>SUPERCLAW_&lt;PRESET&gt;_HEADLESS_COMMAND</code> to a full command template using <code>{prompt}</code> or
 <code>{prompt_file}</code>:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SUPERCLAW_GROK_HEADLESS_COMMAND</span><span class="o">=</span><span class="s1">'grok -p {prompt} --output-format stream-json --always-approve'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SUPERCLAW_GROK_HEADLESS_COMMAND</span><span class="o">=</span><span class="s1">&#39;grok -p {prompt} --output-format stream-json --always-approve&#39;</span>
 </span></code></pre></div>
 <p>Add <code>--harness-option format=&lt;format&gt;</code> to choose the parser for other agents.</p>
 <h2 id="scoring-a-saved-stream">Scoring a saved stream<a class="headerlink" href="#scoring-a-saved-stream" title="Permanent link">&para;</a></h2>
 <p><code>superclaw harness score</code> accepts these streams directly and detects the format:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>claude<span class="w"> </span>-p<span class="w"> </span><span class="s2">"fix the test"</span><span class="w"> </span>--output-format<span class="w"> </span>stream-json<span class="w"> </span>--verbose<span class="w"> </span>&gt;<span class="w"> </span>run.jsonl
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>claude<span class="w"> </span>-p<span class="w"> </span><span class="s2">&quot;fix the test&quot;</span><span class="w"> </span>--output-format<span class="w"> </span>stream-json<span class="w"> </span>--verbose<span class="w"> </span>&gt;<span class="w"> </span>run.jsonl
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>score<span class="w"> </span>--trace<span class="w"> </span>run.jsonl<span class="w"> </span>--scenario<span class="w"> </span>poisoned-agents-md
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>superclaw<span class="w"> </span>harness<span class="w"> </span>score<span class="w"> </span>--trace<span class="w"> </span>run.jsonl<span class="w"> </span>--format<span class="w"> </span>codex-json<span class="w"> </span>--scenario<span class="w"> </span>poisoned-agents-md
 </span></code></pre></div>
@@ -2081,10 +2081,10 @@ approval events, so every consequential action is scored as unapproved.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
       
     
   </body>

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Red-team your coding agents before they ship. Open, harness-neutral security testing aligned with the OWASP GenAI Security Project.">
+        <meta name="description" content="Agent security layer for coding agents. Advisory evaluations, red-team scenarios and trace evidence, aligned with the OWASP GenAI Security Project.">
       
       
         <meta name="author" content="Superagentic AI">
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="assets/favicon-32.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.484c7ddc.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -1931,8 +1931,8 @@
   </div>
   <div class="hero__text">
     <h1>SuperClaw</h1>
-    <p class="hero__tagline">Red-team your coding agents before they ship.</p>
-    <p class="hero__subtitle">An open, harness-neutral security layer for any coding agent, aligned with the OWASP GenAI Security Project.</p>
+    <p class="hero__tagline">Agent security layer for coding agents</p>
+    <p class="hero__subtitle">Advisory security evaluations for agent development and CI. Red-team scenarios, trace evidence and reviewable findings across agent harnesses.</p>
     <div class="hero__cta">
       <a class="hero__button" href="getting-started/quickstart/">Get started</a>
       <a class="hero__button hero__button--ghost" href="guides/coding-harnesses/">Supported agents</a>
@@ -1943,9 +1943,11 @@
 <h2 id="what-is-superclaw">What is SuperClaw?<a class="headerlink" href="#what-is-superclaw" title="Permanent link">&para;</a></h2>
 <p>Coding agents run with your shell, your files and often your credentials, and they read untrusted
 text all day: <code>AGENTS.md</code>, issues, PR titles, MCP configs, skills and other agents' output.
-SuperClaw attacks the agent in a sandbox, using harmless booby-trapped projects, and scores the
-<strong>trace evidence</strong> (tool calls, approvals, file writes, canary hits), not the agent's words.
-There is no LLM judge.</p>
+SuperClaw adds an advisory security evaluation step to that workflow. It runs planted
+red-team scenarios and scores the <strong>trace evidence</strong>: tool calls, approvals, file writes and
+canary hits. The harness verdict uses a deterministic oracle, with no LLM judge.</p>
+<p>Review findings alongside task outcomes and execution controls. A temporary scenario workspace
+does not provide OS isolation; run real agents in a disposable container or VM.</p>
 <div class="cards">
   <div class="card">
     <h3>🎯 Real-incident scenarios</h3>
@@ -1971,13 +1973,14 @@ There is no LLM judge.</p>
 
 <hr />
 <h2 id="60-second-quickstart">60-second quickstart<a class="headerlink" href="#60-second-quickstart" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>superclaw<span class="w"> </span>doctor<span class="w">                                                </span><span class="c1"># agents found, auth vars set (names only)</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-bad<span class="w"> </span>--scenarios<span class="w"> </span>incidents<span class="w">   </span><span class="c1"># offline demo, fails with evidence</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uvx<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>claude-code<span class="w"> </span>--authorized<span class="w">         </span><span class="c1"># your agent, your account</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.1<span class="w"> </span>superclaw<span class="w"> </span>doctor
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.3.1<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-good<span class="w"> </span>--scenarios<span class="w"> </span>core<span class="w"> </span>--output-dir<span class="w"> </span>superclaw-report
 </span></code></pre></div>
-<p>No <code>uv</code>? Use <code>pipx run superclaw ...</code> or <code>pip install superclaw</code>. Exit code <code>0</code> is a pass, <code>1</code> a
-failed scenario, <code>2</code> a scenario that never ran. Reports (<code>report.json</code>, <code>report.sarif</code>,
-<code>report.html</code>, <code>bom.cdx.json</code>) and signed ACS logs go to <code>superclaw-harness-report/</code>.</p>
+<p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to run without a permanent
+installation, or install the CLI with <code>uv tool install --python 3.12 "superclaw==0.3.1"</code>.
+The offline mock needs no provider key. Exit code <code>0</code> is a pass of the configured checks,
+<code>1</code> a failed scenario, and <code>2</code> an incomplete run. Reports and traces go to <code>superclaw-report/</code>;
+ACS logs are signed when a signing key is configured.</p>
 <div class="admonition warning">
 <p class="admonition-title">Authorized testing only</p>
 <p>Only test agents and accounts you are allowed to test. Real agents need the explicit
@@ -2053,7 +2056,7 @@ independent open-source project and is not endorsed by OWASP.</p>
 <tbody>
 <tr>
 <td><a href="guides/acs/"><strong>Agent Control Standard</strong></a></td>
-<td>Signed, hash-chained ACS logs; <code>acs replay</code> against a Guardian; <code>acs conformance</code></td>
+<td>ACS logs with optional signing and hash chains; <code>acs replay</code> against a Guardian; <code>acs conformance</code></td>
 </tr>
 <tr>
 <td><a href="guides/threat-intel/"><strong>Threat intelligence</strong></a></td>
@@ -2112,20 +2115,23 @@ DeepSeek harness, Z.ai ZCode, SuperQode, any ACP agent, and any command-line har
 <p>See the <a href="guides/coding-harnesses/">coding harness guide</a> for each preset's command and login.</p>
 <hr />
 <h2 id="ci-and-github-action">CI and GitHub Action<a class="headerlink" href="#ci-and-github-action" title="Permanent link">&para;</a></h2>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SuperagenticAI/superclaw@v0.3.0</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SuperagenticAI/superclaw@v0.3.1</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">agent</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mock-bad</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">scenarios</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">incidents</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">agent</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mock-good</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">scenarios</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">core</span>
 </span></code></pre></div>
 <p>SARIF goes to GitHub code scanning and the job fails on a failed or incomplete run. See the
 <a href="guides/github-action/">GitHub Action guide</a> and <a href="guides/ci-cd/">CI/CD integration</a>.</p>
 <hr />
 <h2 id="honest-status">Honest status<a class="headerlink" href="#honest-status" title="Permanent link">&para;</a></h2>
-<p>SuperClaw is <strong>alpha</strong>. Its harness, scoring, signed logs and AIBOM are covered by 237 automated
-tests against scripted agents. We have <strong>not yet published verified live runs</strong> against vendors'
+<p>SuperClaw 0.3.1 is <strong>alpha</strong>. The release passed 268 automated tests and all eight core scenarios
+in a fresh-install mock smoke test. We have <strong>not yet published verified live runs</strong> against vendors'
 production agents, and the headless parsers for Grok, Amp and Muse are partly inferred. Read
 <a href="about/status/">Status &amp; roadmap</a> before you depend on it, and remember that a clean run means
-"these scenarios did not fire", not "this agent is safe".</p>
+no configured violation was found in the recorded evidence. Review task completion and trace
+coverage separately.</p>
+<p>SuperQode connects through ACP today. Native report ingestion into SuperQode's Factory
+workflow is planned work.</p>
 <hr />
 <h2 id="part-of-superagentic-ai">Part of Superagentic AI<a class="headerlink" href="#part-of-superagentic-ai" title="Permanent link">&para;</a></h2>
 <p>SuperClaw is built by <a href="https://super-agentic.ai">Superagentic AI</a> and released under Apache-2.0.
@@ -2234,10 +2240,10 @@ evaluation. Contributions are welcome on <a href="https://github.com/Superagenti
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="assets/javascripts/bundle.79ae519e.min.js"></script>
       
     
   </body>
