@@ -4,6 +4,7 @@
 
 ### Documentation and positioning
 - Refine the original chrome claw/shield logo and gradient SuperClaw wordmark, with a matching mark-only header and favicon asset.
+- Preserve the square logo's aspect ratio and restore readable homepage buttons in light and dark themes.
 - Lead with "Agent security layer for coding agents", with advisory evaluations,
   red-team scenarios and trace evidence as supporting capabilities.
 - Use uv/uvx throughout installation, quickstart, contributor and CI guidance.
