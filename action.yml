@@ -1,4 +1,4 @@
-name: "SuperClaw coding-agent red team"
+name: "SuperClaw agent security layer"
 description: >
   Run SuperClaw scenario packs against a coding agent, upload SARIF to GitHub code
   scanning, and fail the job when a scenario fails (exit code 1).

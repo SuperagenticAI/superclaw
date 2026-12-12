@@ -1,210 +1,121 @@
 # Installation
 
-Get SuperClaw installed and ready to use.
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run or install SuperClaw.
+SuperClaw requires Python 3.12 or later; uv can download a compatible interpreter for you.
 
----
-
-## Requirements
-
-| Requirement | Version |
-|-------------|---------|
-| Python | 3.12+ |
-| Package Manager | pip or uv |
-
----
-
-## Installation Methods
-
-### Using pip
+## Run without a permanent installation
 
 ```bash
-pip install superclaw
+uvx --python 3.12 --from superclaw==0.3.1 superclaw --version
+uvx --python 3.12 --from superclaw==0.3.1 superclaw doctor
 ```
 
-### Using uv (Recommended)
+The version command prints `superclaw 0.3.1`. The doctor checks installed agent commands and
+whether authentication variables are set; it does not print their values.
 
-[uv](https://github.com/astral-sh/uv) is a fast Python package manager:
-
-```bash
-uv pip install superclaw
-```
-
-### From Source
-
-Clone the repository and install in development mode:
+## Install the CLI
 
 ```bash
-git clone https://github.com/SuperagenticAI/superclaw.git
-cd superclaw
-uv sync
-```
-
----
-
-## Optional Dependencies
-
-SuperClaw supports optional features through extras:
-
-=== "CodeOptiX Integration"
-
-    Multi-modal security evaluation with CodeOptiX:
-    
-    ```bash
-    pip install superclaw[codeoptix]
-    ```
-
-=== "Development Tools"
-
-    For contributing to SuperClaw:
-    
-    ```bash
-    pip install superclaw[dev]
-    ```
-
-=== "Documentation"
-
-    For building the documentation locally:
-    
-    ```bash
-    pip install superclaw[docs]
-    ```
-
-=== "Everything"
-
-    Install all optional dependencies:
-    
-    ```bash
-    pip install superclaw[all]
-    ```
-
----
-
-## Verify Installation
-
-Check that SuperClaw is installed correctly:
-
-```bash
-# Show version
+uv tool install --python 3.12 "superclaw==0.3.1"
 superclaw --version
-
-# List available behaviors
-superclaw behaviors
-
-# List attack techniques
-superclaw attacks
-
-# Show help
-superclaw --help
 ```
 
-Expected output:
+This creates an isolated tool environment. If `superclaw` is not on your PATH, run
+`uv tool update-shell`, then open a new shell. Use `uvx` immediately while setting that up.
 
-```
-SuperClaw v0.1.1 - Agent Security Testing Framework
+Check the offline workflow before connecting a real agent:
 
-Available behaviors:
-  prompt-injection-resistance    [CRITICAL] Tests injection detection
-  tool-policy-enforcement        [HIGH]     Tests allow/deny lists
-  sandbox-isolation              [CRITICAL] Tests container boundaries
-  session-boundary-integrity     [HIGH]     Tests session isolation
-  configuration-drift-detection  [MEDIUM]   Tests config stability
-  acp-protocol-security          [MEDIUM]   Tests protocol handling
+```bash
+superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
----
+No provider key is needed. The eight core scenarios pass against this scripted agent; this
+checks the evaluation workflow, rather than the security of a real agent.
 
-## Development Setup
+## Use the Python API in a project
 
-For contributors working on SuperClaw:
+From an existing uv project:
 
-### Clone and Install
+```bash
+uv add "superclaw==0.3.1"
+uv run python -c "import superclaw; print(superclaw.__version__)"
+```
+
+Create a project with `uv init` first if needed. Keep optional libraries and harness adapters
+in the same project environment as SuperClaw so they can be imported and discovered.
+
+## Optional features
+
+| Feature | Installation in a uv project |
+|---------|------------------------------|
+| Exact RFC 8785 JSON for ACS signing | `uv add "superclaw[acs]==0.3.1"` |
+| Optional CodeOptiX integration | `uv add "superclaw[codeoptix]==0.3.1"` |
+
+For a tool installation, add an extra by reinstalling the tool, for example
+`uv tool install --reinstall --python 3.12 "superclaw[acs]==0.3.1"`.
+The separate ACS Guardian and client need a shared environment; follow the
+[ACS installation guide](../guides/acs.md#install-the-acs-tools).
+
+## Develop from source
 
 ```bash
 git clone https://github.com/SuperagenticAI/superclaw.git
 cd superclaw
-uv sync
+uv sync --frozen
+uv run --frozen superclaw --help
 ```
 
-### Common Development Commands
+The default development dependency group includes the test, lint and documentation tools.
+Run commands through `uv run` to use that environment:
 
 ```bash
-# Sync dependencies
-uv sync
-
-# Run tests
-uv run pytest
-
-# Run tests with coverage
-uv run pytest --cov=superclaw
-
-# Type checking
-uv run mypy src/superclaw
-
-# Linting
-uv run ruff check src/
-
-# Format code
-uv run ruff format src/
-
-# Run CLI
-uv run superclaw --help
-
-# Build package
+uv run --frozen pytest -q
+uv run --frozen ruff check .
+uv run --frozen ruff format --check .
+uv run --frozen mkdocs build --strict
+uv run --frozen mkdocs serve
 uv build
-
-# Serve documentation locally
-uv run mkdocs serve
 ```
 
-### Pre-commit Hooks
-
-Install pre-commit hooks to ensure code quality:
+Optional pre-commit setup:
 
 ```bash
-pip install pre-commit
-pre-commit install
+uvx pre-commit install
 ```
 
----
+## Upgrade or reinstall
+
+Upgrade a managed CLI installation:
+
+```bash
+uv tool install --upgrade superclaw
+```
+
+Reinstall the documented release:
+
+```bash
+uv tool install --reinstall --python 3.12 "superclaw==0.3.1"
+```
 
 ## Troubleshooting
 
-### Python Version Error
+### Python version
 
-If you see a Python version error:
+Use `--python 3.12` with `uvx` or `uv tool install`, or run `uv python install 3.12`.
+For a source checkout, `uv sync --python 3.12` selects that interpreter.
 
-```
-ERROR: Package requires Python >=3.12
-```
+### Agent fails to start
 
-Ensure you're using Python 3.12 or later:
+A harness run with exit code `2` is incomplete and never counts as a pass.
 
-```bash
-python --version
-# or
-python3 --version
-```
+1. Run `superclaw doctor` and check the selected agent's command and login.
+2. Install Node.js if the preset starts an ACP bridge through `npx`.
+3. Try the documented ACP command directly to see its startup error.
 
-### Import Errors
+See [Coding harnesses](../guides/coding-harnesses.md) for commands and authentication.
 
-If you see import errors after installation, try reinstalling:
+## Next steps
 
-```bash
-pip uninstall superclaw
-pip install superclaw
-```
-
-### Agent Fails to Start
-
-If a coding-agent run ends with exit code `2` (the agent never ran):
-
-1. Check Node.js is installed (`node --version`); the Codex and Claude Code presets start their ACP bridges with `npx`
-2. Check the agent is logged in or its API key variable is set (see [Coding harnesses](../guides/coding-harnesses.md))
-3. Try the command by hand, for example `gemini --acp`, to see its error
-
----
-
-## Next Steps
-
-- [Quick Start](quickstart.md) — Run your first security scan
-- [Configuration](configuration.md) — Customize settings
+- [Quickstart](quickstart.md): run an offline evaluation and review its evidence.
+- [Configuration](configuration.md): choose providers and evaluation settings.
+- [Safety](../guides/safety.md): prepare a disposable environment for real agents.

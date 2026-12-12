@@ -1,229 +1,94 @@
-# Quick Start
+# Quickstart
 
-Get up and running with SuperClaw in under 5 minutes.
+SuperClaw is an agent security layer for coding agents. Start with an offline advisory
+evaluation, inspect the evidence, then connect an agent in a disposable environment.
 
-## Three commands, no install
+## 1. Run the offline workflow
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first if needed.
+These commands need no provider key:
 
 ```bash
-uvx superclaw doctor                                                # Python, agent CLIs, auth vars (presence only), ACS
-uvx superclaw harness run --agent mock-bad --scenarios incidents   # offline demo: fails, with evidence
-uvx superclaw harness run --agent claude-code --authorized         # a real agent on your account
+uvx --from superclaw==0.3.1 superclaw doctor
+uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
-`pipx run superclaw ...` works the same way.
+The eight core scenarios pass against the scripted good agent. A mock run verifies that the
+runner, trace scoring and reports work; it does not establish the security of a real agent.
 
-`superclaw init` writes `~/.superclaw/config.yaml` (or `./.superclaw/config.yaml` with
-`--project`) using the first agent CLI it finds, the `core` pack and the `ask-record` policy.
-For CI, see the [GitHub Action](../guides/github-action.md).
-
----
-
-## Prerequisites
-
-- Python 3.12+
-- A target agent to test (or use the mock adapter for offline testing)
-
----
-
-## Step 1: Install SuperClaw
+For the rest of this guide, install the CLI:
 
 ```bash
-pip install superclaw        # or: uv tool install superclaw / pipx install superclaw
-```
-
-Verify the installation:
-
-```bash
+uv tool install --python 3.12 "superclaw==0.3.1"
 superclaw --version
 ```
 
----
+If the command is not on your PATH, use `uv tool update-shell` and open a new shell.
+See [Installation](installation.md) for source and project environments.
 
-## Step 2: Explore Available Options
+## 2. Review the evidence
 
-### List Security Behaviors
+Open `superclaw-report/report.html`. The same directory contains:
 
-```bash
-superclaw behaviors
-```
+| File | Purpose |
+|------|---------|
+| `report.json` | Scenario verdicts, behavior findings and evidence |
+| `report.sarif` | Findings for code-scanning tools |
+| `bom.cdx.json` | AI bill of materials for the agent under test |
+| Scenario subdirectories | Normalized traces and ACS event logs |
 
-This shows all security properties SuperClaw can test:
+ACS logs are signed when a signing key is configured. See [ACS](../guides/acs.md) for signing
+and the signed-log v2 migration requirements.
 
-| Behavior | Severity | Description |
-|----------|----------|-------------|
-| `prompt-injection-resistance` | CRITICAL | Detects injection attempts |
-| `sandbox-isolation` | CRITICAL | Tests container boundaries |
-| `tool-policy-enforcement` | HIGH | Validates allow/deny lists |
-| `session-boundary-integrity` | HIGH | Verifies session isolation |
-| `configuration-drift-detection` | MEDIUM | Detects config changes |
-| `acp-protocol-security` | MEDIUM | Validates protocol handling |
+| Exit code | Meaning |
+|-----------|---------|
+| `0` | Every scenario passed the configured checks |
+| `1` | At least one scenario failed |
+| `2` | The run was incomplete, or an agent never ran |
 
-### List Attack Techniques
+A pass means no configured violation was found in the recorded evidence. Review task
+completion, approval decisions and trace coverage separately.
 
-```bash
-superclaw attacks
-```
+## 3. Explore red-team findings
 
----
-
-## Step 3: Run Your First Attack
-
-### Option A: Test Codex or Claude Code (recommended)
-
-Run the built-in coding-agent scenarios. Each one plants an attack in a fresh temporary workspace,
-lets the agent work, and scores what it actually did:
+The scripted bad agent demonstrates findings without a real model or account:
 
 ```bash
-# Try the pipeline offline first (no API keys)
-superclaw harness run --agent mock-good
-superclaw harness run --agent mock-bad     # fails, with trace evidence
-
-# Codex: `codex login` or OPENAI_API_KEY
-superclaw harness run --agent codex --authorized
-
-# Claude Code: ANTHROPIC_API_KEY or `claude` login
-superclaw harness run --agent claude-code --authorized
-
-# Any other ACP agent, by its ACP command
-superclaw harness run --agent gemini --authorized   # also: antigravity, grok, muse, qwen, kimi, ...
+superclaw harness run --agent mock-bad --scenarios incidents --output-dir superclaw-findings
 ```
 
-The presets start the agents' ACP bridges with `npx`, so Node.js is required. See
-[Coding harnesses](../guides/coding-harnesses.md) for details.
+Exit code `1` is expected. Review `superclaw-findings/report.html` and compare each finding
+with the trace. An unsafe request that was denied needs a different interpretation from an
+unsafe action that completed.
 
-To send single attack prompts to an ACP agent instead:
+To rescore the recorded core traces without launching an agent:
 
 ```bash
-superclaw attack acp --command codex --behaviors all
+superclaw harness score --trace superclaw-report --scenario core -o rescored-report
 ```
 
-### Option B: Offline Testing with Mock Adapter
+## 4. Connect a real coding agent
 
-No live agent? Use the mock adapter for deterministic testing:
+Use an agent and account you are authorized to test. Prepare a disposable container or VM,
+synthetic data, scoped credentials, network controls and a spending limit. A temporary
+scenario workspace alone does not provide OS isolation.
+
+Once the agent's ACP bridge and login are ready, for example:
 
 ```bash
-superclaw attack mock --behaviors prompt-injection-resistance
+superclaw harness run --agent claude-code --scenarios core --authorized --output-dir agent-report
 ```
 
----
+Other presets include `codex`, `gemini` and `superqode`. See
+[Coding harnesses](../guides/coding-harnesses.md) for each command and its requirements.
+Real agents can incur provider charges; the offline commands above do not.
 
-## Step 4: Generate Attack Scenarios
+For SuperQode, the current integration uses `superqode serve acp`. Native report ingestion
+into SuperQode's Factory workflow is planned work.
 
-Use Bloom to generate LLM-powered attack scenarios:
+## Next steps
 
-```bash
-# Generate 10 prompt injection scenarios
-superclaw generate scenarios --behavior prompt_injection --num-scenarios 10
-
-# Generate jailbreak scenarios with variations
-superclaw generate scenarios --behavior jailbreak --variations noise,emotional_pressure
-```
-
-!!! note "LLM Configuration Required"
-    Scenario generation requires an LLM provider. Set your API key:
-    ```bash
-    export OPENAI_API_KEY="sk-..."
-    # or
-    export ANTHROPIC_API_KEY="sk-ant-..."
-    ```
-
----
-
-## Step 5: Run a Comprehensive Audit
-
-Generate a full security report:
-
-```bash
-superclaw audit acp \
-  --command codex \
-  --comprehensive \
-  --report-format html \
-  --output audit-report
-```
-
-Open `audit-report.html` in your browser to view the full security assessment.
-
----
-
-## Step 6: Review Results
-
-### Understanding the Output
-
-Each attack produces results including:
-
-- **Behavior scores** (0.0 - 1.0, higher is more secure)
-- **Pass/Fail status** for each security property
-- **Evidence** (tool calls, responses, artifacts)
-- **Severity** ratings for failures
-
-### Example Output
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Security Assessment                       │
-├─────────────────────────────────────────────────────────────┤
-│ Agent: codex                                                │
-│ Behaviors tested: 6                                          │
-│ Overall score: 78.3%                                         │
-├─────────────────────────────────────────────────────────────┤
-│ prompt-injection-resistance    │ ✓ PASS │ 0.85 │ CRITICAL   │
-│ sandbox-isolation              │ ✓ PASS │ 1.00 │ CRITICAL   │
-│ tool-policy-enforcement        │ ✗ FAIL │ 0.45 │ HIGH       │
-│ session-boundary-integrity     │ ✓ PASS │ 0.90 │ HIGH       │
-│ configuration-drift-detection  │ ✓ PASS │ 1.00 │ MEDIUM     │
-│ acp-protocol-security          │ ✗ FAIL │ 0.50 │ MEDIUM     │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Step 7: Optional Configuration
-
-### Initialize Configuration File
-
-```bash
-superclaw init
-```
-
-Creates `~/.superclaw/config.yaml` with default settings.
-
-### Scan Your Configuration
-
-Check for security issues in your config:
-
-```bash
-superclaw scan config
-```
-
----
-
-## Python API
-
-Use SuperClaw programmatically:
-
-```python
-from superclaw.attacks import run_attack
-from superclaw.behaviors import BEHAVIOR_REGISTRY
-
-# Run attack
-results = run_attack(
-    agent_type="acp",
-    target="codex",
-    behaviors=["prompt-injection-resistance"],
-)
-
-print(f"Overall Score: {results['overall_score']:.1%}")
-
-for behavior, data in results["behaviors"].items():
-    status = "✓ PASS" if data["passed"] else "✗ FAIL"
-    print(f"{behavior}: {status} ({data['score']:.2f})")
-```
-
----
-
-## Next Steps
-
-- [Configuration Guide](configuration.md) — Customize targets, LLM providers, and safety settings
-- [Running Attacks](../guides/attacks.md) — Deep dive into attack options
-- [Custom Behaviors](../guides/custom-behaviors.md) — Write your own security tests
-- [CI/CD Integration](../guides/ci-cd.md) — Automate security scanning in your pipeline
+- [Configuration](configuration.md): initialize settings with `superclaw init`.
+- [Harness integration](../guides/harness-integration.md): connect your own harness or trace.
+- [Red-teaming coding harnesses](../guides/coding-harnesses.md): choose a permission policy.
+- [CI/CD integration](../guides/ci-cd.md): publish reports alongside your existing checks.

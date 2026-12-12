@@ -1,5 +1,5 @@
 site_name: SuperClaw Documentation
-site_description: Red-team your coding agents before they ship. Open, harness-neutral security testing aligned with the OWASP GenAI Security Project.
+site_description: Agent security layer for coding agents. Advisory evaluations, red-team scenarios and trace evidence, aligned with the OWASP GenAI Security Project.
 site_author: Superagentic AI
 site_url: https://superagenticai.github.io/superclaw/
 repo_url: https://github.com/SuperagenticAI/superclaw

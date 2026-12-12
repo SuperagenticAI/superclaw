@@ -1,6 +1,8 @@
 # Status & roadmap
 
-SuperClaw 0.2.0 is **alpha**. Here is what to rely on and what to double-check.
+SuperClaw 0.3.1 is **alpha**: an advisory agent security layer for coding agents.
+Red-team scenarios, trace scoring and evidence reports support review during agent development
+and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.
 
 ## Solid
 
@@ -8,7 +10,18 @@ SuperClaw 0.2.0 is **alpha**. Here is what to rely on and what to double-check.
 - Signed, hash-chained ACS logs, `acs replay` and `acs conformance`
 - Threat-intel catalogue, STIX import, AIVSS and OWASP id mapping, SARIF and HTML reports
 - CycloneDX 1.6 AIBOM output (validated against the strict schema)
-- 237 automated tests against scripted agents, on Python 3.12 and 3.13
+- The 0.3.1 release passed 268 automated tests on Python 3.12; a fresh PyPI installation
+  also passed all eight core scenarios against the offline mock agent
+
+## Security changes in 0.3.0
+
+- Failed processes, protocol errors and lifecycle-only traces cannot receive passing harness verdicts.
+- Signed-log v2 authenticates complete ACS records, their order and expected record count.
+- Target environments exclude evaluator signing configuration and TAXII credentials.
+- AI-BOM output omits command arguments and credential-bearing URL components.
+
+Older envelope-only signed logs fail verification. Re-export or re-sign a trusted original;
+see the [ACS migration guidance](../guides/acs.md#signed-event-logs).
 
 ## Not yet proven
 
@@ -24,5 +37,7 @@ SuperClaw 0.2.0 is **alpha**. Here is what to rely on and what to double-check.
 - Published live-run results for the major agents, with raw traces
 - More incident scenarios as the OWASP tracker grows
 - More trace importers and harness adapters contributed by the community
+- Native advisory report ingestion into SuperQode's Factory workflow; SuperQode already
+  connects through the ACP preset, but Factory ingestion and acceptance gating have not shipped
 
 Have a request? [Open an issue](https://github.com/SuperagenticAI/superclaw/issues).

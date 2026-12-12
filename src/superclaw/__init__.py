@@ -1,6 +1,6 @@
-"""SuperClaw: red-team your coding agents before they ship."""
+"""SuperClaw: agent security layer for coding agents."""
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 __author__ = "Superagentic AI"
 
 from superclaw.attacks import ATTACK_REGISTRY

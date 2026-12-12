@@ -144,7 +144,7 @@ def check_acs(guardian_url: str | None = None) -> list[Check]:
             "ok" if importlib.util.find_spec("rfc8785") else "info",
             "installed"
             if importlib.util.find_spec("rfc8785")
-            else "not installed (pip install 'superclaw[acs]'); "
+            else "not installed (uv tool install --reinstall 'superclaw[acs]'); "
             "signing uses the built-in canonical JSON",
         )
     ]
