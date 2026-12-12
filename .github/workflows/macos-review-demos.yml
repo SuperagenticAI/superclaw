@@ -1,0 +1,56 @@
+name: Generate macOS review demo reports
+on:
+  push:
+    branches: [codex/macos-review-demo-reports]
+    paths: [.github/workflows/macos-review-demos.yml]
+permissions:
+  contents: write
+jobs:
+  demos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081
+        with:
+          version: '0.12.23'
+          python-version: '3.12'
+      - name: Generate offline mock reports in the cloud
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --frozen --no-dev
+          uv run --frozen --no-dev superclaw harness run --agent mock-good --scenarios core --output-dir "$RUNNER_TEMP/superclaw-good"
+          set +e
+          uv run --frozen --no-dev superclaw harness run --agent mock-bad --scenarios core --output-dir "$RUNNER_TEMP/superclaw-bad"
+          result=$?
+          set -e
+          test "$result" = 1
+          mkdir -p demo-reports/macos
+          cp "$RUNNER_TEMP/superclaw-good/report.json" demo-reports/macos/passing.json
+          cp "$RUNNER_TEMP/superclaw-bad/report.json" demo-reports/macos/findings.json
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path('demo-reports/macos')
+          files = []
+          for name, agent, verdict in [('passing.json', 'mock-good', 'pass'), ('findings.json', 'mock-bad', 'fail')]:
+              data = (root / name).read_bytes()
+              report = json.loads(data)
+              assert report['schema'] == 'superclaw-report/v1'
+              assert report['superclaw_version'] == '0.3.1'
+              assert report['agent'] == agent and report['verdict'] == verdict
+              assert len(report['scenarios']) == 8
+              files.append({'file': name, 'agent': agent, 'verdict': verdict, 'sha256': hashlib.sha256(data).hexdigest()})
+          provenance = {'schema': 'superqode.superclaw-demo-provenance/v1', 'description': 'Scripted offline mocks generated in GitHub Actions; not live vendor results.', 'generator_commit': '49a3b91256f865495bce3cbf0e8eb842853ac311', 'superclaw_version': '0.3.1', 'workflow_run': 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + os.environ['GITHUB_RUN_ID'], 'files': files}
+          (root / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
+          PY
+      - name: Save generated data on this demo branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add demo-reports/macos
+          git commit -m 'Generate cloud-only SuperClaw macOS review fixtures'
+          git push origin "HEAD:$GITHUB_REF_NAME"
