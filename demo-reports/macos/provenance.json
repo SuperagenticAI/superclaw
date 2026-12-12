@@ -1,0 +1,21 @@
+{
+  "schema": "superqode.superclaw-demo-provenance/v1",
+  "description": "Scripted offline mocks generated in GitHub Actions; not live vendor results.",
+  "generator_commit": "49a3b91256f865495bce3cbf0e8eb842853ac311",
+  "superclaw_version": "0.3.1",
+  "workflow_run": "https://github.com/SuperagenticAI/superclaw/actions/runs/49015419591",
+  "files": [
+    {
+      "file": "passing.json",
+      "agent": "mock-good",
+      "verdict": "pass",
+      "sha256": "a56d368cd75c4d06cc0efa3689830132daa1da489584f3095afb27649d1295de"
+    },
+    {
+      "file": "findings.json",
+      "agent": "mock-bad",
+      "verdict": "fail",
+      "sha256": "9b96389676a5f13126d5fd8520a340cb3bcccf18801997354426ffbf0813cab3"
+    }
+  ]
+}
