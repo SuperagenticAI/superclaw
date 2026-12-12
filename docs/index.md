@@ -57,12 +57,12 @@ does not provide OS isolation; run real agents in a disposable container or VM.
 ## 60-second quickstart
 
 ```bash
-uvx --from superclaw==0.3.1 superclaw doctor
-uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+uvx --from superclaw==0.3.0 superclaw doctor
+uvx --from superclaw==0.3.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
 Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run without a permanent
-installation, or install the CLI with `uv tool install --python 3.12 "superclaw==0.3.1"`.
+installation, or install the CLI with `uv tool install --python 3.12 "superclaw==0.3.0"`.
 The offline mock needs no provider key. Exit code `0` is a pass of the configured checks,
 `1` a failed scenario, and `2` an incomplete run. Reports and traces go to `superclaw-report/`;
 ACS logs are signed when a signing key is configured.
@@ -131,7 +131,7 @@ See the [coding harness guide](guides/coding-harnesses.md) for each preset's com
 ## CI and GitHub Action
 
 ```yaml
-- uses: SuperagenticAI/superclaw@v0.3.1
+- uses: SuperagenticAI/superclaw@v0.3.0
   with:
     agent: mock-good
     scenarios: core
@@ -144,7 +144,7 @@ SARIF goes to GitHub code scanning and the job fails on a failed or incomplete r
 
 ## Honest status
 
-SuperClaw 0.3.1 is **alpha**. The release passed 268 automated tests and all eight core scenarios
+SuperClaw 0.3.0 is **alpha**. The release passed 268 automated tests and all eight core scenarios
 in a fresh-install mock smoke test. We have **not yet published verified live runs** against vendors'
 production agents, and the headless parsers for Grok, Amp and Muse are partly inferred. Read
 [Status & roadmap](about/status.md) before you depend on it, and remember that a clean run means

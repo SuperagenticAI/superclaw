@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SuperagenticAI/superclaw@v0.3.1
+      - uses: SuperagenticAI/superclaw@v0.3.0
         with:
           agent: mock-good
           scenarios: core
@@ -52,7 +52,7 @@ agent-security:
   stage: test
   image: ghcr.io/astral-sh/uv:0.12.23-python3.12-trixie-slim
   script:
-    - uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+    - uvx --from superclaw==0.3.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
   artifacts:
     when: always
     paths:

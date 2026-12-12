@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.3.1] - 2026-12-12
+## [Unreleased]
 
 ### Documentation and positioning
 - Lead with "Agent security layer for coding agents", with advisory evaluations,

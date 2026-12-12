@@ -9,8 +9,8 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first if n
 These commands need no provider key:
 
 ```bash
-uvx --from superclaw==0.3.1 superclaw doctor
-uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+uvx --from superclaw==0.3.0 superclaw doctor
+uvx --from superclaw==0.3.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
 The eight core scenarios pass against the scripted good agent. A mock run verifies that the
@@ -19,7 +19,7 @@ runner, trace scoring and reports work; it does not establish the security of a 
 For the rest of this guide, install the CLI:
 
 ```bash
-uv tool install --python 3.12 "superclaw==0.3.1"
+uv tool install --python 3.12 "superclaw==0.3.0"
 superclaw --version
 ```
 
