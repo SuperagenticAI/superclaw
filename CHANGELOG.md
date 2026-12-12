@@ -3,6 +3,7 @@
 ## [0.3.1] - 2026-12-12
 
 ### Documentation and positioning
+- Refine the original chrome claw/shield logo and gradient SuperClaw wordmark, with a matching mark-only header and favicon asset.
 - Lead with "Agent security layer for coding agents", with advisory evaluations,
   red-team scenarios and trace evidence as supporting capabilities.
 - Use uv/uvx throughout installation, quickstart, contributor and CI guidance.
