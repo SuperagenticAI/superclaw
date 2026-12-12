@@ -41,9 +41,20 @@ superclaw acs verify out/canary-exfil-issue/acs-events.jsonl   # exit 0 only if 
 Each envelope gets a `params.signature` of `{"algorithm": "HMAC-SHA256", "value", "key_id"}`.
 The key is derived per session with HKDF-SHA256 (`info` is the session id), and the signed bytes
 are the JCS form of the envelope without its signature. These signatures verify with the ACS
-reference code. Each record's `superclaw.log_chain` links it to the line before, so `verify`
-also catches dropped or reordered lines. `report.json` records whether the logs were signed and
-with which key id.
+reference code. Signed-log v2 adds a separate HMAC over each complete record, including the
+expected decision, observed outcome, record index, total count and previous-record hash. This
+protects the `superclaw` sidecar as well as the ACS request, and detects edits, missing metadata,
+reordering and truncation (including a removed tail). `report.json` records whether logs were
+signed and with which key id.
+
+`acs verify` requires complete signed-log v2 records. Older envelope-only signatures do not
+prove log completeness and fail verification. Re-export or re-sign a trusted original log;
+re-signing an untrusted copy cannot establish what happened in the original run. Bare ACS
+envelopes are wrapped when signed so they receive the same whole-record protection.
+
+Target subprocesses do not inherit `ACS_*` configuration or SuperClaw's TAXII credentials.
+This separates evaluator credentials from the target's environment; it does not isolate a
+target running as the same OS user. Use a separate container or VM for adversarial execution.
 
 To sign an existing log, run `superclaw acs sign acs-events.jsonl [-o signed.jsonl]`.
 

@@ -9,9 +9,10 @@ The scheme matches the ACS reference adapters (Apache-2.0, see NOTICE):
 * the signature object is ``{"algorithm": "HMAC-SHA256", "value": <base64>,
   "key_id": <ACS_HMAC_KEY_ID>}`` inside ``params``.
 
-On top of the per-envelope signatures SuperClaw keeps a log chain in each
-record's ``superclaw`` sidecar (``log_chain``): SHA-256 over the previous link
-and the signed bytes, so a dropped, reordered or edited line is detectable.
+On top of the ACS envelope signatures, signed-log v2 authenticates each entire
+record, including the decision sidecar, position, total count and previous
+record hash. Verification requires this complete-log evidence: envelope-only
+signatures cannot establish ordering or detect a truncated tail.
 
 The secret comes from ``ACS_HMAC_SECRET`` and the label from
 ``ACS_HMAC_KEY_ID``. Neither value is ever logged, printed or written to a
@@ -35,6 +36,7 @@ KEY_ID_ENV = "ACS_HMAC_KEY_ID"
 MIN_SECRET_BYTES = 32
 ALGORITHM = "HMAC-SHA256"
 CHAIN_SEED = "0" * 64
+LOG_VERSION = 2
 
 
 class SigningMaterialError(ValueError):
@@ -128,7 +130,12 @@ def signing_input(envelope: Mapping[str, Any]) -> bytes:
 
 def _session_id(envelope: Mapping[str, Any]) -> str:
     params = envelope.get("params") or {}
-    return str((params.get("metadata") or {}).get("session_id", ""))
+    if not isinstance(params, Mapping):
+        raise ValueError("ACS params must be an object")
+    metadata = params.get("metadata") or {}
+    if not isinstance(metadata, Mapping):
+        raise ValueError("ACS metadata must be an object")
+    return str(metadata.get("session_id", ""))
 
 
 def sign_envelope(envelope: dict[str, Any], material: SigningMaterial) -> dict[str, Any]:
@@ -149,7 +156,11 @@ def verify_envelope(envelope: Mapping[str, Any], material: SigningMaterial) -> b
     if not isinstance(container, Mapping):
         return False
     sig = container.get("signature")
-    if not isinstance(sig, Mapping) or sig.get("algorithm") != ALGORITHM:
+    if (
+        not isinstance(sig, Mapping)
+        or sig.get("algorithm") != ALGORITHM
+        or sig.get("key_id") != material.key_id
+    ):
         return False
     value = sig.get("value")
     if not isinstance(value, str) or not value:
@@ -169,19 +180,45 @@ def verify_envelope(envelope: Mapping[str, Any], material: SigningMaterial) -> b
     return hmac.compare_digest(expected, provided)
 
 
-def _link(previous: str, envelope: Mapping[str, Any]) -> str:
-    return hashlib.sha256(previous.encode("ascii") + signing_input(envelope)).hexdigest()
+def _record_input(record: Mapping[str, Any]) -> bytes:
+    sidecar = record.get("superclaw") or {}
+    return canonicalize(
+        {
+            **record,
+            "superclaw": {k: v for k, v in sidecar.items() if k != "log_signature"},
+        }
+    )
+
+
+def _record_digest(record: Mapping[str, Any], material: SigningMaterial) -> bytes:
+    session_id = _session_id(record["request"])
+    key = derive_session_key(material.secret, f"superclaw-signed-log/v{LOG_VERSION}/{session_id}")
+    return hmac.new(key, _record_input(record), hashlib.sha256).digest()
 
 
 def sign_records(records: list[dict[str, Any]], material: SigningMaterial) -> list[dict[str, Any]]:
-    """Sign every ``request`` in an exported log and add the ``log_chain`` sidecar links."""
+    """Sign ACS requests and authenticate the complete, ordered record set.
+
+    Bare ACS envelopes are wrapped so they receive the same completeness
+    protection. Request signatures remain compatible with ACS reference code.
+    """
     previous = CHAIN_SEED
-    for record in records:
-        request = record.get("request", record)
+    for index, record in enumerate(records, start=1):
+        if "request" not in record:
+            record = {"request": record, "superclaw": {}}
+            records[index - 1] = record
+        request = record["request"]
         sign_envelope(request, material)
-        previous = _link(previous, request)
-        if "request" in record:
-            record.setdefault("superclaw", {})["log_chain"] = previous
+        sidecar = record.setdefault("superclaw", {})
+        sidecar.update(
+            log_version=LOG_VERSION, log_index=index, log_count=len(records), log_chain=previous
+        )
+        sidecar["log_signature"] = {
+            "algorithm": ALGORITHM,
+            "key_id": material.key_id,
+            "value": base64.b64encode(_record_digest(record, material)).decode("ascii"),
+        }
+        previous = hashlib.sha256(canonicalize(record)).hexdigest()
     return records
 
 
@@ -218,31 +255,57 @@ class VerifyResult:
 
 
 def verify_records(records: list[dict[str, Any]], material: SigningMaterial) -> VerifyResult:
-    """Check every signature and, where present, the log chain. Lines are numbered from 1."""
+    """Verify request and record signatures, order and signed total count.
+
+    Legacy envelope-only logs must be re-signed by their trusted producer;
+    they cannot pass this complete-log verification. Lines are numbered from 1.
+    """
     result = VerifyResult()
     previous = CHAIN_SEED
     for lineno, record in enumerate(records, start=1):
         result.total += 1
+        if not isinstance(record, Mapping):
+            result.invalid_lines.append(lineno)
+            continue
         request = record.get("request", record)
-        sig = (request.get("params") or {}).get("signature")
+        params = request.get("params") if isinstance(request, Mapping) else None
+        sig = params.get("signature") if isinstance(params, Mapping) else None
         if not isinstance(sig, Mapping):
             result.unsigned_lines.append(lineno)
             continue
         result.signed += 1
         result.key_ids.add(str(sig.get("key_id", "")))
-        if verify_envelope(request, material):
+        envelope_valid = verify_envelope(request, material)
+        sidecar = record.get("superclaw")
+        record_valid = False
+        try:
+            if not isinstance(sidecar, Mapping) or "request" not in record:
+                raise ValueError("missing signed-log metadata")
+            signature = sidecar.get("log_signature")
+            if isinstance(signature, Mapping):
+                provided = base64.b64decode(signature.get("value", ""), validate=True)
+                record_valid = (
+                    signature.get("algorithm") == ALGORITHM
+                    and signature.get("key_id") == material.key_id
+                    and hmac.compare_digest(_record_digest(record, material), provided)
+                )
+            if (
+                type(sidecar.get("log_version")) is not int
+                or sidecar["log_version"] != LOG_VERSION
+                or type(sidecar.get("log_index")) is not int
+                or sidecar["log_index"] != lineno
+                or type(sidecar.get("log_count")) is not int
+                or sidecar["log_count"] != len(records)
+                or sidecar.get("log_chain") != previous
+            ):
+                result.chain_breaks.append(lineno)
+            previous = hashlib.sha256(canonicalize(record)).hexdigest()
+        except (TypeError, ValueError, KeyError, AttributeError):
+            result.chain_breaks.append(lineno)
+        if envelope_valid and record_valid:
             result.valid += 1
         else:
             result.invalid_lines.append(lineno)
-        try:
-            previous_link = _link(previous, request)
-        except (TypeError, ValueError):
-            result.chain_breaks.append(lineno)
-            continue
-        chain = (record.get("superclaw") or {}).get("log_chain")
-        if chain is not None and chain != previous_link:
-            result.chain_breaks.append(lineno)
-        previous = previous_link
     return result
 
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+- Prevent command/headless subprocess failures, protocol errors and lifecycle-only traces from
+  receiving passing harness verdicts, including when an imported trace claims success.
+- Signed-log v2 authenticates complete ACS records, including decision sidecars, positions,
+  counts and chained hashes. Verification rejects legacy envelope-only logs, missing integrity
+  metadata and truncated tails; trusted older logs must be re-exported or re-signed.
+- Exclude evaluator `ACS_*` configuration and TAXII credentials from ACP, command, headless
+  and client-terminal target environments while retaining agent provider login variables.
+- Omit command arguments and URL userinfo, paths, queries and fragments from AI-BOM output,
+  including agent launch commands and command-based labels.
+
 ## [0.2.0] - 2026-12-10
 
 Headline: **security testing for coding agents, tightly aligned with the OWASP GenAI Security
