@@ -1,6 +1,8 @@
 # Status & roadmap
 
-SuperClaw 0.3.1 is **alpha**: an advisory agent security layer for coding agents.
+The latest published package is SuperClaw 0.3.0, which is **alpha**. The repository and
+documentation now lead with **Agent security layer for coding agents**; updated package
+metadata and CLI wording are prepared for the next release.
 Red-team scenarios, trace scoring and evidence reports support review during agent development
 and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.
 
@@ -10,7 +12,7 @@ and CI. Runtime permissions, isolation and task acceptance remain responsibiliti
 - Signed, hash-chained ACS logs, `acs replay` and `acs conformance`
 - Threat-intel catalogue, STIX import, AIVSS and OWASP id mapping, SARIF and HTML reports
 - CycloneDX 1.6 AIBOM output (validated against the strict schema)
-- The 0.3.1 release passed 268 automated tests on Python 3.12; a fresh PyPI installation
+- The 0.3.0 release passed 268 automated tests on Python 3.12; a fresh PyPI installation
   also passed all eight core scenarios against the offline mock agent
 
 ## Security changes in 0.3.0

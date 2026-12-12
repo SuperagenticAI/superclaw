@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # Offline smoke test: no keys, nothing real runs.
-      - uses: SuperagenticAI/superclaw@v0.3.1   # or pin an immutable commit SHA
+      - uses: SuperagenticAI/superclaw@v0.3.0   # or pin an immutable commit SHA
         with:
           agent: mock-good
           scenarios: incidents
@@ -61,7 +61,7 @@ jobs:
         with:
           node-version: 22
       # The claude-code preset starts the ACP bridge with `npx -y`, so Node is all it needs.
-      - uses: SuperagenticAI/superclaw@v0.3.1
+      - uses: SuperagenticAI/superclaw@v0.3.0
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:

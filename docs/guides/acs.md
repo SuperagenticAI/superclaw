@@ -21,7 +21,7 @@ same uv project that runs SuperClaw:
 ```bash
 uv init --bare --python 3.12 superclaw-acs
 cd superclaw-acs
-uv add "superclaw[acs]==0.3.1" \
+uv add "superclaw[acs]==0.3.0" \
   "acs-adapters @ git+https://github.com/GenAI-Security-Project/agent-control-standard@v0.1.6#subdirectory=adapters"
 ```
 
