@@ -1935,9 +1935,18 @@ and never prints, logs or stores the secret:</p>
 <p>Each envelope gets a <code>params.signature</code> of <code>{"algorithm": "HMAC-SHA256", "value", "key_id"}</code>.
 The key is derived per session with HKDF-SHA256 (<code>info</code> is the session id), and the signed bytes
 are the JCS form of the envelope without its signature. These signatures verify with the ACS
-reference code. Each record's <code>superclaw.log_chain</code> links it to the line before, so <code>verify</code>
-also catches dropped or reordered lines. <code>report.json</code> records whether the logs were signed and
-with which key id.</p>
+reference code. Signed-log v2 adds a separate HMAC over each complete record, including the
+expected decision, observed outcome, record index, total count and previous-record hash. This
+protects the <code>superclaw</code> sidecar as well as the ACS request, and detects edits, missing metadata,
+reordering and truncation (including a removed tail). <code>report.json</code> records whether logs were
+signed and with which key id.</p>
+<p><code>acs verify</code> requires complete signed-log v2 records. Older envelope-only signatures do not
+prove log completeness and fail verification. Re-export or re-sign a trusted original log;
+re-signing an untrusted copy cannot establish what happened in the original run. Bare ACS
+envelopes are wrapped when signed so they receive the same whole-record protection.</p>
+<p>Target subprocesses do not inherit <code>ACS_*</code> configuration or SuperClaw's TAXII credentials.
+This separates evaluator credentials from the target's environment; it does not isolate a
+target running as the same OS user. Use a separate container or VM for adversarial execution.</p>
 <p>To sign an existing log, run <code>superclaw acs sign acs-events.jsonl [-o signed.jsonl]</code>.</p>
 <h2 id="replay-against-a-guardian">Replay against a Guardian<a class="headerlink" href="#replay-against-a-guardian" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Start the reference Guardian locally with a throwaway secret:</span>
