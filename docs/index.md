@@ -127,7 +127,7 @@ See the [coding harness guide](guides/coding-harnesses.md) for each preset's com
 ## CI and GitHub Action
 
 ```yaml
-- uses: SuperagenticAI/superclaw@v0.2.0
+- uses: SuperagenticAI/superclaw@v0.3.0
   with:
     agent: mock-bad
     scenarios: incidents

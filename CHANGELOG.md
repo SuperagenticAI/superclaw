@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-12
+
+This release strengthens the evaluator and remains advisory. A finding may describe an attempted
+or denied action; a pass does not prove task completion or complete trace coverage.
 
 ### Security
 - Prevent command/headless subprocess failures, protocol errors and lifecycle-only traces from
