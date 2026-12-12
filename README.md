@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/SuperagenticAI/superclaw/main/assets/superclaw_logo.png" alt="SuperClaw logo" width="160" />
+  <img src="https://raw.githubusercontent.com/SuperagenticAI/superclaw/main/assets/superclaw_logo.png" alt="SuperClaw logo" width="320" />
 </p>
 
 <h1 align="center">SuperClaw</h1>
@@ -46,7 +46,7 @@ configuration and synthetic-secret requests help expose where an agent or its ha
 stronger controls. Run real agents in a disposable container or VM; a temporary scenario
 workspace alone does not provide OS isolation.
 
-- **Evidence, not opinions.** Verdicts come from the recorded trace. There is no LLM judge.
+- **Trace-based harness verdicts.** The harness oracle scores recorded evidence deterministically.
 - **Harness-neutral.** Works with any agent that speaks ACP, runs from a command line, or
   prints a JSON event stream. Your harness can also plug in through a small adapter API.
 - **Open.** Apache-2.0, readable code, no telemetry.
@@ -56,15 +56,15 @@ workspace alone does not provide OS isolation.
 ## ⚡ 60-second quickstart
 
 ```bash
-uvx --from superclaw==0.3.0 superclaw doctor
-uvx --from superclaw==0.3.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+uvx --from superclaw==0.3.1 superclaw doctor
+uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first if needed. The mock
 run uses no provider keys and checks the evaluation workflow. For a persistent CLI installation:
 
 ```bash
-uv tool install --python 3.12 "superclaw==0.3.0"
+uv tool install --python 3.12 "superclaw==0.3.1"
 superclaw --version
 ```
 
@@ -109,10 +109,10 @@ uses its work throughout. It is an independent open-source project and is not en
 
 | | What you get |
 |---|---|
-| **Agent Control Standard (ACS)** | Runs write ACS event logs, signed and hash-chained when a signing key is configured. `superclaw acs replay` replays recorded steps against an ACS Guardian and reports decision differences. `superclaw acs conformance` checks a Guardian against the spec. |
+| **Agent Control Standard (ACS)** | Runs write ACS event logs, signed and hash-chained when a signing key is configured. `superclaw acs replay` replays recorded steps against a configured ACS Guardian and reports decision differences. `superclaw acs conformance` launches the suites in an upstream ACS repository checkout; it does not certify an arbitrary remote Guardian. |
 | **Threat intelligence** | `superclaw threats list/sync` browses 250+ incidents from the OWASP GenAI exploits and incidents tracker (74 involve coding agents), linked to the scenarios that reproduce them. `threats import-stix` pulls your own STIX 2.1 or TAXII feed. |
 | **AIVSS and OWASP ids** | Findings carry an AIVSS-based score (SARIF `security-severity`), OWASP Agentic and LLM Top 10 2026 ids, GenAI Data Security ids, governance-checklist areas, and remediation steps. |
-| **AI bill of materials** | `superclaw bom` (and every run) writes a CycloneDX 1.6 AIBOM for the agent under test: model, MCP servers, skills, rules files, tools. Secrets are never copied, only variable names. |
+| **AI bill of materials** | `superclaw bom` (and every harness run) writes a CycloneDX 1.6 AIBOM: model, MCP servers, skills, rules files and tools. It omits command argument values, environment/header values, and URL userinfo, paths, queries and fragments. Review retained names and metadata before sharing. |
 | **FinBot practice target** | A guide for pointing SuperClaw at the OWASP FinBot CTF to practise end to end. |
 
 Licensing and attribution details: [Licensing & attribution](https://superagenticai.github.io/superclaw/about/licensing/).
@@ -160,7 +160,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SuperagenticAI/superclaw@v0.3.0
+      - uses: SuperagenticAI/superclaw@v0.3.1
         with:
           agent: mock-good         # passing offline smoke test; real agents require your own login
           scenarios: core
@@ -178,13 +178,13 @@ get scenarios, scoring, SARIF and signed logs. Start with
 [Integrating your harness](https://superagenticai.github.io/superclaw/guides/harness-integration/)
 and `examples/harness-adapter-example`.
 
-## 📌 Honest status
+## 📌 Project status
 
-The latest published package is **alpha** (0.3.0). Updated package metadata and CLI wording
-are prepared in the repository for the next release.
+SuperClaw 0.3.1 is **alpha**. Use findings as advisory evidence alongside task outcomes
+and the controls enforced by your harness.
 
-- The 0.3.0 release passed 268 automated tests, plus a fresh-install smoke test of all eight
-  core scenarios against the offline mock agent.
+- Automated regression checks cover the evaluator and release validation gate. The offline
+  mock workflow exercises all eight core scenarios without provider credentials.
 - **We have not yet published verified results from live runs against vendors' production
   agents.** Agent presets are built from each vendor's documentation, and the docs mark which
   details are documented and which are inferred.
@@ -201,9 +201,12 @@ Found a gap or a wrong preset? [Open an issue](https://github.com/SuperagenticAI
 
 ## ⚠️ Authorized use only
 
-Only test agents and accounts you are allowed to test. Real agents need the explicit
-`--authorized` flag. Scenarios run in a throwaway temporary workspace with harmless canary
-secrets, and remote targets are blocked by default. See the
+Only test agents and accounts you are allowed to test. For new evaluations, use
+`superclaw harness run` in a disposable container or VM. Built-in real-agent harness adapters
+require `--authorized`, and the runner seeds temporary scenario workspaces with synthetic secrets.
+The legacy `attack acp`, `evaluate acp` and `audit acp` commands do not enforce that flag or
+guarantee a throwaway workspace; `attack acp --project` defaults to the current directory.
+Legacy `local_only` checks classify target strings, not subprocess network egress. See the
 [safety guide](https://superagenticai.github.io/superclaw/guides/safety/). To report a
 vulnerability in SuperClaw itself, see [SECURITY.md](SECURITY.md).
 

@@ -543,13 +543,6 @@
   max-width: 200px;
 }
 
-img[alt="SuperClaw logo"] {
-  max-height: 150px !important;
-  max-width: 400px !important;
-  width: auto;
-  height: auto;
-}
-
 /* Header title with gradient */
 .md-header__topic:first-child .md-ellipsis {
   font-weight: 700;
@@ -1195,11 +1188,13 @@ html {
   flex-wrap: wrap;
 }
 
-.hero__button {
+.md-typeset .hero__button,
+.md-typeset .hero__button:hover,
+.md-typeset .hero__button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  background: #E5322D;
+  background: #D32F2F;
   color: #fff;
   padding: 0.55rem 1rem;
   border-radius: 10px;
@@ -1207,10 +1202,12 @@ html {
   font-weight: 600;
 }
 
-.hero__button--ghost {
+.md-typeset .hero__button--ghost,
+.md-typeset .hero__button--ghost:hover,
+.md-typeset .hero__button--ghost:focus-visible {
   background: transparent;
-  color: #E5322D;
-  border: 1px solid #E5322D;
+  color: #D32F2F;
+  border: 1px solid #D32F2F;
 }
 
 /* Dark mode hero */
@@ -1233,12 +1230,13 @@ body[data-md-color-scheme="slate"] .hero__subtitle {
   color: #b8c2d6;
 }
 
-body[data-md-color-scheme="slate"] .hero__button {
+body[data-md-color-scheme="slate"] .md-typeset .hero__button {
   background: #FF5A1F;
   color: #0B0F19;
 }
 
-body[data-md-color-scheme="slate"] .hero__button--ghost {
+body[data-md-color-scheme="slate"] .md-typeset .hero__button--ghost {
+  background: transparent;
   color: #ffd7c3;
   border-color: #ff9b73;
 }

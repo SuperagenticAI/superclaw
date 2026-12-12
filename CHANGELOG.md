@@ -1,13 +1,21 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.1] - 2026-12-12
 
 ### Documentation and positioning
+- Refine the original chrome claw/shield logo and gradient SuperClaw wordmark, with a matching mark-only header and favicon asset.
+- Preserve the square logo's aspect ratio and restore readable homepage buttons in light and dark themes.
 - Lead with "Agent security layer for coding agents", with advisory evaluations,
   red-team scenarios and trace evidence as supporting capabilities.
 - Use uv/uvx throughout installation, quickstart, contributor and CI guidance.
 - Refresh version output, offline examples, exit-code descriptions and optional ACS setup.
 - Correct unsupported CLI examples and validate documentation in pull requests with a strict build.
+- Clarify command-specific authorization, workspace behavior and the limits of target classification.
+- Use the public synchronous attack API in async examples; scope ACS conformance and BOM omissions precisely.
+
+### Release validation
+- Require tests, lint, formatting and a strict docs build on the exact tagged source before building release artifacts.
+- Keep upload credentials in a separate job that consumes immutable validated artifacts and rejects moved tags or changed files.
 
 ## [0.3.0] - 2026-12-12
 

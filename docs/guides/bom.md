@@ -26,6 +26,9 @@ bodies. URL user information, paths, query parameters and fragments are omitted 
 of them may carry credentials. This also applies to the agent launch command and custom
 command used as an agent label.
 
+These are specific omissions, not a guarantee that every retained name or metadata field is
+free of sensitive information. Review the generated inventory before sharing it.
+
 Each entry carries `genai:aibom:` properties: `genai:aibom:component` (`agent`, `model`,
 `mcp-server`, `skill`, `rules-file`, `tool`), `genai:aibom:source` (`project`,
 `agent-reported`, `superclaw`), and per-type fields such as `genai:aibom:transport`,

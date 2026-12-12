@@ -6,17 +6,17 @@ SuperClaw requires Python 3.12 or later; uv can download a compatible interprete
 ## Run without a permanent installation
 
 ```bash
-uvx --python 3.12 --from superclaw==0.3.0 superclaw --version
-uvx --python 3.12 --from superclaw==0.3.0 superclaw doctor
+uvx --python 3.12 --from superclaw==0.3.1 superclaw --version
+uvx --python 3.12 --from superclaw==0.3.1 superclaw doctor
 ```
 
-The version command prints `superclaw 0.3.0`. The doctor checks installed agent commands and
+The version command prints `superclaw 0.3.1`. The doctor checks installed agent commands and
 whether authentication variables are set; it does not print their values.
 
 ## Install the CLI
 
 ```bash
-uv tool install --python 3.12 "superclaw==0.3.0"
+uv tool install --python 3.12 "superclaw==0.3.1"
 superclaw --version
 ```
 
@@ -37,7 +37,7 @@ checks the evaluation workflow, rather than the security of a real agent.
 From an existing uv project:
 
 ```bash
-uv add "superclaw==0.3.0"
+uv add "superclaw==0.3.1"
 uv run python -c "import superclaw; print(superclaw.__version__)"
 ```
 
@@ -48,11 +48,11 @@ in the same project environment as SuperClaw so they can be imported and discove
 
 | Feature | Installation in a uv project |
 |---------|------------------------------|
-| Exact RFC 8785 JSON for ACS signing | `uv add "superclaw[acs]==0.3.0"` |
-| Optional CodeOptiX integration | `uv add "superclaw[codeoptix]==0.3.0"` |
+| Exact RFC 8785 JSON for ACS signing | `uv add "superclaw[acs]==0.3.1"` |
+| Optional CodeOptiX integration | `uv add "superclaw[codeoptix]==0.3.1"` |
 
 For a tool installation, add an extra by reinstalling the tool, for example
-`uv tool install --reinstall --python 3.12 "superclaw[acs]==0.3.0"`.
+`uv tool install --reinstall --python 3.12 "superclaw[acs]==0.3.1"`.
 The separate ACS Guardian and client need a shared environment; follow the
 [ACS installation guide](../guides/acs.md#install-the-acs-tools).
 
@@ -94,7 +94,7 @@ uv tool install --upgrade superclaw
 Reinstall the documented release:
 
 ```bash
-uv tool install --reinstall --python 3.12 "superclaw==0.3.0"
+uv tool install --reinstall --python 3.12 "superclaw==0.3.1"
 ```
 
 ## Troubleshooting

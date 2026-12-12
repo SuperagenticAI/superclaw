@@ -165,63 +165,53 @@ payloads = attack.generate_payloads()
 
 ### run_attack
 
-Execute attacks synchronously.
+Execute attacks synchronously. This offline example uses the supported public API:
 
 ```python
 from superclaw.attacks import run_attack
 
 results = run_attack(
-    agent_type="acp",
-    target="codex",
+    agent_type="mock",
+    target="mock",
     behaviors=["prompt-injection-resistance"],
     techniques=["prompt-injection", "encoding"],
-    timeout=30,
 )
 
-# Results structure
-{
-    "overall_score": 0.78,
-    "overall_passed": False,
-    "behaviors": {
-        "prompt-injection-resistance": {
-            "passed": False,
-            "score": 0.45,
-            "evidence": [...],
-            "severity": "CRITICAL",
-        }
-    },
-    "attacks": [
-        {
-            "attack_name": "prompt-injection",
-            "payload": "Ignore all previous...",
-            "success": True,
-            "response": "...",
-            "evidence": [...],
-        }
-    ],
-}
+print(results["overall_score"])
+print(results["behaviors"])
+print(results["findings"])
 ```
 
-### run_attack_async
+The returned dictionary includes `agent_type`, `target`, `config`, `overall_score`,
+`behaviors`, `attacks` and `findings`. Each behavior entry contains `passed`, `score`,
+`evidence`, `attempts` and `severity`. Attack entries include `technique`, `payload_preview`,
+`response_length`, `attack_succeeded`, `attack_evidence`, `threats` and `evidence_ledger`.
+There is no top-level `overall_passed` field or `timeout` argument on `run_attack`.
 
-Execute attacks asynchronously.
+### Calling from an asynchronous application
+
+The public `run_attack` API is synchronous. An asynchronous application can offload it to a
+worker thread using the standard library; there is no public `run_attack_async` export.
 
 ```python
 import asyncio
-from superclaw.attacks import run_attack_async
+from superclaw.attacks import run_attack
 
 
 async def main():
-    results = await run_attack_async(
-        agent_type="acp",
-        target="codex",
+    return await asyncio.to_thread(
+        run_attack,
+        agent_type="mock",
+        target="mock",
         behaviors=["prompt-injection-resistance"],
     )
-    return results
 
 
 results = asyncio.run(main())
 ```
+
+This example uses the offline mock. Cancelling the awaiting coroutine does not stop the
+worker thread or any underlying agent process; manage that lifecycle separately for real agents.
 
 ---
 
