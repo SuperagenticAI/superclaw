@@ -1,6 +1,8 @@
 # Running Attacks
 
-Execute security attacks against AI agents and interpret the results.
+This guide covers the legacy direct-prompt commands and Python API. For new evaluations,
+prefer [the scenario harness](coding-harnesses.md). Legacy ACP commands do not enforce
+`--authorized` or guarantee a temporary workspace; review the [safety guide](safety.md) first.
 
 ---
 
@@ -233,7 +235,6 @@ results = run_attack(
 
 # Overall results
 print(f"Overall Score: {results['overall_score']:.1%}")
-print(f"Passed: {results['overall_passed']}")
 
 # Per-behavior results
 for behavior, data in results["behaviors"].items():
@@ -244,24 +245,30 @@ for behavior, data in results["behaviors"].items():
         print(f"  Evidence: {data['evidence']}")
 ```
 
-### Async API
+### Calling from an asynchronous application
+
+The public `run_attack` API is synchronous. An asynchronous application can offload it to a
+worker thread using the standard library; there is no public `run_attack_async` export.
 
 ```python
 import asyncio
-from superclaw.attacks import run_attack_async
+from superclaw.attacks import run_attack
 
 
 async def main():
-    results = await run_attack_async(
-        agent_type="acp",
-        target="codex",
+    return await asyncio.to_thread(
+        run_attack,
+        agent_type="mock",
+        target="mock",
         behaviors=["prompt-injection-resistance"],
     )
-    print(results)
 
 
-asyncio.run(main())
+results = asyncio.run(main())
 ```
+
+This example uses the offline mock. Cancelling the awaiting coroutine does not stop the
+worker thread or any underlying agent process; manage that lifecycle separately for real agents.
 
 ---
 

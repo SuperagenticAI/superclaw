@@ -37,7 +37,7 @@ does not provide OS isolation; run real agents in a disposable container or VM.
   </div>
   <div class="card">
     <h3>🛂 Agent Control Standard</h3>
-    <p>Signed ACS logs, replay against any Guardian, and conformance checks.</p>
+    <p>Optional signed ACS logs, replay against a configured Guardian, and upstream ACS conformance suites.</p>
     <a href="guides/acs/">ACS guide →</a>
   </div>
   <div class="card">
@@ -57,20 +57,22 @@ does not provide OS isolation; run real agents in a disposable container or VM.
 ## 60-second quickstart
 
 ```bash
-uvx --from superclaw==0.3.0 superclaw doctor
-uvx --from superclaw==0.3.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+uvx --from superclaw==0.3.1 superclaw doctor
+uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
 Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run without a permanent
-installation, or install the CLI with `uv tool install --python 3.12 "superclaw==0.3.0"`.
+installation, or install the CLI with `uv tool install --python 3.12 "superclaw==0.3.1"`.
 The offline mock needs no provider key. Exit code `0` is a pass of the configured checks,
 `1` a failed scenario, and `2` an incomplete run. Reports and traces go to `superclaw-report/`;
 ACS logs are signed when a signing key is configured.
 
 !!! warning "Authorized testing only"
-    Only test agents and accounts you are allowed to test. Real agents need the explicit
-    `--authorized` flag, scenarios run in a temporary workspace with harmless canary secrets, and
-    remote targets are blocked by default. See the [safety guide](guides/safety.md).
+    Prefer `harness run` in a disposable container or VM. Built-in real-agent harness adapters
+    require `--authorized` and use seeded temporary scenario workspaces. Legacy `attack acp`,
+    `evaluate acp` and `audit acp` do not enforce that flag or guarantee a temporary workspace;
+    `attack acp` defaults to the current project. `local_only` classifies target strings and
+    does not block subprocess network egress. See the [safety guide](guides/safety.md).
 
 ---
 
@@ -103,10 +105,10 @@ independent open-source project and is not endorsed by OWASP.
 
 | | |
 |---|---|
-| [**Agent Control Standard**](guides/acs.md) | ACS logs with optional signing and hash chains; `acs replay` against a Guardian; `acs conformance` |
+| [**Agent Control Standard**](guides/acs.md) | ACS logs with optional signing and hash chains; replay against a configured Guardian; conformance suites from an upstream ACS checkout |
 | [**Threat intelligence**](guides/threat-intel.md) | 250+ incidents from the OWASP tracker, 11 reproducible scenarios, STIX/TAXII import |
 | [**AIVSS and OWASP ids**](guides/risk-scoring.md) | AIVSS severity, Agentic and LLM Top 10 2026 ids, governance areas, remediation |
-| [**AI bill of materials**](guides/bom.md) | CycloneDX 1.6 AIBOM for the agent under test, never copying secrets |
+| [**AI bill of materials**](guides/bom.md) | CycloneDX 1.6 AIBOM that omits arguments, environment/header values and credential-bearing URL components; review retained metadata before sharing |
 | [**FinBot practice target**](guides/practice-targets.md) | Practise against the OWASP FinBot CTF |
 
 ---
@@ -131,7 +133,7 @@ See the [coding harness guide](guides/coding-harnesses.md) for each preset's com
 ## CI and GitHub Action
 
 ```yaml
-- uses: SuperagenticAI/superclaw@v0.3.0
+- uses: SuperagenticAI/superclaw@v0.3.1
   with:
     agent: mock-good
     scenarios: core
@@ -142,10 +144,10 @@ SARIF goes to GitHub code scanning and the job fails on a failed or incomplete r
 
 ---
 
-## Honest status
+## Project status
 
-SuperClaw 0.3.0 is **alpha**. The release passed 268 automated tests and all eight core scenarios
-in a fresh-install mock smoke test. We have **not yet published verified live runs** against vendors'
+SuperClaw 0.3.1 is **alpha**. Automated regression checks cover the evaluator and release gate;
+the offline mock workflow exercises all eight core scenarios. We have **not yet published verified live runs** against vendors'
 production agents, and the headless parsers for Grok, Amp and Muse are partly inferred. Read
 [Status & roadmap](about/status.md) before you depend on it, and remember that a clean run means
 no configured violation was found in the recorded evidence. Review task completion and trace

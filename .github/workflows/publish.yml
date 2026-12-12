@@ -18,13 +18,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  validate:
     if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     runs-on: ubuntu-latest
-    environment: pypi
     permissions:
-      contents: write # Attach the built distributions to the GitHub release.
-      id-token: write
+      contents: read
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+      artifact_id: ${{ steps.distributions.outputs.artifact-id }}
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
@@ -32,13 +33,13 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag }}
           fetch-depth: 0
-
+          persist-credentials: false
       - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
         with:
           version: "0.12.23"
           python-version: "3.12"
-
       - name: Verify release source and version
+        id: source
         run: |
           uv run --no-project --python 3.12 python - <<'PY'
           import os
@@ -53,19 +54,99 @@ jobs:
               raise SystemExit("Release tag must match the stable package version")
           def git(*args):
               return subprocess.check_output(["git", *args], text=True).strip()
-          if git("rev-parse", f"refs/tags/{tag}^{{commit}}") != git("rev-parse", "HEAD"):
+          commit = git("rev-parse", "HEAD")
+          if git("rev-parse", f"refs/tags/{tag}^{{commit}}") != commit:
               raise SystemExit("Checkout does not match the release tag")
-          subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", "origin/main"], check=True)
+          subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], check=True)
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+              output.write(f"commit={commit}\n")
           PY
+      - name: Install locked validation dependencies
+        run: uv sync --frozen
+      - name: Ruff lint
+        run: uv run --frozen ruff check .
+      - name: Ruff format
+        run: uv run --frozen ruff format --check .
+      - name: Regression tests
+        run: uv run --frozen pytest -q
+      - name: Strict documentation build
+        run: uv run --frozen mkdocs build --strict
+      - name: Check validation left the release source unchanged
+        run: test -z "$(git status --porcelain)"
+      - name: Build validated distributions
+        run: |
+          uv build --no-sources
+          cd dist
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: distributions
+        with:
+          name: validated-distributions-${{ steps.source.outputs.commit }}
+          path: dist/*
+          if-no-files-found: error
 
-      - name: Build distributions
-        run: uv build --no-sources
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      actions: read
+      contents: write # Attach only artifacts from the successful validation job.
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      RELEASE_COMMIT: ${{ needs.validate.outputs.commit }}
+      VALIDATED_ARTIFACT_ID: ${{ needs.validate.outputs.artifact_id }}
+    steps:
+      - name: Require successful validation outputs
+        run: |
+          [[ "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$VALIDATED_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ env.VALIDATED_ARTIFACT_ID }}
+          merge-multiple: true
+          path: dist
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+        with:
+          version: "0.12.23"
+      - name: Verify validated artifacts and current tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
 
+          commit = os.environ["RELEASE_COMMIT"]
+          tag = os.environ["RELEASE_TAG"]
+          if not re.fullmatch(r"[0-9a-f]{40}", commit):
+              raise SystemExit("Missing or invalid validated commit")
+          current = subprocess.check_output([
+              "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/{tag}",
+              "--jq", ".sha",
+          ], text=True).strip()
+          if current != commit:
+              raise SystemExit("Release tag moved after validation")
+          root = Path("dist")
+          files = [*root.glob("*.whl"), *root.glob("*.tar.gz")]
+          if len(list(root.glob("*.whl"))) != 1 or len(list(root.glob("*.tar.gz"))) != 1:
+              raise SystemExit("Expected one validated wheel and source distribution")
+          expected = {line.split()[1]: line.split()[0] for line in (root / "SHA256SUMS").read_text().splitlines()}
+          if set(expected) != {p.name for p in files}:
+              raise SystemExit("Distribution checksum manifest does not match the artifacts")
+          for path in files:
+              if hashlib.sha256(path.read_bytes()).hexdigest() != expected[path.name]:
+                  raise SystemExit(f"Validated distribution changed: {path.name}")
+          PY
       - name: Attach GitHub release assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          uv run --no-project --python 3.12 python - <<'PY'
+          python - <<'PY'
           import hashlib
           import json
           import os
@@ -75,9 +156,6 @@ jobs:
           repo, tag = os.environ["GITHUB_REPOSITORY"], os.environ["RELEASE_TAG"]
           files = sorted([*Path("dist").glob("*.whl"), *Path("dist").glob("*.tar.gz")])
           checksum = Path("dist/SHA256SUMS")
-          checksum.write_text("".join(
-              f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files
-          ))
           release = json.loads(subprocess.check_output(
               ["gh", "api", f"repos/{repo}/releases/tags/{tag}"], text=True
           ))
