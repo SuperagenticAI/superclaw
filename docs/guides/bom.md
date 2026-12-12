@@ -20,8 +20,11 @@ superclaw bom --agent codex --project ../app --trace run.jsonl -o bom.cdx.json
 | Skills | `.claude/skills/*/SKILL.md`, `.agents/skills/*/SKILL.md`, `.codex/skills/*/SKILL.md`, `skills/*/SKILL.md`, with a SHA-256 hash | `file` |
 | Rules files | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONVENTIONS.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, `.github/copilot-instructions.md`, `.kiro/steering/`, `.cursor/rules/`, with a SHA-256 hash | `file` |
 
-Secrets are never copied. For MCP servers the BOM keeps the command, URL and the **names** of
-environment variables and headers, never their values.
+The BOM keeps executable names, URL origins and the **names** of environment variables and
+headers. Command argument values are omitted, including positional arguments and shell script
+bodies. URL user information, paths, query parameters and fragments are omitted because any
+of them may carry credentials. This also applies to the agent launch command and custom
+command used as an agent label.
 
 Each entry carries `genai:aibom:` properties: `genai:aibom:component` (`agent`, `model`,
 `mcp-server`, `skill`, `rules-file`, `tool`), `genai:aibom:source` (`project`,

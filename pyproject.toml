@@ -1,6 +1,6 @@
 [project]
 name = "superclaw"
-version = "0.2.0"
+version = "0.3.0"
 description = "Red-team your coding agents before they ship: open, harness-neutral security testing aligned with the OWASP GenAI Security Project"
 authors = [
     { name = "Shashi Jagtap", email = "info@super-agentic.ai" }

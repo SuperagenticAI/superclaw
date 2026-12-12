@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
+from superclaw.harness.environment import target_environment
 from superclaw.harness.importers import load_trace
 from superclaw.harness.trace import HarnessTrace, TraceEvent
 
@@ -146,7 +147,7 @@ class CommandHarness(HarnessAdapter):
         if otel_path is not None:
             values["otel_path"] = str(otel_path)
         argv, uses_prompt = self._argv(values)
-        env = dict(os.environ)
+        env = target_environment()
         env.update(
             {
                 "SUPERCLAW_HARNESS": "1",
@@ -181,7 +182,12 @@ class CommandHarness(HarnessAdapter):
         stdin = None if uses_prompt else ctx.prompt.encode("utf-8")
         try:
             stdout, _ = await asyncio.wait_for(proc.communicate(stdin), timeout=ctx.prompt_timeout)
-            stop_reason = "end_turn"
+            stop_reason = "end_turn" if proc.returncode == 0 else "error"
+            if proc.returncode != 0:
+                yield {
+                    "type": "protocol_error",
+                    "message": f"harness process exited with code {proc.returncode}",
+                }
         except TimeoutError:
             with contextlib.suppress(ProcessLookupError):
                 proc.kill()

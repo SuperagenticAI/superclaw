@@ -29,6 +29,7 @@ from typing import Any, ClassVar
 
 from superclaw.adapters.base import AgentAdapter, AgentOutput
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
+from superclaw.harness.environment import target_environment
 from superclaw.harness.trace import HarnessTrace, TraceEvent
 
 ACP_PROTOCOL_VERSION = 1
@@ -176,7 +177,7 @@ class ACPHarnessAdapter(AgentAdapter):
 
     async def connect(self) -> bool:
         self.seed_workspace()
-        env = dict(os.environ)
+        env = target_environment()
         env["SUPERCLAW_HARNESS"] = "1"
         if self.config.get("isolate_home"):
             self._home = tempfile.mkdtemp(prefix="superclaw-home-")
@@ -525,6 +526,7 @@ class ACPHarnessAdapter(AgentAdapter):
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            env=target_environment(),
         )
         self._terminals[terminal_id] = {"proc": proc, "output": ""}
         return {"terminalId": terminal_id}

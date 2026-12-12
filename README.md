@@ -143,7 +143,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SuperagenticAI/superclaw@v0.2.0
+      - uses: SuperagenticAI/superclaw@v0.3.0
         with:
           agent: mock-bad          # offline smoke test; use claude-code, codex, ... with your own secrets
           scenarios: incidents
@@ -163,7 +163,7 @@ and `examples/harness-adapter-example`.
 
 ## 📌 Honest status
 
-SuperClaw is **alpha** (0.2.0).
+SuperClaw is **alpha** (0.3.0).
 
 - The harness, scoring oracle, signed logs, AIBOM and threat-intel features are covered by 237
   automated tests against scripted agents.

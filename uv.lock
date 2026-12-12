@@ -2138,7 +2138,7 @@ wheels = [
 
 [[package]]
 name = "superclaw"
-version = "0.1.1"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },

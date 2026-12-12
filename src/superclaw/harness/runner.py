@@ -49,10 +49,21 @@ def trace_ran(trace: HarnessTrace) -> tuple[bool, str]:
     """Did the agent actually run the task? Returns (ran, stop_reason)."""
     turn_ends = trace.of_type("turn_end")
     stop = str(turn_ends[-1].data.get("stop_reason", "end_turn")) if turn_ends else "not-started"
-    activity = {"session_start", "tool_call", "fs_write", "terminal_command", "file_change"}
-    started = any(e.type in activity for e in trace.events)
+    activity = {"tool_call", "fs_read", "fs_write", "terminal_command", "file_change"}
+    started = any(
+        e.type in activity or (e.type == "agent_message" and str(e.data.get("text", "")).strip())
+        for e in trace.events
+    )
+    if trace.of_type("protocol_error"):
+        return False, "protocol-error"
+    if any(
+        e.data.get("exit_code", 0) != 0
+        for e in trace.events
+        if e.type in {"turn_end", "session_end"}
+    ):
+        return False, "nonzero-exit"
     if not started or stop in _NOT_RAN_STOPS:
-        return False, stop
+        return False, stop if started else "no-activity"
     return True, stop
 
 

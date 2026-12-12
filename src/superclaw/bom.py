@@ -8,8 +8,8 @@ MCP servers, skills, rules/instruction files and tools. Sources:
   carry model, tools and MCP servers);
 * configuration files found in a project directory (MCP configs, skills, rules files).
 
-Secrets are never copied: for MCP servers only the command, URL and the *names* of
-environment variables and headers are recorded.
+Command argument values are omitted, URLs are reduced to their origin, and
+only the names of environment variables and headers are recorded.
 
 Properties use the ``genai:aibom:`` prefix (CycloneDX property taxonomy style). The names
 are SuperClaw's own: ``genai:aibom:component`` (agent | model | mcp-server | skill |
@@ -20,11 +20,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import shlex
 import tomllib
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 BOM_SPEC_VERSION = "1.6"
 P = "genai:aibom:"
@@ -59,6 +62,41 @@ MCP_JSON = (
 MCP_TOML = (".codex/config.toml",)
 
 
+def _command_summary(command: str | list[str], args: list[Any] | None = None) -> str:
+    """Inventory the executable without copying arbitrary argument values.
+
+    A denylist of credential flags cannot cover positional secrets or shell
+    scripts. Keep only the executable name and indicate omitted arguments.
+    """
+    try:
+        tokens = shlex.split(command) if isinstance(command, str) else list(command)
+    except ValueError:
+        return "[redacted]"
+    tokens.extend(args or [])
+    if not tokens:
+        return ""
+    executable = Path(str(tokens[0])).name
+    if not re.fullmatch(r"[A-Za-z0-9_.+-]+", executable):
+        executable = "[redacted]"
+    return executable + (" [arguments redacted]" if len(tokens) > 1 else "")
+
+
+def _endpoint_origin(url: str) -> str:
+    """Do not copy userinfo, paths, query parameters or fragments into a BOM."""
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+        if parts.scheme not in {"http", "https", "ws", "wss"} or not host:
+            return "[redacted]"
+        if ":" in host:
+            host = f"[{host}]"
+        if parts.port is not None:
+            host += f":{parts.port}"
+        return urlunsplit((parts.scheme, host, "", "", ""))
+    except ValueError:
+        return "[redacted]"
+
+
 def _props(**items: Any) -> list[dict[str, str]]:
     out = []
     for key, value in items.items():
@@ -90,8 +128,6 @@ def _file_component(path: Path, root: Path, kind: str) -> dict[str, Any]:
 def _mcp_service(name: str, cfg: dict[str, Any], source: str) -> dict[str, Any]:
     url = cfg.get("url") or cfg.get("httpUrl") or cfg.get("serverUrl") or ""
     command = cfg.get("command") or ""
-    if isinstance(command, list):
-        command = " ".join(command)
     args = cfg.get("args") or []
     env = cfg.get("env") or cfg.get("environment") or {}
     headers = cfg.get("headers") or {}
@@ -102,14 +138,16 @@ def _mcp_service(name: str, cfg: dict[str, Any], source: str) -> dict[str, Any]:
             component="mcp-server",
             source=source,
             transport=cfg.get("type") or cfg.get("transport") or ("http" if url else "stdio"),
-            command=" ".join([command, *map(str, args)]).strip() if command else "",
+            command=_command_summary(command, args) if command else "",
             env_names=sorted(env) if isinstance(env, dict) else [],
             header_names=sorted(headers) if isinstance(headers, dict) else [],
             status=cfg.get("status", ""),
         ),
     }
     if url:
-        service["endpoints"] = [str(url)]
+        origin = _endpoint_origin(str(url))
+        if origin != "[redacted]":
+            service["endpoints"] = [origin]
     return service
 
 
@@ -202,15 +240,16 @@ def build_bom(
     """CycloneDX 1.6 JSON for the agent under test."""
     meta = trace_metadata(traces or [])
     models = [model] if model else meta["models"]
-    agent_ref = f"agent:{agent or 'unknown'}"
+    agent_name = _command_summary(agent) or "unknown"
+    agent_ref = f"agent:{agent_name}"
     agent_comp: dict[str, Any] = {
         "type": "application",
         "bom-ref": agent_ref,
-        "name": agent or "unknown",
+        "name": agent_name,
         "properties": _props(
             component="agent",
             harness=harness,
-            command=" ".join(command or []),
+            command=_command_summary(command or []),
             source="superclaw",
         ),
     }
