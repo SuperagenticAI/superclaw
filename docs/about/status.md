@@ -1,6 +1,6 @@
 # Status & roadmap
 
-SuperClaw 0.3.1 is **alpha**: an advisory agent security layer for coding agents.
+SuperClaw 0.3.1 is **alpha**: an advisory agentic AI security layer for coding agents.
 Red-team scenarios, trace scoring and evidence reports support review during agent development
 and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.
 

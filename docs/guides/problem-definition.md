@@ -50,7 +50,7 @@ Autonomous AI agents are being deployed with **high privilege**, **mutable behav
 
 ## Solution Overview: SuperClaw
 
-**SuperClaw** is an **agent security layer for coding agents**. It adds advisory evaluations,
+**SuperClaw** is an **agentic AI security layer for coding agents**. It adds advisory evaluations,
 trace evidence and reviewable findings to agent development and CI. Red-teaming supplies
 controlled scenarios that exercise the boundaries of an agent and its harness.
 

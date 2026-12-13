@@ -1,6 +1,6 @@
 # Quickstart
 
-SuperClaw is an agent security layer for coding agents. Start with an offline advisory
+SuperClaw is an agentic AI security layer for coding agents. Start with an offline advisory
 evaluation, inspect the evidence, then connect an agent in a disposable environment.
 
 ## 1. Run the offline workflow

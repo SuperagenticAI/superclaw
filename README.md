@@ -12,7 +12,7 @@
   <a href="https://superagenticai.github.io/superclaw/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-brightgreen" /></a>
 </p>
 
-<h3 align="center">Agent security layer for coding agents</h3>
+<h3 align="center">Agentic AI security layer for coding agents</h3>
 
 <p align="center">
   Advisory security evaluations for agent development and CI.<br/>
