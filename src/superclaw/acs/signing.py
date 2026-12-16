@@ -222,6 +222,14 @@ def sign_records(records: list[dict[str, Any]], material: SigningMaterial) -> li
     return records
 
 
+ATTRIBUTION_NOTE = (
+    "shared-key: HMAC-SHA256 proves the log was not changed by anyone without the key. "
+    "Anyone holding the shared key (including the agent host) can re-sign a forged "
+    "decision, so decisions are not attributable to the Guardian. Use asymmetric "
+    "decision signing (ML-DSA-65, ACS spec section 8.6) when you need attribution."
+)
+
+
 @dataclass
 class VerifyResult:
     total: int = 0
@@ -251,6 +259,8 @@ class VerifyResult:
             "unsigned_lines": self.unsigned_lines,
             "chain_breaks": self.chain_breaks,
             "key_ids": sorted(self.key_ids),
+            "algorithm": "HMAC-SHA256",
+            "attribution": ATTRIBUTION_NOTE,
         }
 
 

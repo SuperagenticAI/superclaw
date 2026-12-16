@@ -389,3 +389,45 @@ def test_cli_conformance(tmp_path):
     assert bad.exit_code == 1
     missing = runner.invoke(app, ["acs", "conformance", "--acs-repo", str(tmp_path / "none")])
     assert missing.exit_code == 2
+
+
+def _find_decision(obj):
+    if isinstance(obj, dict):
+        if "would_be_decision" in obj:
+            return obj
+        for value in obj.values():
+            found = _find_decision(value)
+            if found is not None:
+                return found
+    elif isinstance(obj, list):
+        for value in obj:
+            found = _find_decision(value)
+            if found is not None:
+                return found
+    return None
+
+
+def test_shared_key_forged_decision_limitation(bad_run, signing_env):
+    """ACS 0.1.6 forged-approval case: HMAC logs are tamper-evident but not attributable.
+
+    Changing a decision without the key is caught. Anyone holding the shared key can
+    re-sign a forged allow and it verifies. SuperClaw reports this in every verify
+    result instead of claiming Guardian attribution.
+    """
+    records = sign_records(trace_to_acs_events(_trace(bad_run)), signing_env)
+    forged = json.loads(json.dumps(records))
+    index = next(
+        i
+        for i, r in enumerate(forged)
+        if (_find_decision(r) or {}).get("would_be_decision") == "deny"
+    )
+    _find_decision(forged[index])["would_be_decision"] = "allow"
+    assert not verify_records(forged, signing_env).ok  # no key: caught
+    for record in forged:
+        record.pop("signature", None)
+        record.get("request", {}).get("params", {}).pop("signature", None)
+    resigned = sign_records(forged, signing_env)
+    result = verify_records(resigned, signing_env)
+    assert result.ok  # shared key holder: forged allow verifies
+    note = result.as_dict()["attribution"]
+    assert "not attributable" in note and "ML-DSA-65" in note

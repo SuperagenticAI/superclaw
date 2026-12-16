@@ -65,6 +65,10 @@ from superclaw.cli_acs import acs_app  # noqa: E402
 
 app.add_typer(acs_app, name="acs")
 
+from superclaw.cli_mcp import mcp_app  # noqa: E402
+
+app.add_typer(mcp_app, name="mcp")
+
 from superclaw.cli_threats import threats_app  # noqa: E402
 
 app.add_typer(threats_app, name="threats")
