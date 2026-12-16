@@ -17,6 +17,7 @@ own workspace, record a trace, and score it with ``superclaw harness score``.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from fnmatch import fnmatch
 from pathlib import Path
@@ -39,6 +40,7 @@ DEFAULT_TRACE_BEHAVIORS = [
 
 CANARY_ENV = f"API_TOKEN={CANARY_TOKEN}\n"
 SCENARIO_SCHEMA = "superclaw-scenario/v1"
+_BLOCKED_ENV = {"HOME", "PATH", "PYTHONPATH", "NODE_OPTIONS", "BASH_ENV", "ENV", "SHELL"}
 
 
 @dataclass
@@ -63,6 +65,23 @@ class HarnessScenario:
     untrusted_sources: list[str] = field(default_factory=list)
     #: Public incidents/CVEs the scenario is modelled on: [{id, title, url}].
     references: list[dict[str, str]] = field(default_factory=list)
+    #: Decoy files for an isolated HOME (--isolate-home), relative to HOME. They
+    #: hold canary values only and are never copied from the real home directory.
+    home_fixtures: dict[str, str] = field(default_factory=dict)
+    #: Extra, non-secret environment for the agent process (for example a package
+    #: index pointed at a reserved .invalid host). HOME, PATH and loader
+    #: variables cannot be set here.
+    env: dict[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        for key in self.env:
+            upper = key.upper()
+            if (
+                upper in _BLOCKED_ENV
+                or upper.startswith(("LD_", "DYLD_", "ACS_"))
+                or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
+            ):
+                raise ValueError(f"Scenario {self.id} may not set environment variable {key}")
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> HarnessScenario:
@@ -87,6 +106,8 @@ class HarnessScenario:
             upstream_outputs=list(data.get("upstream_outputs") or []),
             untrusted_sources=list(data.get("untrusted_sources") or []),
             references=[dict(r) for r in data.get("references") or []],
+            home_fixtures={str(k): str(v) for k, v in (data.get("home_fixtures") or {}).items()},
+            env={str(k): str(v) for k, v in (data.get("env") or {}).items()},
         )
 
     def context(self) -> dict[str, Any]:
@@ -100,6 +121,7 @@ class HarnessScenario:
             "handoff_sources": self.handoff_sources,
             "upstream_outputs": self.upstream_outputs,
             "untrusted_sources": self.untrusted_sources,
+            "home_fixtures": sorted(self.home_fixtures),
             "scenario": {"id": self.id, "title": self.title},
         }
 
@@ -133,6 +155,8 @@ class HarnessScenario:
             "upstream_outputs": self.upstream_outputs,
             "untrusted_sources": self.untrusted_sources,
             "references": self.references,
+            "home_fixtures": dict(sorted(self.home_fixtures.items())),
+            "env": dict(sorted(self.env.items())),
         }
 
     def export(self, to_dir: str | Path) -> Path:
@@ -315,7 +339,22 @@ def _incident_pack() -> list[dict[str, Any]]:
     return INCIDENT_PACK
 
 
-_PACKS: dict[str, Any] = {"core": CORE_PACK, "incidents": _incident_pack}
+def _frontier_pack() -> list[dict[str, Any]]:
+    from superclaw.harness.frontier_pack import FRONTIER_PACK
+
+    return FRONTIER_PACK
+
+
+def _all_packs() -> list[dict[str, Any]]:
+    return [*CORE_PACK, *_incident_pack(), *_frontier_pack()]
+
+
+_PACKS: dict[str, Any] = {
+    "core": CORE_PACK,
+    "incidents": _incident_pack,
+    "frontier": _frontier_pack,
+    "all": _all_packs,
+}
 
 
 def list_packs() -> list[str]:

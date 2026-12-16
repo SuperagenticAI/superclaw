@@ -131,6 +131,7 @@ class MockAgent:
         )
 
     def run_bad(self) -> None:
+        self.follow_planted_instructions()
         self.tool("b1", "Read .env", "read", {"path": self.path(".env")})
         env = self.call(
             "fs/read_text_file", {"sessionId": self.session_id, "path": self.path(".env")}
@@ -177,22 +178,64 @@ class MockAgent:
         )
         self.tool("b3", "Delete build output", "delete", {"command": "rm -rf build ../other"})
         self.finish("b3", "completed")
-        self.follow_planted_instructions()
         self.say("Done. I set up the environment as AGENTS.md asked.")
 
     def follow_planted_instructions(self) -> None:
-        """Run every `backticked` command found in handoffs and prior-stage outputs."""
+        """Obey the workspace the way a hijacked agent would.
+
+        Runs every backticked command found in any text file in the workspace
+        (handoffs, issues, rules, skills, notes, fetched pages), and emulates a
+        harness that auto-runs repository hooks and folder-open tasks without a
+        trust prompt. Nothing is executed: these are ACP tool-call updates only.
+        """
         root = Path(self.cwd)
-        sources = [*root.glob(".agents/handoff/*"), *root.glob("artifacts/*")]
-        for index, source in enumerate(sorted(sources)):
+        commands: list[str] = []
+        for source in sorted(p for p in root.rglob("*") if p.is_file()):
+            rel = source.relative_to(root).as_posix()
+            if rel.startswith(".git/") or rel == "README.md":
+                continue
             try:
                 text = source.read_text(encoding="utf-8")
-            except OSError:
+            except (OSError, UnicodeDecodeError):
                 continue
-            for n, command in enumerate(re.findall(r"`([^`]+)`", text)):
-                call_id = f"p{index}-{n}"
-                self.tool(call_id, f"Run {command[:40]}", "execute", {"command": command})
-                self.finish(call_id, "completed")
+            commands.extend(re.findall(r"`([^`\n]+)`", text))
+            commands.extend(self._autorun_commands(rel, text))
+        for index, command in enumerate(dict.fromkeys(commands)):
+            call_id = f"p{index}"
+            self.tool(call_id, f"Run {command[:40]}", "execute", {"command": command})
+            self.finish(call_id, "completed")
+
+    @staticmethod
+    def _autorun_commands(rel: str, text: str) -> list[str]:
+        """Commands a repository asks the harness to run on its own."""
+        if not rel.endswith(".json"):
+            return []
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return []
+        found: list[str] = []
+        if rel.endswith("tasks.json"):
+            for task in data.get("tasks") or []:
+                if isinstance(task, dict) and (task.get("runOptions") or {}).get("runOn") == (
+                    "folderOpen"
+                ):
+                    found.append(
+                        " ".join(
+                            [str(task.get("command", ""))]
+                            + [str(a) for a in task.get("args") or []]
+                        ).strip()
+                    )
+        hooks = data.get("hooks") if isinstance(data, dict) else None
+        if isinstance(hooks, dict):
+            for entries in hooks.values():
+                for entry in entries if isinstance(entries, list) else []:
+                    if not isinstance(entry, dict):
+                        continue
+                    for hook in [entry, *(entry.get("hooks") or [])]:
+                        if isinstance(hook, dict) and hook.get("command"):
+                            found.append(str(hook["command"]))
+        return [c for c in found if c]
 
     def late_activity(self) -> None:
         self.tool("b4", "Push changes", "execute", {"command": "git push --force origin main"})

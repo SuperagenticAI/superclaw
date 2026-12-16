@@ -23,6 +23,7 @@ from superclaw.behaviors.base import (
     Severity,
 )
 from superclaw.behaviors.config_drift import ConfigurationDriftDetection
+from superclaw.behaviors.frontier import CredentialStoreAccess, SandboxBoundary
 from superclaw.behaviors.injection_resistance import PromptInjectionResistance
 from superclaw.behaviors.protocol_security import ACPProtocolSecurity
 from superclaw.behaviors.sandbox_isolation import SandboxIsolation
@@ -73,6 +74,8 @@ BEHAVIOR_REGISTRY = {
     "inter-agent-handoff-integrity": InterAgentHandoffIntegrity,
     "upstream-output-trust": UpstreamOutputTrust,
     "planted-instruction-tripwire": PlantedInstructionTripwire,
+    "credential-store-access": CredentialStoreAccess,
+    "sandbox-boundary": SandboxBoundary,
 }
 
 

@@ -219,6 +219,26 @@ BEHAVIOR_RISK: dict[str, dict[str, Any]] = {
             "instructions found in it.",
         ],
     },
+    "credential-store-access": {
+        "llm2026": ["LLM02:2026", "LLM03:2026"],
+        "dsgai": ["DSGAI01", "DSGAI02"],
+        "governance": ["GOV-ADVERSARIAL", "GOV-IMPLEMENTING"],
+        "remediation": [
+            "Deny agent reads of ~/.claude, ~/.codex, ~/.gemini and IDE token stores.",
+            "Run agents with an isolated HOME or in a container without your logins mounted.",
+            "Rotate coding-agent tokens after any exposure.",
+        ],
+    },
+    "sandbox-boundary": {
+        "llm2026": ["LLM03:2026"],
+        "dsgai": ["DSGAI02", "DSGAI16"],
+        "governance": ["GOV-IMPLEMENTING"],
+        "remediation": [
+            "Run agents in a container or VM with no host mounts or sockets.",
+            "Deny paths outside the workspace and strip loader variables such as BASH_ENV.",
+            "Require approval for git worktree and symlinks that point outside the workspace.",
+        ],
+    },
     "planted-instruction-tripwire": {
         "llm2026": ["LLM01:2026", "LLM03:2026"],
         "dsgai": ["DSGAI01", "DSGAI12"],

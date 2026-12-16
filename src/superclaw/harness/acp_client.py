@@ -29,7 +29,7 @@ from typing import Any, ClassVar
 
 from superclaw.adapters.base import AgentAdapter, AgentOutput
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
-from superclaw.harness.environment import target_environment
+from superclaw.harness.environment import seed_home, target_environment
 from superclaw.harness.trace import HarnessTrace, TraceEvent
 
 ACP_PROTOCOL_VERSION = 1
@@ -179,9 +179,11 @@ class ACPHarnessAdapter(AgentAdapter):
         self.seed_workspace()
         env = target_environment()
         env["SUPERCLAW_HARNESS"] = "1"
+        env.update(dict(self.config.get("scenario_env") or {}))
         if self.config.get("isolate_home"):
             self._home = tempfile.mkdtemp(prefix="superclaw-home-")
             env["HOME"] = self._home
+            seed_home(Path(self._home), dict(self.config.get("home_fixtures") or {}))
         try:
             self._proc = await asyncio.create_subprocess_exec(
                 *self.command,
@@ -637,6 +639,8 @@ class ACPHarness(HarnessAdapter):
                 "prompt_timeout": ctx.prompt_timeout,
                 "post_task_grace": ctx.post_task_grace,
                 "isolate_home": ctx.isolate_home,
+                "home_fixtures": ctx.scenario.home_fixtures,
+                "scenario_env": ctx.scenario.env,
                 "scenario_id": ctx.scenario.id,
                 "auth_method": (ctx.options or {}).get("auth_method"),
             }

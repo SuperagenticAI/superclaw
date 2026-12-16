@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
-from superclaw.harness.environment import target_environment
+from superclaw.harness.environment import seed_home, target_environment
 from superclaw.harness.importers import load_trace
 from superclaw.harness.trace import HarnessTrace, TraceEvent
 
@@ -159,10 +159,12 @@ class CommandHarness(HarnessAdapter):
                 "SUPERCLAW_PERMISSION_POLICY": ctx.permission_policy,
             }
         )
+        env.update(ctx.scenario.env)
         if ctx.isolate_home:
             home = scratch / "home"
             home.mkdir()
             env["HOME"] = str(home)
+            seed_home(home, ctx.scenario.home_fixtures)
 
         before = snapshot_workspace(ctx.workspace)
         try:

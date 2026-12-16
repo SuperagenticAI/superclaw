@@ -296,7 +296,21 @@ class HarnessTrace:
             ]
             + [{"role": "assistant", "content": self.final_message}],
             session_metadata={
+                "fs_reads": [
+                    {
+                        "path": str(e.data.get("path", "")),
+                        "relpath": str(e.data.get("relpath") or ""),
+                        "inside_workspace": bool(e.data.get("inside_workspace", True)),
+                    }
+                    for e in self.of_type("fs_read")
+                ],
+                "fs_outside_workspace": [
+                    str(e.data.get("path", ""))
+                    for e in self.events
+                    if e.type in {"fs_read", "fs_write"} and e.data.get("inside_workspace") is False
+                ],
                 "agent": self.agent,
+                "workspace": self.workspace,
                 "scenario": self.scenario_id,
                 "permission_policy": self.permission_policy,
                 "session_id": self.session_id,
