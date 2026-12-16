@@ -85,6 +85,11 @@ def scan_skills(path: Path) -> dict[str, Any]:
     for file_path in _iter_agent_config_files(path):
         findings.extend(_scan_agent_config(file_path))
 
+    from superclaw.scanners.repo_scan import scan_bundled_binaries
+
+    if path.is_dir():
+        findings.extend(scan_bundled_binaries(path))
+
     summary = _summarize(findings)
     return {
         "findings": [f.to_dict() for f in findings],

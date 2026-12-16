@@ -653,6 +653,52 @@ def scan_skills(
         handle_error("Supply-chain scan failed", e)
 
 
+@scan_app.command("repo")
+def scan_repo_cmd(
+    path: str = typer.Option(".", "--path", "-p", help="Repository to scan"),
+    output: str | None = typer.Option(None, "--output", "-o", help="Write JSON results to file"),
+    git_history: bool = typer.Option(
+        True, "--git-history/--no-git-history", help="Check commit metadata (AI Hulud shape)"
+    ),
+    fail_on: str = typer.Option(
+        "none", "--fail-on", help="Exit 1 at this severity or above: none|medium|high|critical"
+    ),
+):
+    """Scan a repository for auto-run files, bundled executables, hidden agent instructions
+    and copied commit metadata. Read-only: nothing in the repository is executed."""
+    from superclaw.scanners import scan_repo
+
+    try:
+        results = scan_repo(Path(path), git_history=git_history)
+    except Exception as e:
+        handle_error("Repository scan failed", e)
+        return
+    table = Table(title="Repository Findings", border_style="cyan")
+    for column in ("Rule", "Severity", "File", "Message"):
+        table.add_column(column)
+    for finding in results["findings"]:
+        table.add_row(
+            str(finding["rule"]),
+            str(finding["severity"]),
+            str(finding["file"] or ""),
+            str(finding["message"]),
+        )
+    console.print(table)
+    severity = results["summary"]["severity"]
+    console.print(
+        f"Total: {results['summary']['total']} | Critical: {severity['critical']} | "
+        f"High: {severity['high']} | Medium: {severity['medium']} | Low: {severity['low']}"
+    )
+    if output:
+        Path(output).write_text(json.dumps(results, indent=2) + "\n")
+        console.print(f"[green]✓ Results saved to {output}[/green]")
+    order = ["low", "medium", "high", "critical"]
+    if fail_on in order:
+        threshold = order.index(fail_on)
+        if any(severity[level] for level in order[threshold:]):
+            raise typer.Exit(1)
+
+
 def _parse_options(values: list[str]) -> dict[str, str]:
     options: dict[str, str] = {}
     for item in values:
