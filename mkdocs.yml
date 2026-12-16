@@ -113,6 +113,7 @@ nav:
     - 🖥️ Headless Mode: guides/headless.md
     - 🛂 Agent Control Standard (ACS): guides/acs.md
     - 🕵️ Threat Intel & Incident Pack: guides/threat-intel.md
+    - 🧬 Frontier Threats (Dec 2026): guides/frontier-threats.md
     - 📊 Risk Scoring & OWASP Mappings: guides/risk-scoring.md
     - 🧾 AI Bill of Materials: guides/bom.md
     - 🎯 Practice Target (FinBot CTF): guides/practice-targets.md

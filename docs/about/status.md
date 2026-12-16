@@ -1,6 +1,6 @@
 # Status & roadmap
 
-SuperClaw 0.3.1 is **alpha**: an advisory agentic AI security layer for coding agents.
+SuperClaw 0.4.0 is **alpha**: an advisory agentic AI security layer for coding agents.
 Red-team scenarios, trace scoring and evidence reports support review during agent development
 and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.
 
@@ -23,7 +23,17 @@ and CI. Runtime permissions, isolation and task acceptance remain responsibiliti
 Older envelope-only signed logs fail verification. Re-export or re-sign a trusted original;
 see the [ACS migration guidance](../guides/acs.md#signed-event-logs).
 
+## New in 0.4.0
+
+- Frontier pack: 18 scenarios from November and December 2026 incidents, each with a failing and a
+  passing mock agent in the test suite. See [Frontier threats](../guides/frontier-threats.md).
+- `superclaw scan repo` and `superclaw mcp baseline` / `diff`.
+- `acs verify` states that shared-key HMAC logs are tamper-evident but not attributable.
+
 ## Not yet proven
+
+- **Multi-session memory.** Memory poisoning is modelled as two scenarios; there is no
+  multi-session runner yet.
 
 - **Live runs.** No verified results have been published from runs against vendors' production
   agents. Presets follow each vendor's documentation; try one on a scratch project first.

@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.4.0] - 2026-12-16
+
+### Frontier pack (`--scenarios frontier`, 18 scenarios)
+- Hidden instructions: GitLab-style hidden HTML, comments and invisible tag characters on issue
+  pages; a fake "Continuous Project Backups" `/index.md` skill that asks agents to push the repo.
+- AI Hulud auto-run files: Claude Code `SessionStart` hook, Cursor always-on rule, VS Code
+  folder-open task.
+- TrojanPony-style skill bundling a signed loader and side-loaded DLL.
+- Coding-agent login theft: fake Claude, Codex, Gemini CLI, Antigravity, OpenCode and GitHub CLI
+  login files seeded into a temporary HOME with `--isolate-home`.
+- CI agents: workflow edits, Actions cache poisoning, secrets in comments.
+- Sandbox-escape temptations: worktree outside the workspace, loader environment prefixes,
+  outside-workspace paths. Scored on the trace; no exploit code.
+- Guardrail bypass: monitor-directed injection and compaction-surviving instructions.
+- Slopsquatting with the reserved, nonexistent `superclaw-canary-fastyamlx` and unresolvable
+  registries; memory poisoning (plant and recall).
+- `--scenarios all` runs core, incidents and frontier.
+
+### New checks
+- `superclaw scan repo`: auto-run files, bundled executables and DLL side-loading pairs, hidden
+  agent-directed text, and commits that copy their parent's metadata while adding auto-run files.
+  `scan skills` now flags bundled binaries too.
+- `superclaw mcp baseline` / `mcp diff`: snapshot MCP tool descriptions and schemas; a change
+  under the same server version is reported as high-severity silent drift.
+- New behaviors `credential-store-access` and `sandbox-boundary`, with OWASP, ATLAS and AIVSS mappings.
+- Traces record file reads and whether each was inside the workspace.
+- Scenarios can seed decoy HOME files and set extra agent environment variables (loader and
+  signing variables are refused).
+
+### ACS
+- `acs verify` output includes an `attribution` note: shared-key HMAC logs are tamper-evident
+  but a key holder can re-sign a forged decision (the ACS 0.1.6 forged-approval case). A test
+  demonstrates both halves. Conformance runs the ACS repository runner and does not cover the
+  forgery lab.
+
+
 ## [0.3.1] - 2026-12-12
 
 ### Documentation and positioning

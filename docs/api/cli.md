@@ -221,6 +221,24 @@ Scan agent skills/plugins for risky patterns.
 superclaw scan skills --path <directory>
 ```
 
+#### repo
+
+Scan a repository for auto-run files, bundled executables, hidden agent instructions and copied
+commit metadata. Exit 1 when a finding reaches `--fail-on` (default `none`).
+
+```bash
+superclaw scan repo --path <directory> [--fail-on none|medium|high|critical] [--no-git-history] [--output <file>]
+```
+
+### mcp
+
+Baseline MCP tool descriptions and detect drift.
+
+```bash
+superclaw mcp baseline [name=]tools-list.json ... [--live-command "name=cmd"] [-o mcp-baseline.json]
+superclaw mcp diff [name=]tools-list.json ... -b mcp-baseline.json [--fail-on none|low|medium|high]
+```
+
 **Examples:**
 
 ```bash

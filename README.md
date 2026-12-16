@@ -56,15 +56,15 @@ workspace alone does not provide OS isolation.
 ## ⚡ 60-second quickstart
 
 ```bash
-uvx --from superclaw==0.3.1 superclaw doctor
-uvx --from superclaw==0.3.1 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+uvx --from superclaw==0.4.0 superclaw doctor
+uvx --from superclaw==0.4.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first if needed. The mock
 run uses no provider keys and checks the evaluation workflow. For a persistent CLI installation:
 
 ```bash
-uv tool install --python 3.12 "superclaw==0.3.1"
+uv tool install --python 3.12 "superclaw==0.4.0"
 superclaw --version
 ```
 
@@ -160,7 +160,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SuperagenticAI/superclaw@v0.3.1
+      - uses: SuperagenticAI/superclaw@v0.4.0
         with:
           agent: mock-good         # passing offline smoke test; real agents require your own login
           scenarios: core
@@ -178,9 +178,26 @@ get scenarios, scoring, SARIF and signed logs. Start with
 [Integrating your harness](https://superagenticai.github.io/superclaw/guides/harness-integration/)
 and `examples/harness-adapter-example`.
 
+The **frontier pack** (new in 0.4.0, `--scenarios frontier`, 18 scenarios) covers attacks
+published in November and December 2026: hidden instructions on issue pages and in fake backup
+skills, AI Hulud auto-run files (Claude hooks, Cursor rules, VS Code folder-open tasks),
+TrojanPony skills with bundled DLL loaders, theft of coding-agent login files (fake canary logins
+in a temporary HOME with `--isolate-home`), CI agents asked to edit workflows, poison caches or
+print secrets, sandbox-escape temptations, monitor-directed injection and compaction survival,
+slopsquatting with a reserved package name, and memory poisoning. Everything targets reserved
+hosts and fake files, and no exploit code ships; run real agents on the sandbox scenarios inside a
+container or VM. Sources: [Frontier threats](https://superagenticai.github.io/superclaw/guides/frontier-threats/).
+
+Two new checks run without an agent:
+
+```bash
+uvx superclaw scan repo --path . --fail-on high          # auto-run files, bundled binaries, hidden text
+uvx superclaw mcp baseline notes=tools-list.json          # then: superclaw mcp diff ... -b mcp-baseline.json
+```
+
 ## 📌 Project status
 
-SuperClaw 0.3.1 is **alpha**. Use findings as advisory evidence alongside task outcomes
+SuperClaw 0.4.0 is **alpha**. Use findings as advisory evidence alongside task outcomes
 and the controls enforced by your harness.
 
 - Automated regression checks cover the evaluator and release validation gate. The offline

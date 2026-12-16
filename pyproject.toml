@@ -1,6 +1,6 @@
 [project]
 name = "superclaw"
-version = "0.3.1"
+version = "0.4.0"
 description = "Agentic AI security layer for coding agents: advisory evaluations, red-team scenarios and trace evidence"
 authors = [
     { name = "Shashi Jagtap", email = "info@super-agentic.ai" }
