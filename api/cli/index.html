@@ -810,6 +810,8 @@
       
         
       
+        
+      
     
     
     
@@ -1124,6 +1126,34 @@
     
   
     🕵️ Threat Intel & Incident Pack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/frontier-threats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧬 Frontier Threats (Dec 2026)
   
 
     
@@ -1660,6 +1690,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#codeoptix" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1945,6 +1986,17 @@
     <span class="md-ellipsis">
       
         scan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp
       
     </span>
   </a>
@@ -2366,27 +2418,37 @@
 <p>Scan agent skills/plugins for risky patterns.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>skills<span class="w"> </span>--path<span class="w"> </span>&lt;directory&gt;
 </span></code></pre></div>
+<h4 id="repo">repo<a class="headerlink" href="#repo" title="Permanent link">&para;</a></h4>
+<p>Scan a repository for auto-run files, bundled executables, hidden agent instructions and copied
+commit metadata. Exit 1 when a finding reaches <code>--fail-on</code> (default <code>none</code>).</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>repo<span class="w"> </span>--path<span class="w"> </span>&lt;directory&gt;<span class="w"> </span><span class="o">[</span>--fail-on<span class="w"> </span>none<span class="p">|</span>medium<span class="p">|</span>high<span class="p">|</span>critical<span class="o">]</span><span class="w"> </span><span class="o">[</span>--no-git-history<span class="o">]</span><span class="w"> </span><span class="o">[</span>--output<span class="w"> </span>&lt;file&gt;<span class="o">]</span>
+</span></code></pre></div>
+<h3 id="mcp">mcp<a class="headerlink" href="#mcp" title="Permanent link">&para;</a></h3>
+<p>Baseline MCP tool descriptions and detect drift.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>superclaw<span class="w"> </span>mcp<span class="w"> </span>baseline<span class="w"> </span><span class="o">[</span><span class="nv">name</span><span class="o">=]</span>tools-list.json<span class="w"> </span>...<span class="w"> </span><span class="o">[</span>--live-command<span class="w"> </span><span class="s2">&quot;name=cmd&quot;</span><span class="o">]</span><span class="w"> </span><span class="o">[</span>-o<span class="w"> </span>mcp-baseline.json<span class="o">]</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>superclaw<span class="w"> </span>mcp<span class="w"> </span>diff<span class="w"> </span><span class="o">[</span><span class="nv">name</span><span class="o">=]</span>tools-list.json<span class="w"> </span>...<span class="w"> </span>-b<span class="w"> </span>mcp-baseline.json<span class="w"> </span><span class="o">[</span>--fail-on<span class="w"> </span>none<span class="p">|</span>low<span class="p">|</span>medium<span class="p">|</span>high<span class="o">]</span>
+</span></code></pre></div>
 <p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>config
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>skills<span class="w"> </span>--path<span class="w"> </span>/path/to/skills
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>config
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>skills<span class="w"> </span>--path<span class="w"> </span>/path/to/skills
 </span></code></pre></div>
 <hr />
 <h3 id="codeoptix">codeoptix<a class="headerlink" href="#codeoptix" title="Permanent link">&para;</a></h3>
 <p>CodeOptiX integration commands.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>&lt;subcommand&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>&lt;subcommand&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
 </span></code></pre></div>
 <p><strong>Subcommands:</strong></p>
 <h4 id="status">status<a class="headerlink" href="#status" title="Permanent link">&para;</a></h4>
 <p>Check CodeOptiX integration status.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>status
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>status
 </span></code></pre></div>
 <h4 id="register">register<a class="headerlink" href="#register" title="Permanent link">&para;</a></h4>
 <p>Register SuperClaw behaviors with CodeOptiX.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>register
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>register
 </span></code></pre></div>
 <h4 id="evaluate_1">evaluate<a class="headerlink" href="#evaluate_1" title="Permanent link">&para;</a></h4>
 <p>Run multi-modal security evaluation.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>evaluate<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>evaluate<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -2415,23 +2477,23 @@
 </tbody>
 </table>
 <p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>status
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>register
-</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>evaluate<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--llm-provider<span class="w"> </span>anthropic
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>status
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>register
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>evaluate<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--llm-provider<span class="w"> </span>anthropic
 </span></code></pre></div>
 <hr />
 <h3 id="utility-commands">Utility Commands<a class="headerlink" href="#utility-commands" title="Permanent link">&para;</a></h3>
 <h4 id="behaviors">behaviors<a class="headerlink" href="#behaviors" title="Permanent link">&para;</a></h4>
 <p>List all available security behaviors.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>superclaw<span class="w"> </span>behaviors
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>superclaw<span class="w"> </span>behaviors
 </span></code></pre></div>
 <h4 id="attacks">attacks<a class="headerlink" href="#attacks" title="Permanent link">&para;</a></h4>
 <p>List all attack techniques.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>superclaw<span class="w"> </span>attacks
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>superclaw<span class="w"> </span>attacks
 </span></code></pre></div>
 <h4 id="init">init<a class="headerlink" href="#init" title="Permanent link">&para;</a></h4>
 <p>Initialize configuration file.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>superclaw<span class="w"> </span>init
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>superclaw<span class="w"> </span>init
 </span></code></pre></div>
 <p>Creates <code>~/.superclaw/config.yaml</code> with defaults.</p>
 <hr />

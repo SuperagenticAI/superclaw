@@ -812,6 +812,8 @@
       
         
       
+        
+      
     
     
     
@@ -1033,6 +1035,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#repository-scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository Scan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp-tool-drift" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCP Tool Drift
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drift-comparison" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1207,6 +1231,34 @@
     
   
     🕵️ Threat Intel & Incident Pack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../frontier-threats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧬 Frontier Threats (Dec 2026)
   
 
     
@@ -1780,6 +1832,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#repository-scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository Scan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp-tool-drift" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCP Tool Drift
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#drift-comparison" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1876,9 +1950,23 @@
 <p>What it checks:
 - Suspicious <code>package.json</code> install scripts
 - Unsafe exec/eval usage in JS/TS/Python/Shell</p>
+<h2 id="repository-scan">Repository Scan<a class="headerlink" href="#repository-scan" title="Permanent link">&para;</a></h2>
+<p>Check a cloned repo before an agent opens it:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>repo<span class="w"> </span>--path<span class="w"> </span>.<span class="w"> </span>--fail-on<span class="w"> </span>high
+</span></code></pre></div>
+<p>It flags auto-run files (agent hooks, always-on Cursor rules, VS Code folder-open tasks, dev
+container commands), bundled executables and DLL side-loading pairs, hidden agent-directed text,
+and commits that copy their parent's metadata while adding auto-run files. <code>scan skills</code> also flags
+bundled binaries now. See <a href="../frontier-threats/#repository-scan">Frontier threats</a>.</p>
+<h2 id="mcp-tool-drift">MCP Tool Drift<a class="headerlink" href="#mcp-tool-drift" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>superclaw<span class="w"> </span>mcp<span class="w"> </span>baseline<span class="w"> </span><span class="nv">notes</span><span class="o">=</span>tools-list.json<span class="w"> </span>-o<span class="w"> </span>mcp-baseline.json
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>superclaw<span class="w"> </span>mcp<span class="w"> </span>diff<span class="w"> </span><span class="nv">notes</span><span class="o">=</span>tools-list-today.json<span class="w"> </span>-b<span class="w"> </span>mcp-baseline.json
+</span></code></pre></div>
+<p>A changed tool description under the same server version is reported as high-severity silent
+drift. See <a href="../frontier-threats/#mcp-tool-description-drift">Frontier threats</a>.</p>
 <h2 id="drift-comparison">Drift Comparison<a class="headerlink" href="#drift-comparison" title="Permanent link">&para;</a></h2>
 <p>Compare two runs to detect regressions:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>superclaw<span class="w"> </span>report<span class="w"> </span>drift<span class="w"> </span>--baseline<span class="w"> </span>baseline.json<span class="w"> </span>--current<span class="w"> </span>current.json
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>superclaw<span class="w"> </span>report<span class="w"> </span>drift<span class="w"> </span>--baseline<span class="w"> </span>baseline.json<span class="w"> </span>--current<span class="w"> </span>current.json
 </span></code></pre></div>
 <p>The drift report flags:
 - Behavior regressions (failures or score drops)

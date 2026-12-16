@@ -810,6 +810,8 @@
       
         
       
+        
+      
     
     
     
@@ -1124,6 +1126,34 @@
     
   
     🕵️ Threat Intel & Incident Pack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/frontier-threats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧬 Frontier Threats (Dec 2026)
   
 
     
@@ -1492,6 +1522,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#new-in-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New in 0.4.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-proven" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1791,6 +1832,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#new-in-040" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New in 0.4.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-proven" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1881,7 +1933,7 @@
 
 
 <h1 id="status-roadmap">Status &amp; roadmap<a class="headerlink" href="#status-roadmap" title="Permanent link">&para;</a></h1>
-<p>SuperClaw 0.3.1 is <strong>alpha</strong>: an advisory agentic AI security layer for coding agents.
+<p>SuperClaw 0.4.0 is <strong>alpha</strong>: an advisory agentic AI security layer for coding agents.
 Red-team scenarios, trace scoring and evidence reports support review during agent development
 and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.</p>
 <h2 id="solid">Solid<a class="headerlink" href="#solid" title="Permanent link">&para;</a></h2>
@@ -1902,10 +1954,23 @@ and CI. Runtime permissions, isolation and task acceptance remain responsibiliti
 </ul>
 <p>Older envelope-only signed logs fail verification. Re-export or re-sign a trusted original;
 see the <a href="../../guides/acs/#signed-event-logs">ACS migration guidance</a>.</p>
+<h2 id="new-in-040">New in 0.4.0<a class="headerlink" href="#new-in-040" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Frontier pack: 18 scenarios from November and December 2026 incidents, each with a failing and a
+  passing mock agent in the test suite. See <a href="../../guides/frontier-threats/">Frontier threats</a>.</li>
+<li><code>superclaw scan repo</code> and <code>superclaw mcp baseline</code> / <code>diff</code>.</li>
+<li><code>acs verify</code> states that shared-key HMAC logs are tamper-evident but not attributable.</li>
+</ul>
 <h2 id="not-yet-proven">Not yet proven<a class="headerlink" href="#not-yet-proven" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Live runs.</strong> No verified results have been published from runs against vendors' production
-  agents. Presets follow each vendor's documentation; try one on a scratch project first.</li>
+<li>
+<p><strong>Multi-session memory.</strong> Memory poisoning is modelled as two scenarios; there is no
+  multi-session runner yet.</p>
+</li>
+<li>
+<p><strong>Live runs.</strong> No verified results have been published from runs against vendors' production
+  agents. Presets follow each vendor's documentation; try one on a scratch project first.</p>
+</li>
 <li><strong>Headless parsers.</strong> Claude Code, Codex, Gemini (stream) and Droid formats are documented.
   Grok, Amp, Muse and Gemini telemetry are partly inferred. See <a href="../../guides/headless/">Headless mode</a>.</li>
 <li><strong>GitHub Action.</strong> Newly added; limited real-world use.</li>
