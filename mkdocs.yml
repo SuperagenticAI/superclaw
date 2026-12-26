@@ -53,6 +53,10 @@ plugins:
         python:
           options:
             docstring_style: google
+            show_root_heading: true
+            show_source: false
+            show_if_no_docstring: true
+            heading_level: 2
 
 markdown_extensions:
   - abbr
@@ -105,6 +109,8 @@ nav:
   - 📚 Guides:
     - 🧨 Running Attacks: guides/attacks.md
     - 📌 Problem Definition: guides/problem-definition.md
+    - Agent security assessment: guides/security-assessment.md
+    - Operating security controls: guides/security-controls.md
     - 🛡️ Safety & Guardrails: guides/safety.md
     - 🔎 Scanning & Drift: guides/scanning.md
     - 🧭 Agentic Threat Coverage: guides/agentic-threats.md
@@ -125,6 +131,10 @@ nav:
     - 🗺️ Status & Roadmap: about/status.md
   - 🧰 API Reference:
     - 💻 CLI: api/cli.md
+    - Coverage inventory: api/inventory.md
+    - Harness API: api/harness.md
+    - Scanning and evidence API: api/evidence.md
+    - Security controls API: api/security.md
     - 🎯 Attacks: api/attacks.md
     - 🧠 Behaviors: api/behaviors.md
     - 🔌 Adapters: api/adapters.md

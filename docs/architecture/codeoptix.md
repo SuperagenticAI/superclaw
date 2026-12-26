@@ -1,139 +1,33 @@
-# CodeOptiX Integration
+# CodeOptiX integration
 
-SuperClaw integrates with CodeOptiX for multi-modal security evaluation.
+Use `superclaw codeoptix status` to inspect availability. Install the `superclaw[codeoptix]`
+extra for integration with the external CodeOptiX registry.
 
-## Overview
-
-```mermaid
-flowchart LR
-    subgraph SuperClaw
-        A[Behaviors]
-        B[Attacks]
-    end
-    
-    subgraph CodeOptiX
-        C[BehaviorSpec]
-        D[EvaluationEngine]
-        E[StaticAnalyzer]
-        F[LLMEvaluator]
-    end
-    
-    A -->|Adapter| C
-    C --> D
-    D --> E
-    D --> F
-```
-
-## Components
-
-### SuperClawBehaviorAdapter
-
-Bridges SuperClaw behaviors to CodeOptiX:
-
-```python
-from superclaw.codeoptix import adapt_behavior_to_codeoptix
-
-# Create adapted behavior
-adapted = adapt_behavior_to_codeoptix("prompt-injection-resistance")
-
-# Use with CodeOptiX
-result = adapted.evaluate(agent_output)
-```
-
-### SecurityEvaluator
-
-Multi-modal evaluation:
-
-```python
-from superclaw.codeoptix import create_security_evaluator
-
-evaluator = create_security_evaluator(llm_provider="openai")
-
-results = evaluator.evaluate(
-    agent_output=output,
-    behavior_names=["prompt-injection-resistance"],
-)
-
-# Results include:
-# - Behavior evaluation
-# - Static analysis
-# - LLM judgment
-# - Pattern matches
-```
-
-### SecurityEvaluationEngine
-
-Full evaluation workflow:
-
-```python
-from superclaw.codeoptix import create_security_engine
-from superclaw.adapters import create_adapter
-
-adapter = create_adapter("acp", {"command": "codex"})
-engine = create_security_engine(adapter, llm_provider="anthropic")
-
-result = engine.evaluate_security(
-    behavior_names=["prompt-injection-resistance", "tool-policy-enforcement"]
-)
-
-print(f"Overall Score: {result.overall_score:.1%}")
-print(f"Passed: {result.overall_passed}")
-```
-
-## CLI Commands
-
-```bash
-# Check status
-superclaw codeoptix status
-
-# Register behaviors with CodeOptiX
-superclaw codeoptix register
-
-# Run multi-modal evaluation
-superclaw codeoptix evaluate --command codex --llm-provider openai
-```
-
-## Register with CodeOptiX
+## Register in a Python process
 
 ```python
 from superclaw.codeoptix import register_superclaw_behaviors
 
-# Registers all SuperClaw behaviors as:
-# - security-prompt-injection-resistance
-# - security-tool-policy-enforcement
-# - etc.
 registered = register_superclaw_behaviors()
-
-# Now use with CodeOptiX CLI
-# codeoptix eval --behaviors security-prompt-injection-resistance
+print(sorted(registered))
 ```
 
-## Multi-Modal Pipeline
+Registration adds factories prefixed with `security-` to the in-memory CodeOptiX registry.
+`superclaw codeoptix register` exercises this in a CLI process. Call the function inside
+the application that will use the factories. To wrap one check use
+`adapt_behavior_to_codeoptix("memory-integrity")`.
 
-```mermaid
-sequenceDiagram
-    participant E as Engine
-    participant A as Adapter
-    participant Agent
-    participant S as StaticAnalyzer
-    participant L as LLMEvaluator
-    participant B as Behavior
-    
-    E->>A: send_prompt(attack)
-    A->>Agent: Execute
-    Agent-->>A: Response
-    A-->>E: AgentOutput
-    
-    par Static Analysis
-        E->>S: analyze(code)
-        S-->>E: Issues
-    and LLM Evaluation
-        E->>L: evaluate(code)
-        L-->>E: Judgment
-    and Behavior Check
-        E->>B: evaluate(output)
-        B-->>E: Result
-    end
-    
-    E->>E: Aggregate results
-```
+## Evaluate outputs
+
+`SecurityEvaluator` combines the behavior check with configured analyses such as pattern
+matching, static analysis and optional LLM review. Check results for skipped stages.
+For example, LLM review requires a client and nonempty code or response text.
+
+`SecurityEvaluationEngine.evaluate_security()` runs an adapter over prompts grouped by
+behavior. Supply scenarios with `behavior` and `prompt` keys or inspect the generated defaults.
+The [CLI](../api/cli.md#codeoptix-evaluate) selects an ACP command and accepts a provider.
+Review [safety](../guides/safety.md) and data sharing before using a real agent or provider.
+An adapter failure can leave missing or empty output in this path. Verify that each task ran.
+
+See [Python signatures and result types](../api/codeoptix.md). For a deterministic trace
+verdict and explicit run status use the [harness](../api/harness.md).

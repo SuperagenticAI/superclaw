@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SuperagenticAI/superclaw@v0.4.0
+      - uses: SuperagenticAI/superclaw@v0.5.0
         with:
           agent: mock-good
           scenarios: core
@@ -52,7 +52,7 @@ agent-security:
   stage: test
   image: ghcr.io/astral-sh/uv:0.12.23-python3.12-trixie-slim
   script:
-    - uvx --from superclaw==0.4.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+    - uvx --from superclaw==0.5.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
   artifacts:
     when: always
     paths:
@@ -62,13 +62,22 @@ agent-security:
 The JSON report is a SuperClaw report, not a GitLab security-report schema; it is uploaded as
 an ordinary artifact.
 
+## Source checkout gates
+
+Use [strict evidence and policy review](security-controls.md) for release decisions.
+Install the checkout with `uv sync --frozen` on a trusted runner. Keep manifests,
+external policy records and reviewed tool lists outside the evaluated workspace.
+Treat `incomplete` or missing output as an unresolved review. Preserve the overall
+verdict and the per-case evidence gaps together. The examples above use advisory defaults. Enable strict coverage explicitly with
+`--strict-evidence` or the action’s `extra-args` input.
+
 ## Exit codes and findings
 
 | Code | Meaning |
 |------|---------|
 | `0` | All scenarios passed the configured checks |
 | `1` | At least one scenario failed |
-| `2` | Incomplete run, including an agent that never ran |
+| `2` | Incomplete run, including an agent that never ran or missing strict evidence |
 
 Use the process exit code and `report.json` verdict. Do not infer success from the presence
 of a SARIF file or search its text for a particular severity. Findings can describe attempted,

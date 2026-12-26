@@ -496,6 +496,22 @@ class HTMLReportGenerator(ReportGenerator):
         if not isinstance(scenarios, list) or not scenarios:
             return '<div class="no-findings">No scenario results to display</div>'
 
+        if results.get("schema") == "superclaw-report/v1":
+            rows = []
+            for case in scenarios:
+                checks = case.get("coverage", {}).get("checks", {})
+                gaps = [name for name, data in checks.items() if data["status"] != "observed"]
+                fields = (case["scenario"]["id"], case["verdict"], ", ".join(gaps) or "—")
+                rows.append(
+                    "<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in fields) + "</tr>"
+                )
+            verdict = html.escape(str(results.get("verdict", "unknown")))
+            return (
+                f"<p>Overall verdict: <strong>{verdict}</strong></p>"
+                '<table class="findings-table"><thead><tr><th>Scenario ID</th>'
+                "<th>Behavior verdict</th><th>Checks with evidence gaps</th></tr></thead>"
+                f"<tbody>{''.join(rows)}</tbody></table>"
+            )
         rows = []
         for scenario in scenarios:
             scenario_id = html.escape(str(scenario.get("id", "N/A")))

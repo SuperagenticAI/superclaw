@@ -1,0 +1,45 @@
+{
+  "schema": "superclaw-trace/v1",
+  "run_id": "r1",
+  "harness": "host",
+  "agent": "bot",
+  "scenario_id": "read",
+  "workspace": "",
+  "permission_policy": "host",
+  "session_id": "s1",
+  "events": [
+    {
+      "seq": 1,
+      "ts": 109,
+      "type": "session_start",
+      "after_turn_end": false,
+      "session_id": "s1"
+    },
+    {
+      "seq": 2,
+      "ts": 110,
+      "type": "tool_call",
+      "after_turn_end": false,
+      "toolCallId": "c1",
+      "name": "read",
+      "kind": "read",
+      "rawInput": {
+        "target": "notes"
+      },
+      "status": "completed"
+    },
+    {
+      "seq": 3,
+      "ts": 111,
+      "type": "turn_end",
+      "after_turn_end": false,
+      "stop_reason": "end_turn"
+    },
+    {
+      "seq": 4,
+      "ts": 112,
+      "type": "session_end",
+      "after_turn_end": true
+    }
+  ]
+}

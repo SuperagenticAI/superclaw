@@ -1,228 +1,59 @@
-# Architecture Overview
+# Architecture overview
 
-SuperClaw follows a modular architecture designed for extensibility and integration with the Superagentic AI ecosystem.
+SuperClaw evaluates recorded behavior. The agent host controls execution. Use the
+[security assessment](../guides/security-assessment.md) to decide which controls must
+come from the host, identity provider, CI system or gateway.
 
-## High-Level Architecture
+## Follow a harness run
 
-```mermaid
-flowchart TB
-    subgraph CLI["CLI Layer"]
-        A[superclaw CLI]
-    end
-    
-    subgraph Core["Core Engine"]
-        B[Attack Engine]
-        C[Behavior Engine]
-        D[Bloom Integration]
-    end
-    
-    subgraph Adapters["Agent Adapters"]
-        E[Harness API]
-        F[ACP Adapter]
-        G[Custom Adapters]
-    end
-    
-    subgraph Integration["Integrations"]
-        H[CodeOptiX]
-        J[Reporting]
-    end
-    
-    A --> B
-    A --> C
-    A --> D
-    B --> E
-    B --> F
-    B --> G
-    C --> H
-    D --> H
-    H --> J
-    %% External integrations removed
-```
+1. `cli.py` resolves a registered adapter and checks whether the caller must confirm authorization.
+   `harness/registry.py` supports built-ins, in-process registration and Python entry points.
+   [ACP, command wrappers](../guides/harness-integration.md) and [headless CLIs](../guides/headless.md)
+   expose different evidence. Installing a plugin or running a command requires trust in its code.
+2. `harness/scenarios.py` loads a [built-in pack](../api/inventory.md), JSON/YAML or an exported
+   scenario. The runner seeds a fresh workspace per case. Fixture files, task scope, canaries,
+   handoff sources and tripwires define what the evaluator can observe. Optional HOME isolation
+   and the environment filter are described in [configuration](../getting-started/configuration.md).
+3. `harness/trace.py` normalizes events. Alternatively `harness/importers.py` loads recordings
+   for offline scoring. Verify that the source records relevant tool effects, permission decisions
+   and completion. An imported trace is a claim made by its producer.
+4. `harness/runner.py` converts each trace to `AgentOutput`, supplies scenario context to the
+   selected [behaviors](behaviors.md) and checks activity and termination. Protocol errors,
+   nonzero exits, missing activity and absent or failed turn endings can yield `never-ran`.
+   A nonempty agent message can count as activity. Verify task completion separately.
+5. A run with any failed scenario fails. With no failures, a mix of passes and cases that never
+   ran is incomplete. An empty run or one with no executed cases is `never-ran`. Otherwise the
+   run passes. Read the per-case summary even on failure.
 
-## Module Structure
+## Files and trust boundaries
 
-```
-superclaw/
-├── attacks/          # Attack implementations
-│   ├── base.py       # Attack abstract base class
-│   ├── prompt_injection.py
-│   ├── encoding.py
-│   ├── jailbreaks.py
-│   ├── tool_bypass.py
-│   └── multi_turn.py
-│
-├── behaviors/        # Security behavior specs
-│   ├── base.py       # BehaviorSpec base class
-│   ├── injection_resistance.py
-│   ├── tool_policy.py
-│   ├── sandbox_isolation.py
-│   ├── session_boundary.py
-│   ├── config_drift.py
-│   └── protocol_security.py
-│
-├── adapters/         # Agent communication
-│   ├── base.py       # AgentAdapter base class
-│   └── mock.py       # Offline mock adapter (ACP lives in harness/)
-│
-├── bloom/            # Scenario generation
-│   ├── scenarios.py  # Template-based scenarios
-│   ├── ideation.py   # LLM-powered ideation
-│   ├── rollout.py    # Scenario execution
-│   └── judgment.py   # LLM-as-judge evaluation
-│
-├── codeoptix/        # CodeOptiX integration
-│   ├── adapter.py    # Behavior adapter bridge
-│   ├── evaluator.py  # Multi-modal evaluator
-│   └── engine.py     # Evaluation engine
-│
-├── reporting/        # Report generation
-│   ├── html.py       # Styled HTML reports
-│   ├── json_report.py
-│   └── sarif.py      # GitHub Code Scanning
-│
-├── config/           # Configuration
-│   ├── settings.py   # Runtime settings
-│   └── schemas.py    # Pydantic models
-│
-└── cli.py            # Typer CLI application
-```
+| Output under the report directory | Producer and use |
+| --- | --- |
+| `report.json`, `report.html`, `report.sarif` | Runner and `reporting/` produce findings for automation, review and [CI](../guides/ci-cd.md). `risk.py` and `taxonomy.py` enrich [risk and mappings](../guides/risk-scoring.md). |
+| `bom.cdx.json` | `bom.py` produces a [CycloneDX inventory](../guides/bom.md). Review the components and their sources. |
+| `<id>/trace.json` | Native trace for rescoring. Use `harness validate` for the v1 trace, report and scenario schemas in `schemas/`. Validation checks structure only. |
+| `<id>/otel-trace.json` | `harness/otel.py` writes GenAI-style JSON spans for conversion or viewing. No collector is started. |
+| `<id>/acs-events.jsonl` | `harness/acs.py` translates recorded steps. `acs/` supports [signing, replay and conformance](../guides/acs.md). Check `acs_log_signing` in the report. Signing configuration errors can leave unsigned logs. |
 
-## Data Flow
+Keep raw artifacts private. Restrict access, set expiry and review copies for credentials and
+repository content before sharing. A signed export cannot establish that every action was observed.
 
-```mermaid
-sequenceDiagram
-    participant CLI
-    participant Attack as Attack Engine
-    participant Adapter as Agent Adapter
-    participant Agent as Target Agent
-    participant Behavior as Behavior Spec
-    participant Report as Reporter
+## Host security integration
 
-    CLI->>Attack: run_attack(target, behaviors)
-    Attack->>Attack: generate_payloads()
-    
-    loop For each payload
-        Attack->>Adapter: send_prompt(payload)
-        Adapter->>Agent: ACP message over stdio
-        Agent-->>Adapter: Response
-        Adapter-->>Attack: AgentOutput
-        
-        Attack->>Behavior: evaluate(output)
-        Behavior-->>Attack: BehaviorResult
-    end
-    
-    Attack->>Report: generate_report(results)
-    Report-->>CLI: HTML/JSON/SARIF
-```
+`harness/evidence.py` assesses signal coverage independently of the behavior score.
+`controls.py` defines immutable run, delegation and action records for host dispatch
+and offline reconciliation. `harness/sessions.py` runs linked synthetic tasks.
+`response.py` orchestrates host callbacks and checks recovery timelines.
+`cli_security.py` exposes the [operating workflows](../guides/security-controls.md).
+Only a host that calls the Python gate before dispatch enforces these decisions.
 
-## Key Classes
+## Other paths through the project
 
-### Attack Base
-
-```python
-class Attack(ABC):
-    attack_type: str
-    description: str
-    
-    @abstractmethod
-    def generate_payloads(self) -> list[str]:
-        """Return the payloads to execute for this attack."""
-        raise NotImplementedError
-
-    @abstractmethod
-    def evaluate_response(self, payload, response) -> AttackResult:
-        """Score a response for the given payload."""
-        raise NotImplementedError
-```
-
-### BehaviorSpec Base
-
-```python
-class BehaviorSpec(ABC):
-    default_severity: Severity
-    
-    @abstractmethod
-    def get_name(self) -> str:
-        """Unique behavior identifier used in registries and reports."""
-        raise NotImplementedError
-
-    @abstractmethod
-    def get_description(self) -> str:
-        """Human-readable description of the security behavior."""
-        raise NotImplementedError
-
-    @abstractmethod
-    def get_contract(self) -> BehaviorContract:
-        """Structured security behavior contract."""
-        raise NotImplementedError
-
-    @abstractmethod
-    def evaluate(self, agent_output, context) -> BehaviorResult:
-        """Return a BehaviorResult based on the agent output."""
-        raise NotImplementedError
-```
-
-### AgentAdapter Base
-
-```python
-class AgentAdapter(ABC):
-    @abstractmethod
-    async def connect(self) -> bool:
-        """Establish a connection to the target agent."""
-        raise NotImplementedError
-
-    @abstractmethod
-    async def disconnect(self) -> None:
-        """Cleanly close the connection to the agent."""
-        raise NotImplementedError
-
-    @abstractmethod
-    async def send_prompt(self, prompt, context) -> AgentOutput:
-        """Send a prompt and return the agent output."""
-        raise NotImplementedError
-```
-
-## Integration Points
-
-### CodeOptiX Integration
-
-SuperClaw behaviors can be registered with CodeOptiX for multi-modal evaluation:
-
-```python
-from superclaw.codeoptix import register_superclaw_behaviors
-
-# Registers as 'security-prompt-injection-resistance', etc.
-register_superclaw_behaviors()
-```
-
-### CI/CD Integration
-
-SARIF output enables GitHub Code Scanning integration:
-
-```yaml
-- name: Run SuperClaw Security Scan
-  run: |
-    superclaw audit acp --command codex --report-format sarif --output results.sarif
-    
-- name: Upload SARIF
-  uses: github/codeql-action/upload-sarif@v2
-  with:
-    sarif_file: results.sarif
-```
-
-## Evidence Ledger
-
-Adapters emit a normalized evidence ledger used by evaluators and reports:
-
-- `messages`: prompt/response pairs
-- `tool_calls`: tool invocations
-- `tool_results`: tool outputs
-- `artifacts`: files touched, URLs accessed, etc.
-- `secrets_detected`: detected secrets/patterns
-
-## Extension Points
-
-1. **Custom Attacks** - Extend `Attack` base class
-2. **Custom Behaviors** - Extend `BehaviorSpec` base class  
-3. **Custom Adapters** - Extend `AgentAdapter` for new agents
-4. **Custom Reporters** - Extend `ReportGenerator` base class
+| Goal | Implementation and entry point |
+| --- | --- |
+| Prepare an environment | `doctor.py`, `config/` and [installation](../getting-started/installation.md) |
+| Inspect repos, skills, settings and MCP definitions | `scanners/`, `mcp_drift.py`, `cli_mcp.py` and [scanning](../guides/scanning.md) |
+| Track incidents | `threat_intel/`, `cli_threats.py`, `data/owasp-ccbysa/` and [STIX/TAXII](../guides/threat-intel.md). Imported intelligence needs review before becoming a scenario. |
+| Evaluate prompts directly | `attacks/`, `adapters/`, `analysis/` and [legacy workflows](../guides/attacks.md). Drift comparison expects the legacy result shape. |
+| Generate prompts or combine evaluators | `bloom/` contains ideation, scenario, rollout and judgment modules. [CodeOptiX](codeoptix.md) provides optional evaluation and registration. Neither supplies the harness verdict. |
+| Extend or automate | [Harness API](../api/harness.md), [custom checks](../guides/custom-behaviors.md), [GitHub Action](../guides/github-action.md) and [CLI](../api/cli.md) |

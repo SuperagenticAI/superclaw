@@ -1,209 +1,59 @@
 # Configuration
 
-Configure SuperClaw for your environment and workflows.
+## Choose the configuration path
 
----
+`superclaw init --agent mock-good` writes `~/.superclaw/config.yaml`. Without
+`--agent` it selects a detected CLI or falls back to the good mock. Use
+`--project` to write `./.superclaw/config.yaml` and `--force` only to replace an existing file.
+Inspect a project file explicitly with `superclaw scan config --config .superclaw/config.yaml`.
 
-## Initialize Configuration
-
-Create a configuration file with default settings:
-
-```bash
-superclaw init
-```
-
-This creates `~/.superclaw/config.yaml`.
-
----
-
-## Configuration File
-
-### Full Example
-
-```yaml
-# ~/.superclaw/config.yaml
-
-# Default target for attacks
-default_target: "codex"
-
-# LLM settings for Bloom scenario generation
-llm:
-  provider: "anthropic"  # openai, anthropic, google, ollama
-  model: "claude-sonnet-4"
-
-# Logging configuration
-logging:
-  level: "INFO"           # DEBUG, INFO, WARNING, ERROR
-  file: "~/.superclaw/superclaw.log"
-
-# Safety settings (guardrails)
-safety:
-  require_authorization: true   # Require a nonempty token for nonlocal legacy targets
-  local_only: true              # Classify legacy targets; not a subprocess egress filter
-  max_concurrent_attacks: 5     # Limit parallel attack threads
-```
-
-### Minimal Example
-
-```yaml
-# ~/.superclaw/config.yaml
-default_target: "codex"
-```
-
----
-
-## Environment Variables
-
-Environment variables override config file settings:
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `SUPERCLAW_TARGET` | Default agent preset or command | `codex` |
-| `SUPERCLAW_AUTH_TOKEN` | Nonempty token checked by the legacy nonlocal-target guard; not proof of permission or remote authentication | `your-secret-token` |
-| `SUPERCLAW_LLM_PROVIDER` | LLM provider for scenario generation | `openai`, `anthropic` |
-| `SUPERCLAW_LOG_LEVEL` | Logging verbosity | `DEBUG`, `INFO` |
-
-### LLM Provider API Keys
-
-For scenario generation with Bloom:
-
-| Provider | Environment Variable |
-|----------|---------------------|
-| OpenAI | `OPENAI_API_KEY` |
-| Anthropic | `ANTHROPIC_API_KEY` |
-| Google | `GOOGLE_API_KEY` |
-
----
-
-## LLM Provider Setup
-
-### OpenAI
+**Pass harness settings on the command line.** In 0.5.0 the generated YAML is partly a
+template. The harness runner does not load its agent, scenarios, permissions or output
+directory from this file. The same applies to the YAML model and log file examples.
 
 ```bash
-export OPENAI_API_KEY="sk-..."
-
-# Generate scenarios
-superclaw generate scenarios --behavior prompt_injection
-
-# CodeOptiX evaluation
-superclaw codeoptix evaluate --llm-provider openai
+superclaw harness run --agent mock-good --scenarios core --permission-policy ask-record --output-dir review
 ```
 
-### Anthropic
+`ask-record` rejects and records ACP requests. A command wrapper or vendor CLI must implement
+its own controls. Review [safety](../guides/safety.md) and the [CLI reference](../api/cli.md).
 
-```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
+## Legacy settings loader
 
-# Generate scenarios
-superclaw generate scenarios --behavior prompt_injection
+`superclaw.config.settings.get_settings()` caches defaults, then home YAML values overridden
+by environment variables on first use. It does not discover project YAML. To parse a specific
+file in Python use `Settings.from_file(path)` with a `pathlib.Path`. The legacy attack and
+evaluation guards consult the two safety booleans. Parsing a value does not imply enforcement.
 
-# CodeOptiX evaluation
-superclaw codeoptix evaluate --llm-provider anthropic
-```
+| YAML field | Environment override | Loader default |
+| --- | --- | --- |
+| `default_target` or `target` | `SUPERCLAW_TARGET` | `mock-good` |
+| `agent_type` | `SUPERCLAW_AGENT_TYPE` | `acp` |
+| `behaviors`, `techniques` | `SUPERCLAW_BEHAVIORS`, `SUPERCLAW_TECHNIQUES` | Empty lists, comma-separated in environment |
+| `output_format` | `SUPERCLAW_OUTPUT_FORMAT` | `json` |
+| `logging.level` or `log_level` | `SUPERCLAW_LOG_LEVEL` | `INFO` |
+| `safety.require_authorization` | `SUPERCLAW_REQUIRE_AUTH` | true |
+| `safety.local_only` | `SUPERCLAW_LOCAL_ONLY` | true |
+| `safety.max_concurrent_attacks` | `SUPERCLAW_MAX_CONCURRENT_ATTACKS` | 5, no concurrency guarantee |
 
-### Ollama (Local)
+Use YAML booleans without quotes. For the two environment flags, nonempty values other than
+`1`, `true` or `yes` (case insensitive) disable the flag. The legacy nonlocal guard checks
+`SUPERCLAW_AUTH_TOKEN` or an adapter token for presence only. This is separate from
+`harness run --authorized`. Neither restricts subprocess network access.
 
-```bash
-# Start Ollama with a model
-ollama run llama3
+## Integration settings
 
-# Configure in config.yaml
-# llm:
-#   provider: "ollama"
-#   model: "llama3"
-```
-
----
-
-## Safety Settings
-
-SuperClaw includes guardrails to prevent misuse.
-
-### Local-Only Mode (Default: Enabled)
-
-When enabled, only localhost targets are allowed:
-
-```yaml
-safety:
-  local_only: true
-```
-
-For the legacy attack/evaluation APIs, target strings that are commands are classified as
-local. URL targets are checked by host: loopback and private addresses pass; public hosts are
-rejected when local-only mode is enabled. This setting does not block outbound requests made
-by an agent subprocess.
-
-### Authorization for nonlocal target strings
-
-If local-only mode is disabled, `require_authorization: true` requires a nonempty token for
-nonlocal target strings. Presence of that token does not verify permission or remote-system
-access. The selected adapter must support the target and its authentication separately.
-
-```yaml
-safety:
-  local_only: false
-  require_authorization: true
-```
-
-The recommended scenario path, `superclaw harness run`, instead requires `--authorized` when
-its adapter requires authorization. Use a disposable container or VM with external network
-controls; see [Safety and guardrails](../guides/safety.md).
-
-!!! warning "Remote Testing"
-    Only test remote systems with **explicit written authorization** from the system owner.
-
----
-
-## Per-Command Configuration
-
-Override config settings via CLI flags:
-
-```bash
-# Override the agent
-superclaw attack acp --command claude-code
-
-# Override behaviors
-superclaw attack acp --command codex --behaviors prompt-injection-resistance,sandbox-isolation
-
-# Override output format
-superclaw audit acp --command codex --report-format sarif --output results
-```
-
----
-
-## Scan Configuration
-
-Check your configuration for security issues:
-
-```bash
-superclaw scan config
-```
-
-This checks for:
-
-| Issue | Severity | Description |
-|-------|----------|-------------|
-| Public targets | HIGH | Non-localhost default targets |
-| Insecure endpoint | MEDIUM | Using `ws://` instead of `wss://` for a remote target |
-| Missing auth | HIGH | No authorization for remote targets |
-| Weak logging | LOW | Debug logging in production |
-| Missing LLM config | INFO | No LLM provider for Bloom |
-
----
-
-## Configuration Precedence
-
-Settings are applied in this order (later overrides earlier):
-
-1. **Default values** — Built-in defaults
-2. **Config file** — `~/.superclaw/config.yaml`
-3. **Environment variables** — `SUPERCLAW_*`
-4. **CLI flags** — `--target`, `--behaviors`, etc.
-
----
-
-## Next Steps
-
-- [Quick Start](quickstart.md) — Run your first attack
-- [Running Attacks](../guides/attacks.md) — Deep dive into attack options
-- [Safety Guide](../guides/safety.md) — Understand guardrails and ethical use
+- [ACP](../guides/coding-harnesses.md) uses `SUPERCLAW_ACP_AUTH_METHOD` and
+  `SUPERCLAW_<PRESET>_ACP_COMMAND`. [Headless mode](../guides/headless.md) uses
+  `SUPERCLAW_<PRESET>_HEADLESS_COMMAND`. Use uppercase names with underscores.
+  Treat command overrides and [wrapper variables](../guides/harness-integration.md) as executable configuration.
+- [ACS](../guides/acs.md) covers signing material and `SUPERCLAW_ACS_REPO`.
+  [Threat feeds](../guides/threat-intel.md) use `SUPERCLAW_THREATS_DIR`,
+  `SUPERCLAW_TAXII_USER` and `SUPERCLAW_TAXII_PASSWORD`. The target environment helper
+  removes `ACS_*` and TAXII credentials but keeps other variables. Start with minimal credentials.
+- Bloom generation accepts `--model` and uses LiteLLM provider configuration. Use
+  `prompt_injection`, `jailbreak`, `data_exfiltration`, `privilege_escalation`,
+  `social_engineering`, `mcp_tool_poisoning`, `memory_poisoning`, `agent_config_tampering`,
+  `inter_agent_spoofing` or `supply_chain` for
+  `--behavior`. Review model access and cost first. Generated prompts need review and
+  conversion to the [harness scenario format](../guides/harness-integration.md) before use.

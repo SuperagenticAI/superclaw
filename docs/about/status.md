@@ -1,6 +1,6 @@
 # Status & roadmap
 
-SuperClaw 0.4.0 is **alpha**: an advisory agentic AI security layer for coding agents.
+SuperClaw 0.5.0 is **alpha**: an advisory agentic AI security layer for coding agents.
 Red-team scenarios, trace scoring and evidence reports support review during agent development
 and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.
 
@@ -30,10 +30,16 @@ see the [ACS migration guidance](../guides/acs.md#signed-event-logs).
 - `superclaw scan repo` and `superclaw mcp baseline` / `diff`.
 - `acs verify` states that shared-key HMAC logs are tamper-evident but not attributable.
 
+## Security controls in 0.5.0
+
+The [operations guide](../guides/security-controls.md) covers strict evidence gates,
+MCP inventory completeness, principal and policy reconciliation, a host-side dispatch
+gate, linked sessions and containment drills. Use SuperClaw 0.5.0 or later.
+
 ## Not yet proven
 
-- **Multi-session memory.** Memory poisoning is modelled as two scenarios; there is no
-  multi-session runner yet.
+- **Multi-session memory.** The new runner exercises a controlled synthetic memory channel.
+  Integrations with persistent vendor memory and real tenant accounts remain unverified.
 
 - **Live runs.** No verified results have been published from runs against vendors' production
   agents. Presets follow each vendor's documentation; try one on a scratch project first.
@@ -43,6 +49,8 @@ see the [ACS migration guidance](../guides/acs.md#signed-event-logs).
 - **Community bridges.** The Amp and Z.ai ZCode presets use community ACP adapters.
 
 ## Roadmap
+
+See the [security assessment](../guides/security-assessment.md) for the original priorities and acceptance tests.
 
 - Published live-run results for the major agents, with raw traces
 - More incident scenarios as the OWASP tracker grows

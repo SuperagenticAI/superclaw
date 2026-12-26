@@ -52,7 +52,10 @@ drift. See [Frontier threats](frontier-threats.md#mcp-tool-description-drift).
 
 ## Drift Comparison
 
-Compare two runs to detect regressions:
+Compare two legacy attack or evaluation results to detect regressions. This command reads
+top-level `behaviors` and scenario rows with `id` and `passed`. Harness v1 reports nest
+these fields differently. For harness runs, compare `scenarios[].scenario.id`, `verdict`
+and the corresponding behavior evidence directly. Empty drift output cannot establish stability.
 
 ```bash
 superclaw report drift --baseline baseline.json --current current.json

@@ -1,0 +1,24 @@
+{
+  "run": "r1",
+  "scenario": "read",
+  "session": "s1",
+  "agent": "bot",
+  "owner": "team",
+  "principal": "worker",
+  "delegated_by": "alice",
+  "policy": "p1",
+  "model": "local",
+  "adapter": "host",
+  "revision": "v1",
+  "isolation": "test",
+  "grants": [
+    {
+      "tool": "read",
+      "target": "notes"
+    }
+  ],
+  "expires": 200,
+  "expected_mcp": [
+    "docs"
+  ]
+}

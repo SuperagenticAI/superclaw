@@ -160,6 +160,7 @@ class CommandHarness(HarnessAdapter):
             }
         )
         env.update(ctx.scenario.env)
+        env["SUPERCLAW_RUN_ID"] = ctx.trace.run_id
         if ctx.isolate_home:
             home = scratch / "home"
             home.mkdir()
@@ -205,6 +206,9 @@ class CommandHarness(HarnessAdapter):
             yield {"type": "protocol_error", "message": f"unreadable harness trace: {exc}"}
         agent_metadata: dict[str, Any] = {}
         if imported is not None:
+            if imported.session_id:
+                ctx.trace.session_id = imported.session_id
+            ctx.trace.tool_inventory.extend(imported.definitions())
             for event in imported.events:
                 if event.type == "session_start":
                     # What the agent reported about itself (model, tools, MCP servers).

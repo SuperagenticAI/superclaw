@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0] - 2026-12-26
+
+- Report minimum evidence per behavior and add optional `--strict-evidence` gates for run and score.
+- Record run IDs and supplied MCP definitions. Reject incomplete MCP snapshots and duplicate names.
+- Add typed run manifests, a host policy gate and `security review` for decision and effect correlation.
+- Add `security sessions` for synthetic memory, handoff, user separation and reset tests.
+- Add host response hooks, `security drill` and `security incident` for containment and recovery.
+- Generate the CLI and coverage inventory and check for stale references in documentation CI.
+
 ## [0.4.0] - 2026-12-16
 
 ### Frontier pack (`--scenarios frontier`, 18 scenarios)

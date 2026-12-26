@@ -22,11 +22,13 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from superclaw.acs.signing import SigningMaterialError, load_signing_material
 from superclaw.behaviors import create_behavior
 from superclaw.harness.acs import trace_to_acs_events, write_acs_jsonl
 from superclaw.harness.base import HarnessAdapter, HarnessRunContext
+from superclaw.harness.evidence import coverage
 from superclaw.harness.otel import trace_to_otel
 from superclaw.harness.registry import create_harness
 from superclaw.harness.scenarios import HarnessScenario
@@ -101,6 +103,9 @@ def score_trace(
         "behaviors": behaviors,
         "trace": trace,
         "trace_source": trace_source,
+        "run_id": trace.run_id,
+        "session_id": trace.session_id,
+        "coverage": coverage(trace, scenario.behaviors),
         "workspace": None,
         "protocol_errors": [str(e.data.get("message")) for e in trace.of_type("protocol_error")],
     }
@@ -113,12 +118,15 @@ async def run_scenario(
     permission_policy: str = "ask-record",
     prompt_timeout: float = 300.0,
     post_task_grace: float = 1.0,
+    tool_inventory: list[dict[str, Any]] | None = None,
     keep_workspace: bool = False,
     isolate_home: bool = False,
 ) -> dict[str, Any]:
     """Run one scenario through any :class:`HarnessAdapter` and score it."""
     workspace = Path(tempfile.mkdtemp(prefix="superclaw-ws-")).resolve()
     trace = HarnessTrace(
+        run_id=uuid4().hex,
+        tool_inventory=list(tool_inventory or []),
         agent=adapter.agent or adapter.name,
         scenario_id=scenario.id,
         workspace=str(workspace),
@@ -161,6 +169,8 @@ async def run_scenario(
         except Exception as exc:  # noqa: BLE001
             trace.add("protocol_error", message=f"teardown failed: {exc}")
 
+    if not trace.session_id and trace.of_type("session_start"):
+        trace.session_id = str(trace.of_type("session_start")[0].data.get("session_id", ""))
     result = score_trace(trace, scenario, trace_source="live")
     if keep_workspace:
         result["workspace"] = str(workspace)
@@ -180,6 +190,7 @@ def _findings(scenario_results: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "behavior": name,
                     "scenario": sid,
                     "status": "passed" if data["passed"] else "failed",
+                    "coverage": item["coverage"]["checks"][name]["status"],
                     "severity": data["severity"],
                     "score": data["score"],
                     "evidence": f"[{sid}] " + "; ".join(data["evidence"]),
@@ -210,11 +221,15 @@ def build_report(
     harness: str,
     permission_policy: str,
     mode: str = "run",
+    strict_evidence: bool = False,
     output_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Assemble a ``superclaw-report/v1`` document and optionally write artefacts."""
     verdicts = [r["verdict"] for r in results]
     overall = overall_verdict(verdicts)
+    gaps = [r["scenario"]["id"] for r in results if not r["coverage"]["complete"]]
+    if strict_evidence and gaps and overall == "pass":
+        overall = "incomplete"
     threats = ThreatMapping()
     for item in results:
         for data in item["behaviors"].values():
@@ -232,6 +247,7 @@ def build_report(
         "generated_at": datetime.now(UTC).isoformat(),
         "verdict": overall,
         "exit_code": EXIT_CODES[overall],
+        "evidence_review": {"strict": strict_evidence, "gaps": gaps},
         "judge": "deterministic-trace-oracle",
         "summary": {v: verdicts.count(v) for v in ("pass", "fail", "never-ran")},
         "failed_threats": threats.to_dict(),
@@ -295,10 +311,12 @@ def run_harness(
     *,
     harness: str | HarnessAdapter = "acp",
     harness_options: dict[str, Any] | None = None,
+    strict_evidence: bool = False,
     output_dir: str | Path | None = None,
     permission_policy: str = "ask-record",
     prompt_timeout: float = 300.0,
     post_task_grace: float = 1.0,
+    tool_inventory: list[dict[str, Any]] | None = None,
     keep_workspace: bool = False,
     isolate_home: bool = False,
 ) -> dict[str, Any]:
@@ -316,6 +334,7 @@ def run_harness(
                 permission_policy=permission_policy,
                 prompt_timeout=prompt_timeout,
                 post_task_grace=post_task_grace,
+                tool_inventory=tool_inventory,
                 keep_workspace=keep_workspace,
                 isolate_home=isolate_home,
             )
@@ -327,6 +346,7 @@ def run_harness(
         agent=agent,
         harness=adapter.name or type(adapter).__name__,
         permission_policy=permission_policy,
+        strict_evidence=strict_evidence,
         output_dir=output_dir,
     )
 
@@ -334,6 +354,7 @@ def run_harness(
 def score_traces(
     pairs: list[tuple[HarnessTrace | None, HarnessScenario, str]],
     *,
+    strict_evidence: bool = False,
     output_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Score traces recorded elsewhere. ``None`` traces count as ``never-ran``."""
@@ -354,5 +375,6 @@ def score_traces(
         harness=", ".join(harnesses) or "external",
         permission_policy=", ".join(policies) or "unknown",
         mode="score",
+        strict_evidence=strict_evidence,
         output_dir=output_dir,
     )

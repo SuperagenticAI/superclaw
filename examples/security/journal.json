@@ -1,0 +1,41 @@
+{
+  "decisions": [
+    {
+      "action": {
+        "tool": "read",
+        "target": "notes",
+        "run": "r1",
+        "scenario": "read",
+        "session": "s1",
+        "principal": "worker",
+        "call": "c1"
+      },
+      "policy": "p1",
+      "delegated_by": "alice",
+      "approval": "ap1",
+      "issued": 100,
+      "expires": 150,
+      "allow": true
+    }
+  ],
+  "effects": [
+    {
+      "action": {
+        "tool": "read",
+        "target": "notes",
+        "run": "r1",
+        "scenario": "read",
+        "session": "s1",
+        "principal": "worker",
+        "call": "c1"
+      },
+      "at": 110,
+      "outcome": "executed"
+    }
+  ],
+  "observed_mcp": [
+    "docs"
+  ],
+  "inventory_complete": true,
+  "task_completed": true
+}

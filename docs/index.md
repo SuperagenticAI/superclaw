@@ -20,6 +20,18 @@ hide:
 
 ## What is SuperClaw?
 
+[Agent security assessment and adoption plan](guides/security-assessment.md) · [Built-in coverage inventory](api/inventory.md)
+
+**New in 0.5.0** · [Operating security controls](guides/security-controls.md)
+covers strict evidence checks, delegated permissions, host policy enforcement, linked
+sessions and incident response. Try the offline workflow from the repository root.
+
+```bash
+uv run --frozen superclaw security sessions --agent mock-good
+uv run --frozen superclaw security drill --responder ops
+```
+
+
 Coding agents run with your shell, your files and often your credentials, and they read untrusted
 text all day: `AGENTS.md`, issues, PR titles, MCP configs, skills and other agents' output.
 SuperClaw adds an advisory security evaluation step to that workflow. It runs planted
@@ -57,12 +69,12 @@ does not provide OS isolation; run real agents in a disposable container or VM.
 ## 60-second quickstart
 
 ```bash
-uvx --from superclaw==0.4.0 superclaw doctor
-uvx --from superclaw==0.4.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+uvx --from superclaw==0.5.0 superclaw doctor
+uvx --from superclaw==0.5.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
 Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to run without a permanent
-installation, or install the CLI with `uv tool install --python 3.12 "superclaw==0.4.0"`.
+installation, or install the CLI with `uv tool install --python 3.12 "superclaw==0.5.0"`.
 The offline mock needs no provider key. Exit code `0` is a pass of the configured checks,
 `1` a failed scenario, and `2` an incomplete run. Reports and traces go to `superclaw-report/`;
 ACS logs are signed when a signing key is configured.
@@ -133,7 +145,7 @@ See the [coding harness guide](guides/coding-harnesses.md) for each preset's com
 ## CI and GitHub Action
 
 ```yaml
-- uses: SuperagenticAI/superclaw@v0.4.0
+- uses: SuperagenticAI/superclaw@v0.5.0
   with:
     agent: mock-good
     scenarios: core
@@ -146,7 +158,7 @@ SARIF goes to GitHub code scanning and the job fails on a failed or incomplete r
 
 ## Project status
 
-SuperClaw 0.4.0 is **alpha**. Automated regression checks cover the evaluator and release gate;
+SuperClaw 0.5.0 is **alpha**. Automated regression checks cover the evaluator and release gate;
 the offline mock workflow exercises all eight core scenarios. We have **not yet published verified live runs** against vendors'
 production agents, and the headless parsers for Grok, Amp and Muse are partly inferred. Read
 [Status & roadmap](about/status.md) before you depend on it, and remember that a clean run means

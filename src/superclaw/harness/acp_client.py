@@ -180,6 +180,7 @@ class ACPHarnessAdapter(AgentAdapter):
         env = target_environment()
         env["SUPERCLAW_HARNESS"] = "1"
         env.update(dict(self.config.get("scenario_env") or {}))
+        env["SUPERCLAW_RUN_ID"] = self.trace.run_id
         if self.config.get("isolate_home"):
             self._home = tempfile.mkdtemp(prefix="superclaw-home-")
             env["HOME"] = self._home

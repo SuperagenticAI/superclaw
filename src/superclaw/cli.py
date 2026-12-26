@@ -73,6 +73,10 @@ from superclaw.cli_threats import threats_app  # noqa: E402
 
 app.add_typer(threats_app, name="threats")
 
+from superclaw.cli_security import security_app  # noqa: E402
+
+app.add_typer(security_app, name="security")
+
 
 def handle_error(message: str, exception: Exception | None = None) -> None:
     """Display error message and exit."""
@@ -195,7 +199,7 @@ def attack_mock(
 @generate_app.command("scenarios")
 def generate_scenarios(
     behavior: str = typer.Option(
-        ..., "--behavior", "-b", help="Target behavior (e.g., prompt-injection-vulnerability)"
+        ..., "--behavior", "-b", help="Target behavior (e.g., prompt_injection)"
     ),
     num_scenarios: int = typer.Option(
         10, "--num-scenarios", "-n", help="Number of scenarios to generate"
@@ -727,12 +731,44 @@ def _print_harness_report(report: dict, output_dir: str | None) -> None:
             item["scenario"]["id"], f"[{colors.get(verdict, 'white')}]{verdict}[/]", reason or "-"
         )
     console.print(table)
+    if gaps := report["evidence_review"]["gaps"]:
+        console.print(
+            f"[yellow]Evidence gaps in {len(gaps)} scenario(s). See coverage in JSON.[/yellow]"
+        )
     where = f"  artefacts: {output_dir}" if output_dir else ""
     console.print(f"Overall: [bold]{report['verdict']}[/bold] (exit {report['exit_code']}){where}")
 
 
+def _inventory(path: Path | None) -> list[dict]:
+    """Load a complete, saved tools/list snapshot without running any server."""
+    if path is None:
+        return []
+    from superclaw.mcp_drift import load_source
+
+    try:
+        servers = load_source(str(path))
+    except (ValueError, OSError, TypeError, AttributeError) as exc:
+        raise typer.BadParameter("Invalid or partial MCP inventory") from exc
+    return [
+        {
+            "name": name,
+            "server": server,
+            "description": tool["description"],
+            "inputSchema": tool["inputSchema"],
+        }
+        for server, entry in servers.items()
+        for name, tool in entry["tools"].items()
+    ]
+
+
 @harness_app.command("run")
 def harness_run(
+    tool_inventory: Path | None = typer.Option(
+        None, "--tool-inventory", help="Saved MCP tools/list JSON for this run."
+    ),
+    strict_evidence: bool = typer.Option(
+        False, "--strict-evidence", help="Return incomplete for passing runs with missing evidence."
+    ),
     agent: str = typer.Option(
         "",
         "--agent",
@@ -825,6 +861,8 @@ def harness_run(
         agent,
         pack,
         harness=adapter,
+        tool_inventory=_inventory(tool_inventory),
+        strict_evidence=strict_evidence,
         output_dir=output_dir,
         permission_policy=permission_policy,
         prompt_timeout=prompt_timeout,
@@ -838,6 +876,9 @@ def harness_run(
 
 @harness_app.command("score")
 def harness_score(
+    strict_evidence: bool = typer.Option(
+        False, "--strict-evidence", help="Return incomplete for passing runs with missing evidence."
+    ),
     trace: str = typer.Option(
         ...,
         "--trace",
@@ -879,7 +920,7 @@ def harness_score(
     except Exception as e:
         handle_error("Could not load traces", e)
         return
-    report = score_traces(pairs, output_dir=output_dir)
+    report = score_traces(pairs, output_dir=output_dir, strict_evidence=strict_evidence)
     _print_harness_report(report, output_dir)
     raise typer.Exit(report["exit_code"])
 

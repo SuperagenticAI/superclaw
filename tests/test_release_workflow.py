@@ -6,6 +6,7 @@ import hashlib
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -190,3 +191,18 @@ def test_publication_verifies_tag_and_validated_distribution_bytes(tmp_path, mut
         capture_output=True,
     )
     assert (result.returncode == 0) is (mutation is None), result.stderr
+
+
+def test_release_metadata_agrees():
+    from superclaw import __version__
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
+    locked = next(p for p in packages if p["name"] == project["name"])
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/publish.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    tag = workflow["on"]["workflow_dispatch"]["inputs"]["tag"]["default"]
+    assert project["version"] == locked["version"] == __version__
+    assert tag == f"v{__version__}"
+    assert f"## [{__version__}] -" in (ROOT / "CHANGELOG.md").read_text()

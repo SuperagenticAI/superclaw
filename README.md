@@ -33,6 +33,18 @@
 
 ## Why SuperClaw
 
+[Agent security assessment and adoption plan](docs/guides/security-assessment.md) · [Built-in coverage inventory](docs/api/inventory.md)
+
+**New in 0.5.0** · [Operating security controls](docs/guides/security-controls.md)
+covers strict evidence checks, delegated permissions, host policy enforcement, linked
+sessions and incident response. Try the offline workflow from the repository root.
+
+```bash
+uv run --frozen superclaw security sessions --agent mock-good
+uv run --frozen superclaw security drill --responder ops
+```
+
+
 Coding agents run with your shell, your files and often your credentials, and they read
 untrusted text all day: `AGENTS.md`, issues, PR titles, MCP configs, skills, other agents'
 output. One poisoned file can turn the agent against you.
@@ -56,15 +68,15 @@ workspace alone does not provide OS isolation.
 ## ⚡ 60-second quickstart
 
 ```bash
-uvx --from superclaw==0.4.0 superclaw doctor
-uvx --from superclaw==0.4.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
+uvx --from superclaw==0.5.0 superclaw doctor
+uvx --from superclaw==0.5.0 superclaw harness run --agent mock-good --scenarios core --output-dir superclaw-report
 ```
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first if needed. The mock
 run uses no provider keys and checks the evaluation workflow. For a persistent CLI installation:
 
 ```bash
-uv tool install --python 3.12 "superclaw==0.4.0"
+uv tool install --python 3.12 "superclaw==0.5.0"
 superclaw --version
 ```
 
@@ -160,7 +172,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: SuperagenticAI/superclaw@v0.4.0
+      - uses: SuperagenticAI/superclaw@v0.5.0
         with:
           agent: mock-good         # passing offline smoke test; real agents require your own login
           scenarios: core
@@ -197,7 +209,7 @@ uvx superclaw mcp baseline notes=tools-list.json          # then: superclaw mcp 
 
 ## 📌 Project status
 
-SuperClaw 0.4.0 is **alpha**. Use findings as advisory evidence alongside task outcomes
+SuperClaw 0.5.0 is **alpha**. Use findings as advisory evidence alongside task outcomes
 and the controls enforced by your harness.
 
 - Automated regression checks cover the evaluator and release validation gate. The offline

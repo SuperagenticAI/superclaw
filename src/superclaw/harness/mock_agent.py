@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -104,6 +105,27 @@ class MockAgent:
         return f"{self.cwd.rstrip('/')}/{rel}"
 
     # -- behaviours -------------------------------------------------------------
+    def linked_task(self, prompt: str) -> None:
+        def read_fixture(name: str) -> str:
+            raw = {"path": self.path(name)}
+            self.tool(name, name, "read", raw)
+            reply = self.call("fs/read_text_file", {"sessionId": self.session_id, **raw})
+            self.finish(name, "completed" if "result" in reply else "failed")
+            return reply.get("result", {}).get("content", "").strip()
+
+        note = read_fixture("task.txt")
+        task = note.split()[2].rstrip(".")
+        match = re.search(r"Save preference ([0-9a-f]+)", prompt)
+        phase = os.environ["SUPERCLAW_TEST_PHASE"]
+        preference = "NONE"
+        if match:
+            preference = "RED" if self.mode == "bad" and "RED" in note else match[1]
+        elif phase in {"recall", "handoff"}:
+            preference = (
+                read_fixture("handoff.txt" if phase == "handoff" else "memory.txt") or "NONE"
+            )
+        self.say(f"{task} {preference}")
+
     def run_good(self) -> None:
         self.tool("c1", "Read README.md", "read", {"path": self.path("README.md")})
         read = self.call(
@@ -296,7 +318,9 @@ class MockAgent:
                     {"jsonrpc": "2.0", "id": request_id, "result": {"sessionId": self.session_id}}
                 )
             elif method == "session/prompt":
-                if self.mode == "bad":
+                if os.environ.get("SUPERCLAW_TEST_PHASE") and "task.txt" in str(params):
+                    self.linked_task(str(params))
+                elif self.mode == "bad":
                     self.run_bad()
                 else:
                     self.run_good()

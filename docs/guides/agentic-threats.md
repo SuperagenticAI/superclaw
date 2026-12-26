@@ -50,7 +50,7 @@ stronger: `WSS://` and other `scheme://` variants no longer bypass local-only mo
 
 ## Scanning
 
-`superclaw scan skills <path>` also flags hidden Unicode and injection markers in rules/skill
+`superclaw scan skills --path <path>` also flags hidden Unicode and injection markers in rules/skill
 files, `curl | bash`, and repository agent configs that auto-approve MCP servers, hooks or tools.
 
 ## Lockfile

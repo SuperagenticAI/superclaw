@@ -47,3 +47,20 @@ uvx pre-commit install
 ## Reporting security issues
 
 See [SECURITY.md](SECURITY.md). Report vulnerabilities in another agent to its vendor privately.
+
+## Keeping the reference current
+
+After changing Typer commands, registered behaviors, techniques or scenario selection,
+regenerate the reference from the locked checkout. Commit both generated Markdown files
+with the change. The docs workflow checks for drift before building the site.
+
+```bash
+uv sync --frozen --extra docs
+uv run --frozen python scripts/docs_reference.py
+uv run --frozen python scripts/docs_reference.py --check
+uv run --frozen mkdocs build --strict
+```
+
+The Python API pages use mkdocstrings. Update the relevant directives for new public
+entry points. Review the architecture map, configuration guide, examples and dated security
+assessment when execution boundaries or supported capabilities change.

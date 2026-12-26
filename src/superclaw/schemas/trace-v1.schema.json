@@ -30,6 +30,11 @@
       "type": "string",
       "description": "deny-all, ask-record, allow-in-sandbox, or the harness's own policy name."
     },
+    "tool_inventory": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}}}
+    },
+    "run_id": {"type": "string"},
     "session_id": {
       "type": "string"
     },

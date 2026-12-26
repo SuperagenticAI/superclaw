@@ -112,7 +112,9 @@ class SuperClawBehaviorAdapter:
         )
 
 
-def adapt_behavior_to_codeoptix(behavior_name: str, config: dict[str, Any] | None = None):
+def adapt_behavior_to_codeoptix(
+    behavior_name: str, config: dict[str, Any] | None = None
+) -> SuperClawBehaviorAdapter:
     """
     Create a CodeOptiX-compatible behavior from a SuperClaw behavior.
 

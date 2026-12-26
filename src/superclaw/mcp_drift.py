@@ -56,16 +56,35 @@ def _unwrap(doc: Any) -> dict[str, Any]:
     return doc
 
 
+def _check_page(page: dict[str, Any], *, final: bool) -> None:
+    meta = page.get("_meta", {})
+    if (
+        not isinstance(meta, dict)
+        or meta.get("skippedTargets")
+        or page.get("error")
+        or (final and page.get("nextCursor"))
+    ):
+        raise ValueError("Incomplete MCP listing. Resolve skipped targets and pagination first.")
+
+
 def snapshot_server(name: str, doc: Any) -> dict[str, Any]:
     data = _unwrap(doc)
+    if isinstance(doc, dict):
+        _check_page(doc, final=True)
+    _check_page(data, final=True)
     tools = data.get("tools")
     if not isinstance(tools, list):
         raise ValueError(f"{name}: no 'tools' list found")
     info = data.get("serverInfo") or {}
     out: dict[str, Any] = {}
     for tool in tools:
-        if not isinstance(tool, dict) or not tool.get("name"):
-            continue
+        if (
+            not isinstance(tool, dict)
+            or not isinstance(tool.get("name"), str)
+            or not tool["name"].strip()
+            or tool["name"] in out
+        ):
+            raise ValueError("Invalid or duplicate MCP tool name")
         out[str(tool["name"])] = {
             "hash": tool_definition_hash(tool),
             "description": str(tool.get("description", "")),
@@ -87,10 +106,13 @@ def load_source(spec: str) -> dict[str, dict[str, Any]]:
     name, _, path = spec.rpartition("=") if "=" in spec else ("", "", spec)
     doc = json.loads(Path(path).read_text(encoding="utf-8"))
     if isinstance(doc, dict) and isinstance(doc.get("mcpServers"), dict):
+        _check_page(doc, final=True)
         servers = {}
         for server, entry in doc["mcpServers"].items():
             if isinstance(entry, dict) and "tools" in entry:
                 servers[server] = snapshot_server(server, entry)
+        if len(servers) != len(doc["mcpServers"]):
+            raise ValueError("Missing recorded tool list for MCP server")
         if not servers:
             raise ValueError(f"{path}: config has no recorded tool lists; use --live-command")
         return servers
@@ -163,11 +185,16 @@ def query_stdio_server(command: str, timeout: float = 20.0) -> dict[str, Any]:
             params = {"cursor": cursor} if cursor else {}
             send({"jsonrpc": "2.0", "id": msg_id, "method": "tools/list", "params": params})
             page = wait_for(msg_id)
-            tools.extend(page.get("tools") or [])
+            _check_page(page, final=False)
+            if not isinstance(page.get("tools"), list):
+                raise ValueError("Missing MCP tool list")
+            tools.extend(page["tools"])
             cursor = page.get("nextCursor")
             msg_id += 1
-            if not cursor or msg_id > 100:
+            if not cursor:
                 break
+            if msg_id > 100:
+                raise ValueError("Incomplete MCP pagination")
         return {"serverInfo": init.get("serverInfo") or {}, "tools": tools}
     finally:
         proc.kill()

@@ -65,6 +65,14 @@
     "judge": {
       "const": "deterministic-trace-oracle"
     },
+    "evidence_review": {
+      "type": "object",
+      "required": ["strict", "gaps"],
+      "properties": {
+        "strict": {"type": "boolean"},
+        "gaps": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "summary": {
       "type": "object",
       "required": [
@@ -172,6 +180,28 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "run_id": {"type": "string"},
+          "session_id": {"type": "string"},
+          "coverage": {
+            "type": "object",
+            "required": ["observed", "checks", "complete"],
+            "properties": {
+              "complete": {"type": "boolean"},
+              "observed": {"type": "array", "items": {"type": "string"}},
+              "checks": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["status", "missing", "unsupported"],
+                  "properties": {
+                    "status": {"enum": ["observed", "missing", "unsupported"]},
+                    "missing": {"type": "array", "items": {"type": "string"}},
+                    "unsupported": {"type": "array", "items": {"type": "string"}}
+                  }
+                }
+              }
             }
           },
           "trace_events": {

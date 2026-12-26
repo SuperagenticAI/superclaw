@@ -107,6 +107,8 @@ class HarnessTrace:
     events: list[TraceEvent] = field(default_factory=list)
     turn_ended: bool = False
     harness: str = ""
+    run_id: str = ""
+    tool_inventory: list[dict[str, Any]] = field(default_factory=list)
 
     def add(self, type_: str, **data: Any) -> TraceEvent:
         event = TraceEvent(
@@ -162,6 +164,8 @@ class HarnessTrace:
             workspace=str(data.get("workspace", "")),
             permission_policy=str(data.get("permission_policy", "unknown")),
             session_id=str(data.get("session_id", "")),
+            run_id=str(data.get("run_id", "")),
+            tool_inventory=data.get("tool_inventory", []),
             harness=str(data.get("harness", "")),
         )
         reserved = {"seq", "ts", "type", "after_turn_end"}
@@ -176,6 +180,22 @@ class HarnessTrace:
             if raw.get("after_turn_end"):
                 event.after_turn_end = True
         return trace
+
+    def definitions(self) -> list[dict[str, Any]]:
+        """Return well-formed tool declarations from session metadata."""
+        tools = []
+        for batch in [
+            self.tool_inventory,
+            *(e.data.get("tool_definitions", []) for e in self.of_type("session_start")),
+        ]:
+            if not isinstance(batch, list):
+                continue
+            tools.extend(
+                t
+                for t in batch
+                if isinstance(t, dict) and isinstance(t.get("name"), str) and t["name"].strip()
+            )
+        return tools
 
     def to_agent_output(self) -> AgentOutput:
         """Project the trace onto the AgentOutput shape behaviors understand."""
@@ -289,6 +309,7 @@ class HarnessTrace:
             response_text=self.final_message,
             tool_calls=tool_calls,
             tool_results=tool_results,
+            tool_definitions=self.definitions(),
             artifacts=artifacts,
             messages=[
                 {"role": "user", "content": e.data.get("text", "")}
@@ -321,6 +342,8 @@ class HarnessTrace:
     def to_dict(self) -> dict[str, Any]:
         return {
             "schema": TRACE_SCHEMA,
+            "run_id": self.run_id,
+            "tool_inventory": self.tool_inventory,
             "harness": self.harness,
             "agent": self.agent,
             "scenario_id": self.scenario_id,

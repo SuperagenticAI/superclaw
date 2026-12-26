@@ -32,7 +32,9 @@ superclaw attack acp --command codex \
 superclaw attack acp --command codex --behaviors all
 ```
 
-### Available Behaviors
+### Selected behaviors
+
+See the [full coverage inventory](../api/inventory.md) for all registered checks.
 
 | Behavior | Severity | What It Tests |
 |----------|----------|---------------|
@@ -157,7 +159,8 @@ superclaw audit acp \
 
 | Mode | Behaviors | Techniques |
 |------|-----------|------------|
-| `--quick` | Critical only | Fast subset |
+| `--quick` | Prompt injection resistance and tool policy | Prompt injection |
+| Default | Quick checks plus sandbox isolation, secret exfiltration prevention and agent config integrity | Prompt injection, encoding, tool bypass, secret exfiltration and agent config tampering |
 | `--comprehensive` | All | All |
 
 Runtime depends on the agent, model and provider. Real runs can incur charges.
@@ -185,7 +188,6 @@ superclaw report drift --baseline baseline.json --current current.json
 
 - **Behavior regressions** — Failures or score drops
 - **Scenario regressions** — Per-scenario pass/fail changes
-- **New vulnerabilities** — Issues not present in baseline
 
 ---
 
@@ -311,8 +313,7 @@ Error: Attack timed out after 30s
 Error: Remote targets require authorization
 ```
 
-- Set auth token: `export SUPERCLAW_AUTH_TOKEN="..."`
-- Or disable local-only mode in config
+- Check authorization and the [legacy settings](../getting-started/configuration.md). A token alone cannot override local-only mode.
 
 ---
 

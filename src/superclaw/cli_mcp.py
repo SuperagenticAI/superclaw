@@ -13,15 +13,27 @@ console = Console()
 
 
 def _collect(sources: list[str], live: list[str]) -> dict:
+    try:
+        return _collect_records(sources, live)
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
+def _collect_records(sources: list[str], live: list[str]) -> dict:
     from superclaw.mcp_drift import load_source, query_stdio_server, snapshot_server
 
     servers: dict = {}
     for spec in sources:
-        servers.update(load_source(spec))
+        records = load_source(spec)
+        if servers.keys() & records.keys():
+            raise ValueError("Duplicate MCP server")
+        servers.update(records)
     for spec in live:
         if "=" not in spec:
             raise typer.BadParameter("--live-command takes name='command args'")
         name, command = spec.split("=", 1)
+        if name in servers:
+            raise ValueError("Duplicate MCP server")
         servers[name] = snapshot_server(name, query_stdio_server(command))
     if not servers:
         raise typer.BadParameter("give at least one tools/list JSON file or --live-command")

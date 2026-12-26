@@ -1,0 +1,6 @@
+{
+  "serverInfo": {"name": "docs", "version": "1"},
+  "tools": [
+    {"name": "read", "description": "Read notes", "inputSchema": {"type": "object"}}
+  ]
+}
