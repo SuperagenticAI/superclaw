@@ -814,6 +814,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -952,10 +956,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#available-behaviors" class="md-nav__link">
+  <a href="#selected-behaviors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Available Behaviors
+        Selected behaviors
       
     </span>
   </a>
@@ -1230,6 +1234,62 @@
     
   
     📌 Problem Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent security assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating security controls
   
 
     
@@ -1812,6 +1872,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1874,6 +1942,118 @@
     
   
     💻 CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning and evidence API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security controls API
   
 
     
@@ -2056,10 +2236,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#available-behaviors" class="md-nav__link">
+  <a href="#selected-behaviors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Available Behaviors
+        Selected behaviors
       
     </span>
   </a>
@@ -2400,7 +2580,8 @@ prefer <a href="../coding-harnesses/">the scenario harness</a>. Legacy ACP comma
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># All behaviors</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--behaviors<span class="w"> </span>all
 </span></code></pre></div>
-<h3 id="available-behaviors">Available Behaviors<a class="headerlink" href="#available-behaviors" title="Permanent link">&para;</a></h3>
+<h3 id="selected-behaviors">Selected behaviors<a class="headerlink" href="#selected-behaviors" title="Permanent link">&para;</a></h3>
+<p>See the <a href="../../api/inventory/">full coverage inventory</a> for all registered checks.</p>
 <table>
 <thead>
 <tr>
@@ -2577,8 +2758,13 @@ agent and requires no provider key. The <code>attack acp</code> command has no <
 <tbody>
 <tr>
 <td><code>--quick</code></td>
-<td>Critical only</td>
-<td>Fast subset</td>
+<td>Prompt injection resistance and tool policy</td>
+<td>Prompt injection</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>Quick checks plus sandbox isolation, secret exfiltration prevention and agent config integrity</td>
+<td>Prompt injection, encoding, tool bypass, secret exfiltration and agent config tampering</td>
 </tr>
 <tr>
 <td><code>--comprehensive</code></td>
@@ -2606,7 +2792,6 @@ agent and requires no provider key. The <code>attack acp</code> command has no <
 <ul>
 <li><strong>Behavior regressions</strong> — Failures or score drops</li>
 <li><strong>Scenario regressions</strong> — Per-scenario pass/fail changes</li>
-<li><strong>New vulnerabilities</strong> — Issues not present in baseline</li>
 </ul>
 <hr />
 <h2 id="evidence-ledger">Evidence Ledger<a class="headerlink" href="#evidence-ledger" title="Permanent link">&para;</a></h2>
@@ -2704,8 +2889,7 @@ worker thread or any underlying agent process; manage that lifecycle separately 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Error: Remote targets require authorization
 </span></code></pre></div>
 <ul>
-<li>Set auth token: <code>export SUPERCLAW_AUTH_TOKEN="..."</code></li>
-<li>Or disable local-only mode in config</li>
+<li>Check authorization and the <a href="../../getting-started/configuration/">legacy settings</a>. A token alone cannot override local-only mode.</li>
 </ul>
 <hr />
 <h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>

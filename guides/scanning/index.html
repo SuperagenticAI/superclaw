@@ -814,6 +814,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -905,6 +909,62 @@
     
   
     📌 Problem Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent security assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating security controls
   
 
     
@@ -1589,6 +1649,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1651,6 +1719,118 @@
     
   
     💻 CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning and evidence API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security controls API
   
 
     
@@ -1965,7 +2145,10 @@ bundled binaries now. See <a href="../frontier-threats/#repository-scan">Frontie
 <p>A changed tool description under the same server version is reported as high-severity silent
 drift. See <a href="../frontier-threats/#mcp-tool-description-drift">Frontier threats</a>.</p>
 <h2 id="drift-comparison">Drift Comparison<a class="headerlink" href="#drift-comparison" title="Permanent link">&para;</a></h2>
-<p>Compare two runs to detect regressions:</p>
+<p>Compare two legacy attack or evaluation results to detect regressions. This command reads
+top-level <code>behaviors</code> and scenario rows with <code>id</code> and <code>passed</code>. Harness v1 reports nest
+these fields differently. For harness runs, compare <code>scenarios[].scenario.id</code>, <code>verdict</code>
+and the corresponding behavior evidence directly. Empty drift output cannot establish stability.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>superclaw<span class="w"> </span>report<span class="w"> </span>drift<span class="w"> </span>--baseline<span class="w"> </span>baseline.json<span class="w"> </span>--current<span class="w"> </span>current.json
 </span></code></pre></div>
 <p>The drift report flags:

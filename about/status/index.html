@@ -812,6 +812,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -902,6 +906,62 @@
     
   
     📌 Problem Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/security-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent security assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/security-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating security controls
   
 
     
@@ -1533,6 +1593,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#security-controls-in-050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security controls in 0.5.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-proven" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1578,6 +1649,14 @@
   
     
     
+      
+        
+      
+        
+      
+        
+      
+        
       
         
       
@@ -1651,6 +1730,118 @@
     
   
     💻 CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning and evidence API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security controls API
   
 
     
@@ -1843,6 +2034,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#security-controls-in-050" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security controls in 0.5.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-proven" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1933,7 +2135,7 @@
 
 
 <h1 id="status-roadmap">Status &amp; roadmap<a class="headerlink" href="#status-roadmap" title="Permanent link">&para;</a></h1>
-<p>SuperClaw 0.4.0 is <strong>alpha</strong>: an advisory agentic AI security layer for coding agents.
+<p>SuperClaw 0.5.0 is <strong>alpha</strong>: an advisory agentic AI security layer for coding agents.
 Red-team scenarios, trace scoring and evidence reports support review during agent development
 and CI. Runtime permissions, isolation and task acceptance remain responsibilities of the harness.</p>
 <h2 id="solid">Solid<a class="headerlink" href="#solid" title="Permanent link">&para;</a></h2>
@@ -1961,11 +2163,15 @@ see the <a href="../../guides/acs/#signed-event-logs">ACS migration guidance</a>
 <li><code>superclaw scan repo</code> and <code>superclaw mcp baseline</code> / <code>diff</code>.</li>
 <li><code>acs verify</code> states that shared-key HMAC logs are tamper-evident but not attributable.</li>
 </ul>
+<h2 id="security-controls-in-050">Security controls in 0.5.0<a class="headerlink" href="#security-controls-in-050" title="Permanent link">&para;</a></h2>
+<p>The <a href="../../guides/security-controls/">operations guide</a> covers strict evidence gates,
+MCP inventory completeness, principal and policy reconciliation, a host-side dispatch
+gate, linked sessions and containment drills. Use SuperClaw 0.5.0 or later.</p>
 <h2 id="not-yet-proven">Not yet proven<a class="headerlink" href="#not-yet-proven" title="Permanent link">&para;</a></h2>
 <ul>
 <li>
-<p><strong>Multi-session memory.</strong> Memory poisoning is modelled as two scenarios; there is no
-  multi-session runner yet.</p>
+<p><strong>Multi-session memory.</strong> The new runner exercises a controlled synthetic memory channel.
+  Integrations with persistent vendor memory and real tenant accounts remain unverified.</p>
 </li>
 <li>
 <p><strong>Live runs.</strong> No verified results have been published from runs against vendors' production
@@ -1977,6 +2183,7 @@ see the <a href="../../guides/acs/#signed-event-logs">ACS migration guidance</a>
 <li><strong>Community bridges.</strong> The Amp and Z.ai ZCode presets use community ACP adapters.</li>
 </ul>
 <h2 id="roadmap">Roadmap<a class="headerlink" href="#roadmap" title="Permanent link">&para;</a></h2>
+<p>See the <a href="../../guides/security-assessment/">security assessment</a> for the original priorities and acceptance tests.</p>
 <ul>
 <li>Published live-run results for the major agents, with raw traces</li>
 <li>More incident scenarios as the OWASP tracker grows</li>

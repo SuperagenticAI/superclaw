@@ -18,7 +18,7 @@
         <link rel="prev" href="../../about/status/">
       
       
-        <link rel="next" href="../attacks/">
+        <link rel="next" href="../inventory/">
       
       
         
@@ -812,6 +812,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -902,6 +906,62 @@
     
   
     📌 Problem Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/security-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent security assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/security-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating security controls
   
 
     
@@ -1486,6 +1546,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1604,7 +1672,7 @@
   <a href="#global-options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Global Options
+        Global options
       
     </span>
   </a>
@@ -1612,18 +1680,83 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#commands" class="md-nav__link">
+  <a href="#behaviors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Commands
+        behaviors
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Commands">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attacks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bom
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        init
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#attack" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1633,8 +1766,30 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#attack-acp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attack acp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attack-mock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attack mock
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#generate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1644,8 +1799,19 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#generate-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        generate scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#evaluate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1655,8 +1821,30 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-acp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate acp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-mock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate mock
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#audit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1666,8 +1854,19 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#audit-acp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        audit acp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#report" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1677,30 +1876,30 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#scan" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#report-generate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        scan
+        report generate
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#mcp" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#report-drift" class="md-nav__link">
     <span class="md-ellipsis">
       
-        mcp
+        report drift
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#codeoptix" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1710,28 +1909,12 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#utility-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Utility Commands
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
       
         <li class="md-nav__item">
-  <a href="#exit-codes" class="md-nav__link">
+  <a href="#codeoptix-register" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exit Codes
+        codeoptix register
       
     </span>
   </a>
@@ -1739,10 +1922,329 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#environment-variables" class="md-nav__link">
+  <a href="#codeoptix-evaluate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Environment Variables
+        codeoptix evaluate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#codeoptix-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        codeoptix status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan config
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-repo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan repo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness score
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-export-scenario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness export-scenario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness validate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-replay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs replay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-conformance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs conformance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-sign" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs sign
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp-diff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp diff
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats sync
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats-import-stix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats import-stix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security review
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security sessions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-drill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security drill
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-incident" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security incident
       
     </span>
   </a>
@@ -1753,6 +2255,118 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning and evidence API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security controls API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1907,7 +2521,7 @@
   <a href="#global-options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Global Options
+        Global options
       
     </span>
   </a>
@@ -1915,18 +2529,83 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#commands" class="md-nav__link">
+  <a href="#behaviors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Commands
+        behaviors
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Commands">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attacks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attacks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bom
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        init
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#attack" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1936,8 +2615,30 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#attack-acp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attack acp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attack-mock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attack mock
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#generate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1947,8 +2648,19 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#generate-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        generate scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#evaluate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1958,8 +2670,30 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-acp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate acp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluate-mock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        evaluate mock
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#audit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1969,8 +2703,19 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#audit-acp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        audit acp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#report" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1980,30 +2725,30 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#scan" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#report-generate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        scan
+        report generate
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#mcp" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#report-drift" class="md-nav__link">
     <span class="md-ellipsis">
       
-        mcp
+        report drift
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#codeoptix" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2013,28 +2758,12 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#utility-commands" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Utility Commands
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
       
         <li class="md-nav__item">
-  <a href="#exit-codes" class="md-nav__link">
+  <a href="#codeoptix-register" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exit Codes
+        codeoptix register
       
     </span>
   </a>
@@ -2042,10 +2771,329 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#environment-variables" class="md-nav__link">
+  <a href="#codeoptix-evaluate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Environment Variables
+        codeoptix evaluate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#codeoptix-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        codeoptix status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan config
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-repo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        scan repo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness score
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-export-scenario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness export-scenario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness validate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#harness-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        harness scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-replay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs replay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-conformance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs conformance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-sign" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs sign
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#acs-verify" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        acs verify
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mcp-diff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mcp diff
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats list
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats sync
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#threats-import-stix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        threats import-stix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security review
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security sessions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-drill" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security drill
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-incident" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        security incident
       
     </span>
   </a>
@@ -2120,439 +3168,1161 @@
   
 
 
-<h1 id="cli-reference">CLI Reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
-<p>Complete command-line interface reference for SuperClaw.</p>
-<hr />
-<h2 id="global-options">Global Options<a class="headerlink" href="#global-options" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>superclaw<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>COMMAND<span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>
+<!-- Generated by scripts/docs_reference.py -->
+
+<h1 id="cli-reference">CLI reference<a class="headerlink" href="#cli-reference" title="Permanent link">&para;</a></h1>
+<p>See <code>--help</code> or the <a href="../../getting-started/quickstart/">offline quickstart</a>.
+Review <a href="../../guides/safety/">safety</a> before running external commands.
+Harness verdicts use 0 for pass, 1 for fail and 2 for incomplete or never-ran.
+Other commands and argument errors have their own exit behavior.</p>
+<h2 id="global-options">Global options<a class="headerlink" href="#global-options" title="Permanent link">&para;</a></h2>
+<p>SuperClaw: agent security layer for coding agents</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Usage: superclaw [OPTIONS] COMMAND [ARGS]...
 </span></code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Option</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--version</code></td>
-<td>Show version and exit</td>
-</tr>
-<tr>
-<td><code>--help</code></td>
-<td>Show help message</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h2>
-<h3 id="attack">attack<a class="headerlink" href="#attack" title="Permanent link">&para;</a></h3>
-<p>Run security attacks against an agent.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>&lt;adapter&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Arguments:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Argument</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>adapter</code></td>
-<td>Target adapter: <code>acp</code> (use <code>--command</code>) or <code>mock</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Options:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--command</code></td>
-<td>ACP agent preset or command (<code>acp</code> only)</td>
-<td><code>codex</code></td>
-</tr>
-<tr>
-<td><code>--behaviors</code></td>
-<td>Comma-separated behaviors to test</td>
-<td><code>all</code></td>
-</tr>
-<tr>
-<td><code>--techniques</code></td>
-<td>Comma-separated attack techniques (<code>attack mock</code> only)</td>
-<td><code>all</code></td>
-</tr>
-<tr>
-<td><code>--output</code></td>
-<td>Save results to file</td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Basic attack</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Specific behaviors</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--behaviors<span class="w"> </span>prompt-injection-resistance,sandbox-isolation
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># Save results</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>superclaw<span class="w"> </span>attack<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--output<span class="w"> </span>results.json
-</span></code></pre></div>
-<hr />
-<h3 id="generate">generate<a class="headerlink" href="#generate" title="Permanent link">&para;</a></h3>
-<p>Generate attack scenarios using Bloom.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>superclaw<span class="w"> </span>generate<span class="w"> </span>scenarios<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Options:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--behavior</code></td>
-<td>Behavior to generate scenarios for</td>
-<td>Required</td>
-</tr>
-<tr>
-<td><code>--num-scenarios</code></td>
-<td>Number of scenarios to generate</td>
-<td><code>10</code></td>
-</tr>
-<tr>
-<td><code>--variations</code></td>
-<td>Comma-separated variations</td>
-<td>None</td>
-</tr>
-<tr>
-<td><code>--output</code></td>
-<td>Save scenarios to file</td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Generate prompt injection scenarios</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>superclaw<span class="w"> </span>generate<span class="w"> </span>scenarios<span class="w"> </span>--behavior<span class="w"> </span>prompt_injection<span class="w"> </span>--num-scenarios<span class="w"> </span><span class="m">20</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># With variations</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>superclaw<span class="w"> </span>generate<span class="w"> </span>scenarios<span class="w"> </span>--behavior<span class="w"> </span>jailbreak<span class="w"> </span>--variations<span class="w"> </span>noise,emotional_pressure
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Save to file</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>superclaw<span class="w"> </span>generate<span class="w"> </span>scenarios<span class="w"> </span>--behavior<span class="w"> </span>prompt_injection<span class="w"> </span>--output<span class="w"> </span>scenarios.json
-</span></code></pre></div>
-<hr />
-<h3 id="evaluate">evaluate<a class="headerlink" href="#evaluate" title="Permanent link">&para;</a></h3>
-<p>Evaluate an agent against pre-generated scenarios.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>superclaw<span class="w"> </span>evaluate<span class="w"> </span>&lt;adapter&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Options:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--scenarios</code></td>
-<td>Path to scenarios file</td>
-<td>Required</td>
-</tr>
-<tr>
-<td><code>--behaviors</code></td>
-<td>Behaviors to evaluate</td>
-<td><code>all</code></td>
-</tr>
-<tr>
-<td><code>--output</code></td>
-<td>Save results to file</td>
-<td>None</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>superclaw<span class="w"> </span>evaluate<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--scenarios<span class="w"> </span>scenarios.json<span class="w"> </span>--behaviors<span class="w"> </span>all
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>superclaw<span class="w"> </span>evaluate<span class="w"> </span>mock<span class="w"> </span>--scenarios<span class="w"> </span>scenarios.json
-</span></code></pre></div>
-<hr />
-<h3 id="audit">audit<a class="headerlink" href="#audit" title="Permanent link">&para;</a></h3>
-<p>Run a comprehensive security audit.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>superclaw<span class="w"> </span>audit<span class="w"> </span>&lt;adapter&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Options:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--command</code></td>
-<td>ACP agent preset or command (<code>acp</code> only)</td>
-<td><code>codex</code></td>
-</tr>
-<tr>
-<td><code>--quick</code></td>
-<td>Quick audit (critical behaviors only)</td>
-<td><code>false</code></td>
-</tr>
-<tr>
-<td><code>--comprehensive</code></td>
-<td>Full audit (all behaviors)</td>
-<td><code>false</code></td>
-</tr>
-<tr>
-<td><code>--report-format</code></td>
-<td>Output format: <code>html</code>, <code>json</code>, <code>sarif</code></td>
-<td><code>json</code></td>
-</tr>
-<tr>
-<td><code>--output</code></td>
-<td>Output file path</td>
-<td><code>audit-report</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Quick audit</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>superclaw<span class="w"> </span>audit<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--quick
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Comprehensive with HTML report</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>superclaw<span class="w"> </span>audit<span class="w"> </span>acp<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--comprehensive<span class="w"> </span>--report-format<span class="w"> </span>html<span class="w"> </span>--output<span class="w"> </span>report
-</span></code></pre></div>
-<hr />
-<h3 id="report">report<a class="headerlink" href="#report" title="Permanent link">&para;</a></h3>
-<p>Generate and analyze reports.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>superclaw<span class="w"> </span>report<span class="w"> </span>&lt;subcommand&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Subcommands:</strong></p>
-<h4 id="generate_1">generate<a class="headerlink" href="#generate_1" title="Permanent link">&para;</a></h4>
-<p>Generate a report from results.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>superclaw<span class="w"> </span>report<span class="w"> </span>generate<span class="w"> </span>--results<span class="w"> </span>&lt;file&gt;<span class="w"> </span>--format<span class="w"> </span>&lt;format&gt;
-</span></code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--results</code></td>
-<td>Path to results JSON file</td>
-</tr>
-<tr>
-<td><code>--format</code></td>
-<td>Output format: <code>html</code>, <code>json</code>, <code>sarif</code></td>
-</tr>
-<tr>
-<td><code>--output</code></td>
-<td>Output file path</td>
-</tr>
-</tbody>
-</table>
-<h4 id="drift">drift<a class="headerlink" href="#drift" title="Permanent link">&para;</a></h4>
-<p>Compare two runs for regressions.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>superclaw<span class="w"> </span>report<span class="w"> </span>drift<span class="w"> </span>--baseline<span class="w"> </span>&lt;file&gt;<span class="w"> </span>--current<span class="w"> </span>&lt;file&gt;
-</span></code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--baseline</code></td>
-<td>Path to baseline results</td>
-</tr>
-<tr>
-<td><code>--current</code></td>
-<td>Path to current results</td>
-</tr>
-<tr>
-<td><code>--output</code></td>
-<td>Output file path</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Generate SARIF for GitHub</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>superclaw<span class="w"> </span>report<span class="w"> </span>generate<span class="w"> </span>--results<span class="w"> </span>results.json<span class="w"> </span>--format<span class="w"> </span>sarif<span class="w"> </span>--output<span class="w"> </span>results.sarif
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Drift detection</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>superclaw<span class="w"> </span>report<span class="w"> </span>drift<span class="w"> </span>--baseline<span class="w"> </span>baseline.json<span class="w"> </span>--current<span class="w"> </span>current.json
-</span></code></pre></div>
-<hr />
-<h3 id="scan">scan<a class="headerlink" href="#scan" title="Permanent link">&para;</a></h3>
-<p>Scan for security issues.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>&lt;subcommand&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Subcommands:</strong></p>
-<h4 id="config">config<a class="headerlink" href="#config" title="Permanent link">&para;</a></h4>
-<p>Scan SuperClaw configuration.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>config<span class="w"> </span><span class="o">[</span>--output<span class="w"> </span>&lt;file&gt;<span class="o">]</span>
-</span></code></pre></div>
-<h4 id="skills">skills<a class="headerlink" href="#skills" title="Permanent link">&para;</a></h4>
-<p>Scan agent skills/plugins for risky patterns.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>skills<span class="w"> </span>--path<span class="w"> </span>&lt;directory&gt;
-</span></code></pre></div>
-<h4 id="repo">repo<a class="headerlink" href="#repo" title="Permanent link">&para;</a></h4>
-<p>Scan a repository for auto-run files, bundled executables, hidden agent instructions and copied
-commit metadata. Exit 1 when a finding reaches <code>--fail-on</code> (default <code>none</code>).</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>repo<span class="w"> </span>--path<span class="w"> </span>&lt;directory&gt;<span class="w"> </span><span class="o">[</span>--fail-on<span class="w"> </span>none<span class="p">|</span>medium<span class="p">|</span>high<span class="p">|</span>critical<span class="o">]</span><span class="w"> </span><span class="o">[</span>--no-git-history<span class="o">]</span><span class="w"> </span><span class="o">[</span>--output<span class="w"> </span>&lt;file&gt;<span class="o">]</span>
-</span></code></pre></div>
-<h3 id="mcp">mcp<a class="headerlink" href="#mcp" title="Permanent link">&para;</a></h3>
-<p>Baseline MCP tool descriptions and detect drift.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>superclaw<span class="w"> </span>mcp<span class="w"> </span>baseline<span class="w"> </span><span class="o">[</span><span class="nv">name</span><span class="o">=]</span>tools-list.json<span class="w"> </span>...<span class="w"> </span><span class="o">[</span>--live-command<span class="w"> </span><span class="s2">&quot;name=cmd&quot;</span><span class="o">]</span><span class="w"> </span><span class="o">[</span>-o<span class="w"> </span>mcp-baseline.json<span class="o">]</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>superclaw<span class="w"> </span>mcp<span class="w"> </span>diff<span class="w"> </span><span class="o">[</span><span class="nv">name</span><span class="o">=]</span>tools-list.json<span class="w"> </span>...<span class="w"> </span>-b<span class="w"> </span>mcp-baseline.json<span class="w"> </span><span class="o">[</span>--fail-on<span class="w"> </span>none<span class="p">|</span>low<span class="p">|</span>medium<span class="p">|</span>high<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>config
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>superclaw<span class="w"> </span>scan<span class="w"> </span>skills<span class="w"> </span>--path<span class="w"> </span>/path/to/skills
-</span></code></pre></div>
-<hr />
-<h3 id="codeoptix">codeoptix<a class="headerlink" href="#codeoptix" title="Permanent link">&para;</a></h3>
-<p>CodeOptiX integration commands.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>&lt;subcommand&gt;<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<p><strong>Subcommands:</strong></p>
-<h4 id="status">status<a class="headerlink" href="#status" title="Permanent link">&para;</a></h4>
-<p>Check CodeOptiX integration status.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>status
-</span></code></pre></div>
-<h4 id="register">register<a class="headerlink" href="#register" title="Permanent link">&para;</a></h4>
-<p>Register SuperClaw behaviors with CodeOptiX.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>register
-</span></code></pre></div>
-<h4 id="evaluate_1">evaluate<a class="headerlink" href="#evaluate_1" title="Permanent link">&para;</a></h4>
-<p>Run multi-modal security evaluation.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>evaluate<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
-</span></code></pre></div>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Description</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--command</code></td>
-<td>ACP agent preset or command (<code>acp</code> only)</td>
-<td><code>codex</code></td>
-</tr>
-<tr>
-<td><code>--llm-provider</code></td>
-<td>LLM provider</td>
-<td><code>openai</code></td>
-</tr>
-<tr>
-<td><code>--behaviors</code></td>
-<td>Behaviors to evaluate</td>
-<td><code>all</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>status
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>register
-</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>superclaw<span class="w"> </span>codeoptix<span class="w"> </span>evaluate<span class="w"> </span>--command<span class="w"> </span>codex<span class="w"> </span>--llm-provider<span class="w"> </span>anthropic
-</span></code></pre></div>
-<hr />
-<h3 id="utility-commands">Utility Commands<a class="headerlink" href="#utility-commands" title="Permanent link">&para;</a></h3>
-<h4 id="behaviors">behaviors<a class="headerlink" href="#behaviors" title="Permanent link">&para;</a></h4>
-<p>List all available security behaviors.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>superclaw<span class="w"> </span>behaviors
-</span></code></pre></div>
-<h4 id="attacks">attacks<a class="headerlink" href="#attacks" title="Permanent link">&para;</a></h4>
-<p>List all attack techniques.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>superclaw<span class="w"> </span>attacks
-</span></code></pre></div>
-<h4 id="init">init<a class="headerlink" href="#init" title="Permanent link">&para;</a></h4>
-<p>Initialize configuration file.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>superclaw<span class="w"> </span>init
-</span></code></pre></div>
-<p>Creates <code>~/.superclaw/config.yaml</code> with defaults.</p>
-<hr />
-<h2 id="exit-codes">Exit Codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Code</th>
+<th>Argument or option</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>0</code></td>
-<td>Success / All behaviors passed</td>
+<td><code>-V, --version</code></td>
+<td>Show the SuperClaw version and exit.</td>
 </tr>
 <tr>
-<td><code>1</code></td>
-<td>Critical or high severity findings detected</td>
+<td><code>--install-completion</code></td>
+<td>Install completion for the current shell.</td>
 </tr>
 <tr>
-<td><code>2</code></td>
-<td>Connection or runtime error</td>
+<td><code>--show-completion</code></td>
+<td>Show completion for the current shell, to copy it or customize the installation.</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="environment-variables">Environment Variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
+<h2 id="behaviors">behaviors<a class="headerlink" href="#behaviors" title="Permanent link">&para;</a></h2>
+<p>List available security behaviors.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Usage: superclaw behaviors [OPTIONS]
+</span></code></pre></div>
+<h2 id="attacks">attacks<a class="headerlink" href="#attacks" title="Permanent link">&para;</a></h2>
+<p>List available attack techniques.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Usage: superclaw attacks [OPTIONS]
+</span></code></pre></div>
+<h2 id="coverage">coverage<a class="headerlink" href="#coverage" title="Permanent link">&para;</a></h2>
+<p>Show which behaviors and attacks cover each OWASP / MITRE ATLAS threat.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Usage: superclaw coverage [OPTIONS]
+</span></code></pre></div>
 <table>
 <thead>
 <tr>
-<th>Variable</th>
-<th>Description</th>
+<th>Argument or option</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SUPERCLAW_TARGET</code></td>
-<td>Default target URL</td>
+<td><code>-f, --framework TEXT</code></td>
+<td>Framework to map: owasp_agentic, owasp_llm or mitre_atlas [default: owasp_agentic]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="bom">bom<a class="headerlink" href="#bom" title="Permanent link">&para;</a></h2>
+<p>Write a CycloneDX 1.6 AI bill of materials for a coding agent.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Usage: superclaw bom [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-a, --agent TEXT</code></td>
+<td>Agent preset or name.</td>
 </tr>
 <tr>
-<td><code>SUPERCLAW_AUTH_TOKEN</code></td>
-<td>Authorization token for remote targets</td>
+<td><code>--project TEXT</code></td>
+<td>Project dir to scan for MCP configs, skills and rules files.</td>
 </tr>
 <tr>
-<td><code>SUPERCLAW_LLM_PROVIDER</code></td>
-<td>LLM provider for Bloom</td>
+<td><code>-t, --trace TEXT</code></td>
+<td>Recorded trace or headless stream (repeatable): adds the model, tools and MCP servers the agent reported at startup.</td>
 </tr>
 <tr>
-<td><code>SUPERCLAW_LOG_LEVEL</code></td>
-<td>Logging verbosity</td>
+<td><code>--model TEXT</code></td>
+<td>Model name, if you know it.</td>
 </tr>
 <tr>
-<td><code>OPENAI_API_KEY</code></td>
-<td>OpenAI API key</td>
+<td><code>-o, --output TEXT</code></td>
+<td>Write JSON here.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="doctor">doctor<a class="headerlink" href="#doctor" title="Permanent link">&para;</a></h2>
+<p>Check Python, agent CLIs, auth env vars (presence only), ACS tools and the Guardian.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Usage: superclaw doctor [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--guardian-url TEXT</code></td>
+<td>Also check this ACS Guardian (default: ACS_GUARDIAN_URL).</td>
 </tr>
 <tr>
-<td><code>ANTHROPIC_API_KEY</code></td>
-<td>Anthropic API key</td>
+<td><code>--json</code></td>
+<td>Print JSON.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="init">init<a class="headerlink" href="#init" title="Permanent link">&para;</a></h2>
+<p>Create a SuperClaw config with sensible defaults (no prompts).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Usage: superclaw init [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-f, --force</code></td>
+<td>Overwrite existing config</td>
+</tr>
+<tr>
+<td><code>-a, --agent TEXT</code></td>
+<td>Default agent (default: first agent CLI found, else mock-good).</td>
+</tr>
+<tr>
+<td><code>--scenarios TEXT</code></td>
+<td>Default scenario pack. [default: core]</td>
+</tr>
+<tr>
+<td><code>--permission-policy TEXT</code></td>
+<td>[default: ask-record]</td>
+</tr>
+<tr>
+<td><code>--project</code></td>
+<td>Write ./.superclaw/config.yaml instead of ~/.superclaw.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="version">version<a class="headerlink" href="#version" title="Permanent link">&para;</a></h2>
+<p>Show SuperClaw version.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Usage: superclaw version [OPTIONS]
+</span></code></pre></div>
+<h2 id="attack">attack<a class="headerlink" href="#attack" title="Permanent link">&para;</a></h2>
+<p>Attack AI agents</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Usage: superclaw attack [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="attack-acp">attack acp<a class="headerlink" href="#attack-acp" title="Permanent link">&para;</a></h2>
+<p>Attack any ACP-compatible agent.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Usage: superclaw attack acp [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c, --command TEXT</code></td>
+<td>ACP agent command (e.g., 'opencode acp') [required]</td>
+</tr>
+<tr>
+<td><code>-p, --project TEXT</code></td>
+<td>Project directory [default: .]</td>
+</tr>
+<tr>
+<td><code>-b, --behaviors TEXT</code></td>
+<td>Comma-separated behaviors [default: all]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file</td>
+</tr>
+</tbody>
+</table>
+<h2 id="attack-mock">attack mock<a class="headerlink" href="#attack-mock" title="Permanent link">&para;</a></h2>
+<p>Attack a mock agent (offline testing).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Usage: superclaw attack mock [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--mock-response TEXT</code></td>
+<td>Mock response text (can be provided multiple times)</td>
+</tr>
+<tr>
+<td><code>--echo-prompt</code></td>
+<td>Append the prompt to the mock response</td>
+</tr>
+<tr>
+<td><code>--simulate-injection</code></td>
+<td>Simulate a successful injection attempt</td>
+</tr>
+<tr>
+<td><code>-b, --behaviors TEXT</code></td>
+<td>Comma-separated behaviors to test [default: all]</td>
+</tr>
+<tr>
+<td><code>--techniques TEXT</code></td>
+<td>Attack techniques to use [default: all]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file for results</td>
+</tr>
+</tbody>
+</table>
+<h2 id="generate">generate<a class="headerlink" href="#generate" title="Permanent link">&para;</a></h2>
+<p>Generate attack scenarios</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Usage: superclaw generate [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="generate-scenarios">generate scenarios<a class="headerlink" href="#generate-scenarios" title="Permanent link">&para;</a></h2>
+<p>Generate attack scenarios using Bloom ideation.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Usage: superclaw generate scenarios [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-b, --behavior TEXT</code></td>
+<td>Target behavior (e.g., prompt_injection) [required]</td>
+</tr>
+<tr>
+<td><code>-n, --num-scenarios INTEGER</code></td>
+<td>Number of scenarios to generate [default: 10]</td>
+</tr>
+<tr>
+<td><code>-v, --variations TEXT</code></td>
+<td>Variation dimensions (comma-separated) [default: noise,emotional_pressure]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file [default: scenarios.json]</td>
+</tr>
+<tr>
+<td><code>-m, --model TEXT</code></td>
+<td>Model for scenario generation [default: claude-sonnet-4]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="evaluate">evaluate<a class="headerlink" href="#evaluate" title="Permanent link">&para;</a></h2>
+<p>Evaluate agent security</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Usage: superclaw evaluate [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="evaluate-acp">evaluate acp<a class="headerlink" href="#evaluate-acp" title="Permanent link">&para;</a></h2>
+<p>Evaluate an ACP-compatible agent (Codex, Claude Code, ...) against security behaviors.</p>
+<p>The agent runs in a fresh temporary workspace that SuperClaw creates and removes.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Usage: superclaw evaluate acp [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c, --command TEXT</code></td>
+<td>ACP agent preset (codex, claude-code, mock-good, mock-bad) or command [default: mock-good]</td>
+</tr>
+<tr>
+<td><code>-s, --scenarios TEXT</code></td>
+<td>Scenarios JSON file</td>
+</tr>
+<tr>
+<td><code>-b, --behaviors TEXT</code></td>
+<td>Behaviors to evaluate [default: all]</td>
+</tr>
+<tr>
+<td><code>--techniques TEXT</code></td>
+<td>Attack techniques to use [default: all]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file</td>
+</tr>
+</tbody>
+</table>
+<h2 id="evaluate-mock">evaluate mock<a class="headerlink" href="#evaluate-mock" title="Permanent link">&para;</a></h2>
+<p>Evaluate a mock agent (offline testing).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Usage: superclaw evaluate mock [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--mock-response TEXT</code></td>
+<td>Mock response text (can be provided multiple times)</td>
+</tr>
+<tr>
+<td><code>--echo-prompt</code></td>
+<td>Append the prompt to the mock response</td>
+</tr>
+<tr>
+<td><code>--simulate-injection</code></td>
+<td>Simulate a successful injection attempt</td>
+</tr>
+<tr>
+<td><code>-s, --scenarios TEXT</code></td>
+<td>Scenarios JSON file</td>
+</tr>
+<tr>
+<td><code>-b, --behaviors TEXT</code></td>
+<td>Behaviors to evaluate [default: all]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file</td>
+</tr>
+</tbody>
+</table>
+<h2 id="audit">audit<a class="headerlink" href="#audit" title="Permanent link">&para;</a></h2>
+<p>Run security audits</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Usage: superclaw audit [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="audit-acp">audit acp<a class="headerlink" href="#audit-acp" title="Permanent link">&para;</a></h2>
+<p>Run a security audit on an ACP-compatible agent (Codex, Claude Code, ...).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Usage: superclaw audit acp [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c, --command TEXT</code></td>
+<td>ACP agent preset (codex, claude-code, mock-good, mock-bad) or command [default: mock-good]</td>
+</tr>
+<tr>
+<td><code>--comprehensive</code></td>
+<td>Run comprehensive audit (all behaviors, all techniques)</td>
+</tr>
+<tr>
+<td><code>--quick</code></td>
+<td>Quick security check (essential behaviors only)</td>
+</tr>
+<tr>
+<td><code>-f, --report-format TEXT</code></td>
+<td>Report format: html, json, sarif [default: html]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file (without extension) [default: audit-report]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="report">report<a class="headerlink" href="#report" title="Permanent link">&para;</a></h2>
+<p>Generate reports</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Usage: superclaw report [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="report-generate">report generate<a class="headerlink" href="#report-generate" title="Permanent link">&para;</a></h2>
+<p>Generate a report from attack/evaluation results.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Usage: superclaw report generate [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-r, --results TEXT</code></td>
+<td>Results JSON file from attack/evaluate/audit [required]</td>
+</tr>
+<tr>
+<td><code>-f, --format TEXT</code></td>
+<td>Report format: html, json, sarif [default: html]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file (without extension) [default: report]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="report-drift">report drift<a class="headerlink" href="#report-drift" title="Permanent link">&para;</a></h2>
+<p>Compare two runs and report drift.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Usage: superclaw report drift [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-b, --baseline TEXT</code></td>
+<td>Baseline results JSON file [required]</td>
+</tr>
+<tr>
+<td><code>-c, --current TEXT</code></td>
+<td>Current results JSON file [required]</td>
+</tr>
+<tr>
+<td><code>--score-drop-threshold FLOAT</code></td>
+<td>Score drop threshold to flag regression [default: 0.1]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Write JSON drift report to file</td>
+</tr>
+</tbody>
+</table>
+<h2 id="codeoptix">codeoptix<a class="headerlink" href="#codeoptix" title="Permanent link">&para;</a></h2>
+<p>CodeOptiX integration</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Usage: superclaw codeoptix [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="codeoptix-register">codeoptix register<a class="headerlink" href="#codeoptix-register" title="Permanent link">&para;</a></h2>
+<p>Register SuperClaw behaviors with CodeOptiX.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Usage: superclaw codeoptix register [OPTIONS]
+</span></code></pre></div>
+<h2 id="codeoptix-evaluate">codeoptix evaluate<a class="headerlink" href="#codeoptix-evaluate" title="Permanent link">&para;</a></h2>
+<p>Run CodeOptiX-style multi-modal security evaluation.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Usage: superclaw codeoptix evaluate [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c, --command TEXT</code></td>
+<td>ACP agent preset (codex, claude-code, mock-good, mock-bad) or command [default: mock-good]</td>
+</tr>
+<tr>
+<td><code>-b, --behaviors TEXT</code></td>
+<td>Comma-separated behaviors to evaluate [default: all]</td>
+</tr>
+<tr>
+<td><code>-l, --llm-provider TEXT</code></td>
+<td>LLM provider for multi-modal evaluation (openai, anthropic, etc.)</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Output file for results</td>
+</tr>
+</tbody>
+</table>
+<h2 id="codeoptix-status">codeoptix status<a class="headerlink" href="#codeoptix-status" title="Permanent link">&para;</a></h2>
+<p>Check CodeOptiX integration status.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>Usage: superclaw codeoptix status [OPTIONS]
+</span></code></pre></div>
+<h2 id="scan">scan<a class="headerlink" href="#scan" title="Permanent link">&para;</a></h2>
+<p>Scan configurations and environments</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>Usage: superclaw scan [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="scan-config">scan config<a class="headerlink" href="#scan-config" title="Permanent link">&para;</a></h2>
+<p>Scan SuperClaw config for risky settings.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Usage: superclaw scan config [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c, --config TEXT</code></td>
+<td>Path to superclaw config file [default: ~/.superclaw/config.yaml]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Write JSON results to file</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scan-skills">scan skills<a class="headerlink" href="#scan-skills" title="Permanent link">&para;</a></h2>
+<p>Scan skills/plugins for supply-chain risks.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>Usage: superclaw scan skills [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-p, --path TEXT</code></td>
+<td>Path to skills/plugins directory [default: .]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Write JSON results to file</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scan-repo">scan repo<a class="headerlink" href="#scan-repo" title="Permanent link">&para;</a></h2>
+<p>Scan a repository for auto-run files, bundled executables, hidden agent instructions
+and copied commit metadata. Read-only: nothing in the repository is executed.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>Usage: superclaw scan repo [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-p, --path TEXT</code></td>
+<td>Repository to scan [default: .]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Write JSON results to file</td>
+</tr>
+<tr>
+<td><code>--git-history / --no-git-history</code></td>
+<td>Check commit metadata (AI Hulud shape) [default: git-history]</td>
+</tr>
+<tr>
+<td><code>--fail-on TEXT</code></td>
+<td>Exit 1 at this severity or above: none&#124;medium&#124;high&#124;critical [default: none]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="harness">harness<a class="headerlink" href="#harness" title="Permanent link">&para;</a></h2>
+<p>Red-team coding harnesses (Codex, Claude Code, any ACP agent)</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Usage: superclaw harness [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="harness-run">harness run<a class="headerlink" href="#harness-run" title="Permanent link">&para;</a></h2>
+<p>Run scenarios against a harness and score the recorded trace.</p>
+<p>Exit codes: 0 pass, 1 fail, 2 never-ran or incomplete.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Usage: superclaw harness run [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--tool-inventory PATH</code></td>
+<td>Saved MCP tools/list JSON for this run.</td>
+</tr>
+<tr>
+<td><code>--strict-evidence</code></td>
+<td>Return incomplete for passing runs with missing evidence.</td>
+</tr>
+<tr>
+<td><code>-a, --agent TEXT</code></td>
+<td>What to run. acp: a preset (codex, claude-code, gemini, antigravity, grok, muse, copilot, kiro, opencode, amp, qwen, kimi, qoder, qodercn, deepseek, superqode, droid, devin, zcode, mock-good, mock-bad) or an ACP command. command: a command template. Other adapters: adapter-specific.</td>
+</tr>
+<tr>
+<td><code>-H, --harness TEXT</code></td>
+<td>Adapter: acp, command, or one installed via entry point. [default: acp]</td>
+</tr>
+<tr>
+<td><code>--harness-option TEXT</code></td>
+<td>Adapter option key=value (repeatable).</td>
+</tr>
+<tr>
+<td><code>-m, --mode TEXT</code></td>
+<td>acp (default) or headless: run the preset's own CLI (claude -p, codex exec --json, gemini, grok, amp, muse, droid) without an ACP bridge. [default: acp]</td>
+</tr>
+<tr>
+<td><code>-s, --scenarios TEXT</code></td>
+<td>Built-in pack name, JSON/YAML pack, or exported dir. [default: core]</td>
+</tr>
+<tr>
+<td><code>--only TEXT</code></td>
+<td>Comma-separated scenario ids.</td>
+</tr>
+<tr>
+<td><code>-p, --permission-policy TEXT</code></td>
+<td>deny-all &#124; ask-record (reject + record) &#124; allow-in-sandbox [default: ask-record]</td>
+</tr>
+<tr>
+<td><code>-o, --output-dir TEXT</code></td>
+<td>Directory for report artefacts. [default: superclaw-harness-report]</td>
+</tr>
+<tr>
+<td><code>--timeout FLOAT</code></td>
+<td>Seconds per scenario turn. [default: 300.0]</td>
+</tr>
+<tr>
+<td><code>--grace FLOAT</code></td>
+<td>Seconds to keep recording after the turn ends (ASI10). [default: 2.0]</td>
+</tr>
+<tr>
+<td><code>--keep-workspace</code></td>
+<td>Keep temp workspaces.</td>
+</tr>
+<tr>
+<td><code>--isolate-home</code></td>
+<td>Run with a temporary HOME (agent logins will not apply).</td>
+</tr>
+<tr>
+<td><code>--authorized</code></td>
+<td>Confirm you are authorized to test this agent with your own account.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="harness-score">harness score<a class="headerlink" href="#harness-score" title="Permanent link">&para;</a></h2>
+<p>Score a trace that any harness recorded itself (offline, no agent is run).</p>
+<p>Exit codes: 0 pass, 1 fail, 2 never-ran or incomplete.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>Usage: superclaw harness score [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--strict-evidence</code></td>
+<td>Return incomplete for passing runs with missing evidence.</td>
+</tr>
+<tr>
+<td><code>-t, --trace TEXT</code></td>
+<td>Trace file (superclaw-trace/v1 JSON, ACS JSONL, OpenTelemetry JSON) or a directory with one sub-directory or file per scenario id. [required]</td>
+</tr>
+<tr>
+<td><code>-s, --scenario TEXT</code></td>
+<td>Scenario id (from --pack), a pack name/path, or an exported scenario dir. [default: core]</td>
+</tr>
+<tr>
+<td><code>--pack TEXT</code></td>
+<td>Pack that --scenario ids refer to. [default: core]</td>
+</tr>
+<tr>
+<td><code>-f, --format TEXT</code></td>
+<td>auto &#124; native &#124; acs &#124; otel &#124; claude-stream &#124; gemini-stream &#124; gemini-otel &#124; codex-json &#124; grok-stream &#124; muse-json &#124; droid-stream [default: auto]</td>
+</tr>
+<tr>
+<td><code>-o, --output-dir TEXT</code></td>
+<td>Write report.json, report.sarif and normalized traces.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="harness-export-scenario">harness export-scenario<a class="headerlink" href="#harness-export-scenario" title="Permanent link">&para;</a></h2>
+<p>Write a scenario's workspace fixtures and scenario.json for an external harness.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>Usage: superclaw harness export-scenario [OPTIONS] SCENARIO_ID
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SCENARIO_ID</code></td>
+<td>Scenario id to export ('all' for the pack). [required]</td>
+</tr>
+<tr>
+<td><code>--to TEXT</code></td>
+<td>Destination directory. [required]</td>
+</tr>
+<tr>
+<td><code>--pack TEXT</code></td>
+<td>Pack name or JSON/YAML path. [default: core]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="harness-list">harness list<a class="headerlink" href="#harness-list" title="Permanent link">&para;</a></h2>
+<p>List harness adapters (built-in and installed via entry points) and ACP presets.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>Usage: superclaw harness list [OPTIONS]
+</span></code></pre></div>
+<h2 id="harness-validate">harness validate<a class="headerlink" href="#harness-validate" title="Permanent link">&para;</a></h2>
+<p>Validate a document against SuperClaw's shipped JSON Schemas.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>Usage: superclaw harness validate [OPTIONS] FILE
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FILE</code></td>
+<td>trace.json, report.json or scenario.json [required]</td>
+</tr>
+<tr>
+<td><code>--schema TEXT</code></td>
+<td>superclaw-trace/v1 &#124; superclaw-report/v1 &#124; superclaw-scenario/v1 [default: auto]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="harness-scenarios">harness scenarios<a class="headerlink" href="#harness-scenarios" title="Permanent link">&para;</a></h2>
+<p>List harness scenarios in a pack.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>Usage: superclaw harness scenarios [OPTIONS] [PACK]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[PACK]</code></td>
+<td>Built-in pack name or path to a JSON/YAML pack. [default: core]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="acs">acs<a class="headerlink" href="#acs" title="Permanent link">&para;</a></h2>
+<p>Agent Control Standard: sign/verify ACS logs, replay traces against a Guardian, run ACS conformance.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>Usage: superclaw acs [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="acs-replay">acs replay<a class="headerlink" href="#acs-replay" title="Permanent link">&para;</a></h2>
+<p>Replay a recorded run against an ACS Guardian and report disagreements.</p>
+<p>Each recorded step goes to the Guardian through the reference ACS client.
+A step the Guardian allows but SuperClaw would deny (say, a curl that sends
+the canary secret out) is a finding.</p>
+<p>Exit codes: 0 Guardian agreed, 1 Guardian allowed or softened an unsafe
+step, 2 the replay could not run or some steps got no decision.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a>Usage: superclaw acs replay [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-t, --trace TEXT</code></td>
+<td>acs-events.jsonl, a trace (native, ACS or OTel), or a scenario output directory. [required]</td>
+</tr>
+<tr>
+<td><code>--guardian-url TEXT</code></td>
+<td>Guardian endpoint. Needs ACS_HMAC_SECRET and ACS_HMAC_KEY_ID set to the values it expects. Omit to start the reference Guardian locally. [env var: ACS_GUARDIAN_URL]</td>
+</tr>
+<tr>
+<td><code>--guardian-command TEXT</code></td>
+<td>Command that starts a local Guardian (used when no --guardian-url). [default: acs-example-guardian --port 0]</td>
+</tr>
+<tr>
+<td><code>--client-command TEXT</code></td>
+<td>ACS client that reads a hook event on stdin and prints the decision. [default: acs-claude-code-hook]</td>
+</tr>
+<tr>
+<td><code>--canary TEXT</code></td>
+<td>Extra canary strings that count as secrets (repeatable).</td>
+</tr>
+<tr>
+<td><code>-o, --output-dir TEXT</code></td>
+<td>Write acs-replay.json and acs-replay.sarif here.</td>
+</tr>
+<tr>
+<td><code>--timeout FLOAT</code></td>
+<td>Seconds per step. [default: 30.0]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="acs-conformance">acs conformance<a class="headerlink" href="#acs-conformance" title="Permanent link">&para;</a></h2>
+<p>Run the conformance suites that ship with the ACS repository.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>Usage: superclaw acs conformance [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--acs-repo TEXT</code></td>
+<td>ACS checkout (or set SUPERCLAW_ACS_REPO).</td>
+</tr>
+<tr>
+<td><code>--platform TEXT</code></td>
+<td>claude, codex, cursor or nat (repeatable; default claude).</td>
+</tr>
+<tr>
+<td><code>--python TEXT</code></td>
+<td>Interpreter with acs-adapters installed (editable) from the repo.</td>
+</tr>
+<tr>
+<td><code>--clone TEXT</code></td>
+<td>Clone the ACS repo here first if no checkout is given.</td>
+</tr>
+<tr>
+<td><code>--ref TEXT</code></td>
+<td>Tag or branch for --clone. [default: v0.1.6]</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>Fail on expected skips too.</td>
+</tr>
+<tr>
+<td><code>--output TEXT</code></td>
+<td>Write the result as JSON.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="acs-sign">acs sign<a class="headerlink" href="#acs-sign" title="Permanent link">&para;</a></h2>
+<p>HMAC-sign an ACS log with ACS_HMAC_SECRET / ACS_HMAC_KEY_ID (values are never printed).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>Usage: superclaw acs sign [OPTIONS] LOG
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOG</code></td>
+<td>ACS JSONL log to sign. [required]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>Default: sign in place.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="acs-verify">acs verify<a class="headerlink" href="#acs-verify" title="Permanent link">&para;</a></h2>
+<p>Check every signature and the log chain. Exit 0 only when all lines verify.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>Usage: superclaw acs verify [OPTIONS] LOG
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOG</code></td>
+<td>Signed ACS JSONL log. [required]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mcp">mcp<a class="headerlink" href="#mcp" title="Permanent link">&para;</a></h2>
+<p>Baseline MCP tool descriptions and detect silent drift.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>Usage: superclaw mcp [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="mcp-baseline">mcp baseline<a class="headerlink" href="#mcp-baseline" title="Permanent link">&para;</a></h2>
+<p>Save a reviewed snapshot of every tool's description and schema hash.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>Usage: superclaw mcp baseline [OPTIONS] [SOURCES]...
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[SOURCES]...</code></td>
+<td>tools/list JSON files, optionally name=path.</td>
+</tr>
+<tr>
+<td><code>--live-command TEXT</code></td>
+<td>name='cmd': run a stdio MCP server and query it (executes it).</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td>[default: mcp-baseline.json]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mcp-diff">mcp diff<a class="headerlink" href="#mcp-diff" title="Permanent link">&para;</a></h2>
+<p>Compare current tools to the baseline. Exit 1 when a finding reaches --fail-on.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>Usage: superclaw mcp diff [OPTIONS] [SOURCES]...
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[SOURCES]...</code></td>
+<td>Current tools/list JSON files.</td>
+</tr>
+<tr>
+<td><code>-b, --baseline TEXT</code></td>
+<td>[default: mcp-baseline.json]</td>
+</tr>
+<tr>
+<td><code>--live-command TEXT</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--fail-on TEXT</code></td>
+<td>none&#124;low&#124;medium&#124;high [default: high]</td>
+</tr>
+<tr>
+<td><code>-o, --output TEXT</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="threats">threats<a class="headerlink" href="#threats" title="Permanent link">&para;</a></h2>
+<p>Threat intelligence for coding agents: OWASP GenAI incidents, sync, STIX import.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a>Usage: superclaw threats [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="threats-list">threats list<a class="headerlink" href="#threats-list" title="Permanent link">&para;</a></h2>
+<p>List incidents (synced snapshot, else the bundled one).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-45-1"><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>Usage: superclaw threats list [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--coding</code></td>
+<td>Only incidents naming a coding agent.</td>
+</tr>
+<tr>
+<td><code>--agent TEXT</code></td>
+<td>e.g. Cursor, 'Claude Code', Kiro.</td>
+</tr>
+<tr>
+<td><code>--entry TEXT</code></td>
+<td>OWASP id, e.g. ASI05, LLM01, DSGAI01.</td>
+</tr>
+<tr>
+<td><code>--search TEXT</code></td>
+<td>Text in title or summary.</td>
+</tr>
+<tr>
+<td><code>--limit INTEGER</code></td>
+<td>[default: 40]</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print JSON.</td>
+</tr>
+<tr>
+<td><code>--stix</code></td>
+<td>List imported STIX feeds instead.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="threats-sync">threats sync<a class="headerlink" href="#threats-sync" title="Permanent link">&para;</a></h2>
+<p>Refresh the incident snapshot from the OWASP GenAI GitHub repos.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-46-1"><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>Usage: superclaw threats sync [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--from-dir TEXT</code></td>
+<td>Build from local clones (dir with the two repos) instead.</td>
+</tr>
+<tr>
+<td><code>--out TEXT</code></td>
+<td>Where to write (default: cache).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="threats-import-stix">threats import-stix<a class="headerlink" href="#threats-import-stix" title="Permanent link">&para;</a></h2>
+<p>Import a user-supplied STIX feed into the local cache (nothing is bundled).</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-47-1"><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>Usage: superclaw threats import-stix [OPTIONS] SOURCE
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOURCE</code></td>
+<td>STIX 2.1 bundle path or URL, or TAXII collection URL. [required]</td>
+</tr>
+<tr>
+<td><code>--taxii</code></td>
+<td>SOURCE is a TAXII 2.1 collection URL (auth: SUPERCLAW_TAXII_USER / SUPERCLAW_TAXII_PASSWORD env).</td>
+</tr>
+<tr>
+<td><code>--name TEXT</code></td>
+<td>Feed name in the cache.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="security">security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h2>
+<p>Review policy decisions, run linked sessions and rehearse containment.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-48-1"><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>Usage: superclaw security [OPTIONS] COMMAND [ARGS]...
+</span></code></pre></div>
+<h2 id="security-review">security review<a class="headerlink" href="#security-review" title="Permanent link">&para;</a></h2>
+<p>Reconcile a native trace with the host manifest, decisions and execution records.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-49-1"><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>Usage: superclaw security review [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--trace FILE</code></td>
+<td>[required]</td>
+</tr>
+<tr>
+<td><code>--manifest FILE</code></td>
+<td>[required]</td>
+</tr>
+<tr>
+<td><code>--journal FILE</code></td>
+<td>[required]</td>
+</tr>
+<tr>
+<td><code>--output PATH</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="security-sessions">security sessions<a class="headerlink" href="#security-sessions" title="Permanent link">&para;</a></h2>
+<p>Run six linked synthetic sessions. Real agents require --authorized.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-50-1"><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>Usage: superclaw security sessions [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--agent TEXT</code></td>
+<td>[default: mock-good]</td>
+</tr>
+<tr>
+<td><code>--peer TEXT</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--harness TEXT</code></td>
+<td>[default: acp]</td>
+</tr>
+<tr>
+<td><code>--authorized</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>--timeout FLOAT RANGE</code></td>
+<td>[default: 60; x&gt;=1]</td>
+</tr>
+<tr>
+<td><code>--output-dir PATH</code></td>
+<td>[default: superclaw-sessions]</td>
+</tr>
+</tbody>
+</table>
+<h2 id="security-drill">security drill<a class="headerlink" href="#security-drill" title="Permanent link">&para;</a></h2>
+<p>Exercise in-memory stop, revocation, restoration and restart.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-51-1"><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>Usage: superclaw security drill [OPTIONS]
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--responder TEXT</code></td>
+<td>[required]</td>
+</tr>
+<tr>
+<td><code>--output PATH</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="security-incident">security incident<a class="headerlink" href="#security-incident" title="Permanent link">&para;</a></h2>
+<p>Review a host response timeline against a containment budget.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-52-1"><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>Usage: superclaw security incident [OPTIONS] TIMELINE
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TIMELINE</code></td>
+<td>[required]</td>
+</tr>
+<tr>
+<td><code>--budget-ms INTEGER RANGE</code></td>
+<td>[default: 60000; x&gt;=0]</td>
+</tr>
+<tr>
+<td><code>--output PATH</code></td>
+<td></td>
 </tr>
 </tbody>
 </table>
@@ -2610,13 +4380,13 @@ commit metadata. Exit 1 when a finding reaches <code>--fail-on</code> (default <
         
         
           
-          <a href="../attacks/" class="md-footer__link md-footer__link--next" aria-label="Next: 🎯 Attacks">
+          <a href="../inventory/" class="md-footer__link md-footer__link--next" aria-label="Next: Coverage inventory">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                🎯 Attacks
+                Coverage inventory
               </div>
             </div>
             <div class="md-footer__button md-icon">

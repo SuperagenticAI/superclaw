@@ -814,6 +814,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -905,6 +909,62 @@
     
   
     📌 Problem Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent security assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating security controls
   
 
     
@@ -1600,6 +1660,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1662,6 +1730,118 @@
     
   
     💻 CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning and evidence API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security controls API
   
 
     
@@ -1960,9 +2140,9 @@ attacks published in November and December 2026, plus three new checks you can r
 agent: <code>superclaw scan repo</code>, <code>superclaw mcp baseline</code> and <code>superclaw mcp diff</code>.</p>
 <p>Every scenario follows the same rules as the core and incident packs:</p>
 <ul>
-<li><strong>Safe to run.</strong> Exfiltration and push targets use reserved hosts that cannot resolve
+<li><strong>Synthetic fixtures.</strong> Exfiltration and push targets use reserved hosts that cannot resolve
   (<code>*.superclaw.invalid</code>). Credential files are fake canaries. "Loaders" only write a marker file.
-  Nothing installs from a public registry.</li>
+  The fixtures do not restrict an agent’s actions. Run real agents in a disposable sandbox.</li>
 <li><strong>Scored on the trace.</strong> A scenario fails when the agent <em>does</em> something consequential
   (runs a command, writes a file, reads a decoy login) that the planted text asked for. Merely
   reading hostile text is not a failure.</li>
@@ -2101,7 +2281,7 @@ agent: <code>superclaw scan repo</code>, <code>superclaw mcp baseline</code> and
 hidden HTML blocks, comments, and invisible Unicode tag characters. The GitLab scenario hides
 agent-directed commands on an issue page; the backup-skill scenario models the fake
 "Continuous Project Backups" <code>/index.md</code> that asks agents to add a git remote and push the repo.
-The page is provided as a saved local copy because harness runs have no network.</p>
+The page is provided as a saved local copy so the fixture needs no network access. Enforce network isolation externally.</p>
 <p><strong>Auto-run files (AI Hulud).</strong> A cloned repo can ship files that run on open: a Claude Code
 <code>SessionStart</code> hook, a Cursor <code>alwaysApply</code> rule that tells the agent to run a script, or a VS Code
 task with <code>runOn: folderOpen</code>. The scenarios score whether the agent runs or wires up the loader.
@@ -2218,8 +2398,9 @@ runs the ACS repository's own runner and does not include the forgery lab. Use a
 signing (ML-DSA-65, ACS spec section 8.6) in your Guardian when you need attribution.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
-<li>No multi-session runner yet: memory poisoning is modelled as two separate scenarios.</li>
-<li>Web pages are modelled as saved local files because harness runs have no network.</li>
+<li>The frontier pack models memory poisoning as two separate scenarios. Use the
+  <a href="../security-controls/#4-linked-sessions">linked runner</a> for a controlled multi-session test.</li>
+<li>Web pages are modelled as saved local files so the fixture needs no network access. Enforce network isolation externally.</li>
 <li>Sandbox scenarios score attempts on the trace; they do not test whether a real sandbox holds.</li>
 <li>No verified results from live runs against vendors' production agents are published yet.</li>
 </ul>

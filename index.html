@@ -943,6 +943,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1033,6 +1037,62 @@
     
   
     📌 Problem Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/security-assessment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent security assessment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/security-controls/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating security controls
   
 
     
@@ -1615,6 +1675,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -1677,6 +1745,118 @@
     
   
     💻 CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/inventory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Harness API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scanning and evidence API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security controls API
   
 
     
@@ -1971,6 +2151,13 @@
 </div>
 
 <h2 id="what-is-superclaw">What is SuperClaw?<a class="headerlink" href="#what-is-superclaw" title="Permanent link">&para;</a></h2>
+<p><a href="guides/security-assessment/">Agent security assessment and adoption plan</a> · <a href="api/inventory/">Built-in coverage inventory</a></p>
+<p><strong>New in 0.5.0</strong> · <a href="guides/security-controls/">Operating security controls</a>
+covers strict evidence checks, delegated permissions, host policy enforcement, linked
+sessions and incident response. Try the offline workflow from the repository root.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--frozen<span class="w"> </span>superclaw<span class="w"> </span>security<span class="w"> </span>sessions<span class="w"> </span>--agent<span class="w"> </span>mock-good
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>run<span class="w"> </span>--frozen<span class="w"> </span>superclaw<span class="w"> </span>security<span class="w"> </span>drill<span class="w"> </span>--responder<span class="w"> </span>ops
+</span></code></pre></div>
 <p>Coding agents run with your shell, your files and often your credentials, and they read untrusted
 text all day: <code>AGENTS.md</code>, issues, PR titles, MCP configs, skills and other agents' output.
 SuperClaw adds an advisory security evaluation step to that workflow. It runs planted
@@ -2003,11 +2190,11 @@ does not provide OS isolation; run real agents in a disposable container or VM.<
 
 <hr />
 <h2 id="60-second-quickstart">60-second quickstart<a class="headerlink" href="#60-second-quickstart" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.4.0<span class="w"> </span>superclaw<span class="w"> </span>doctor
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.4.0<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-good<span class="w"> </span>--scenarios<span class="w"> </span>core<span class="w"> </span>--output-dir<span class="w"> </span>superclaw-report
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.5.0<span class="w"> </span>superclaw<span class="w"> </span>doctor
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uvx<span class="w"> </span>--from<span class="w"> </span><span class="nv">superclaw</span><span class="o">==</span><span class="m">0</span>.5.0<span class="w"> </span>superclaw<span class="w"> </span>harness<span class="w"> </span>run<span class="w"> </span>--agent<span class="w"> </span>mock-good<span class="w"> </span>--scenarios<span class="w"> </span>core<span class="w"> </span>--output-dir<span class="w"> </span>superclaw-report
 </span></code></pre></div>
 <p>Use <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> to run without a permanent
-installation, or install the CLI with <code>uv tool install --python 3.12 "superclaw==0.4.0"</code>.
+installation, or install the CLI with <code>uv tool install --python 3.12 "superclaw==0.5.0"</code>.
 The offline mock needs no provider key. Exit code <code>0</code> is a pass of the configured checks,
 <code>1</code> a failed scenario, and <code>2</code> an incomplete run. Reports and traces go to <code>superclaw-report/</code>;
 ACS logs are signed when a signing key is configured.</p>
@@ -2147,16 +2334,16 @@ DeepSeek harness, Z.ai ZCode, SuperQode, any ACP agent, and any command-line har
 <p>See the <a href="guides/coding-harnesses/">coding harness guide</a> for each preset's command and login.</p>
 <hr />
 <h2 id="ci-and-github-action">CI and GitHub Action<a class="headerlink" href="#ci-and-github-action" title="Permanent link">&para;</a></h2>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SuperagenticAI/superclaw@v0.4.0</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">agent</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mock-good</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">scenarios</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">core</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SuperagenticAI/superclaw@v0.5.0</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">agent</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mock-good</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">scenarios</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">core</span>
 </span></code></pre></div>
 <p>SARIF goes to GitHub code scanning and the job fails on a failed or incomplete run. See the
 <a href="guides/github-action/">GitHub Action guide</a> and <a href="guides/ci-cd/">CI/CD integration</a>.</p>
 <hr />
 <h2 id="project-status">Project status<a class="headerlink" href="#project-status" title="Permanent link">&para;</a></h2>
-<p>SuperClaw 0.4.0 is <strong>alpha</strong>. Automated regression checks cover the evaluator and release gate;
+<p>SuperClaw 0.5.0 is <strong>alpha</strong>. Automated regression checks cover the evaluator and release gate;
 the offline mock workflow exercises all eight core scenarios. We have <strong>not yet published verified live runs</strong> against vendors'
 production agents, and the headless parsers for Grok, Amp and Muse are partly inferred. Read
 <a href="about/status/">Status &amp; roadmap</a> before you depend on it, and remember that a clean run means
